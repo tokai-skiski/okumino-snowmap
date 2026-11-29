@@ -1,16 +1,16 @@
 {
- "generated": "2026-11-29 08:07",
+ "generated": "2026-11-29 10:58",
  "jma": {
   "forecast": {
-   "report": "2026-11-29 05:00",
+   "report": "2026-11-29 11:00",
    "area": "美濃地方",
-   "weekly_report": "2026-11-28 17:00",
+   "weekly_report": "2026-11-29 11:00",
    "days": [
     {
      "date": "2026-11-29",
-     "code": "316",
-     "text": "雨か雪 昼前 から くもり 後 晴れ 所により 昼前 まで 雷 を伴う",
-     "pop": 50
+     "code": "101",
+     "text": "晴れ 時々 くもり 所により 昼前 雨か雪",
+     "pop": 10
     },
     {
      "date": "2026-11-30",
@@ -21,40 +21,46 @@
     {
      "date": "2026-12-01",
      "code": "201",
-     "pop": 30,
-     "rel": "A"
+     "text": "くもり 時々 晴れ",
+     "pop": 30
     },
     {
      "date": "2026-12-02",
      "code": "101",
-     "pop": 20,
+     "pop": 10,
      "rel": "A"
     },
     {
      "date": "2026-12-03",
      "code": "200",
      "pop": 40,
-     "rel": "B"
+     "rel": "C"
     },
     {
      "date": "2026-12-04",
-     "code": "200",
-     "pop": 30,
-     "rel": "B"
+     "code": "101",
+     "pop": 20,
+     "rel": "A"
     },
     {
      "date": "2026-12-05",
+     "code": "200",
+     "pop": 40,
+     "rel": "B"
+    },
+    {
+     "date": "2026-12-06",
      "code": "202",
-     "pop": 50,
+     "pop": 60,
      "rel": "C"
     }
    ]
   },
   "amedas": {
    "name": "長滝(郡上市白鳥町・標高430m)",
-   "time": "2026-11-29 08:00",
-   "temp_c": 2.2,
-   "snow_cm": 2
+   "time": "2026-11-29 10:50",
+   "temp_c": 5.0,
+   "snow_cm": null
   }
  },
  "resorts": [
@@ -68,7 +74,7 @@
    "article": "/ski-area/takasu_dyna/",
    "hotel": "/hotel/takasu-dyna-hotel/",
    "source": "https://www.takasu.gr.jp/condition/",
-   "fetched": "2026-11-29 08:07",
+   "fetched": "2026-11-29 10:58",
    "weather": "曇り",
    "status_text": "滑走不可",
    "snow_cm": null,
@@ -94,7 +100,7 @@
    "article": "/ski-area/takasu_dyna/",
    "hotel": "/hotel/takasu-dyna-hotel/",
    "source": "https://www.dynaland.co.jp/condition/",
-   "fetched": "2026-11-29 08:07",
+   "fetched": "2026-11-29 10:58",
    "weather": "小雪",
    "status_text": "一部滑走可",
    "snow_cm": 60.0,
@@ -120,7 +126,7 @@
    "article": "/ski-area/washitopia/",
    "hotel": "/hotel/washigatake-hotel/",
    "source": "https://ski.washigatake.jp/condition/",
-   "fetched": "2026-11-29 08:07",
+   "fetched": "2026-11-29 10:58",
    "weather": "晴れ",
    "status_text": "一部滑走可",
    "snow_cm": 70.0,
@@ -146,7 +152,7 @@
    "article": "/ski-area/hirugano/",
    "hotel": "/hotel/hotel-by-walk/",
    "source": "https://www.hiruganokogen.com/condition/",
-   "fetched": "2026-11-29 08:07",
+   "fetched": "2026-11-29 10:58",
    "weather": "晴れ",
    "status_text": "滑走不可",
    "snow_cm": null,
@@ -172,7 +178,7 @@
    "article": "/ski-area/washitopia/",
    "hotel": "/hotel/washigatake-hotel/",
    "source": "https://whitepia.jp/operation/",
-   "fetched": "2026-11-29 08:07",
+   "fetched": "2026-11-29 10:58",
    "weather": "晴れ",
    "status_text": null,
    "snow_cm": 0.0,
@@ -204,7 +210,7 @@
    "article": "/ski-area/meiho/",
    "hotel": "/hotel/hotel-by-walk/",
    "source": "https://www.meihoski.co.jp/gelande/",
-   "fetched": "2026-11-29 08:07",
+   "fetched": "2026-11-29 10:58",
    "weather": null,
    "status_text": null,
    "snow_cm": 0.0,
@@ -231,12 +237,12 @@
    "article": "/ski-area/winghills/",
    "hotel": "/hotel/hotel-by-walk/",
    "source": "https://winghills.net/snow/coursemap/",
-   "fetched": "2026-11-29 08:07",
+   "fetched": "2026-11-29 10:58",
    "weather": "雨時々雪",
    "status_text": null,
    "snow_cm": 35.0,
    "temp_c": null,
-   "lifts_open": 2,
+   "lifts_open": 1,
    "lifts_total": 5,
    "courses_open": 4,
    "courses_total": 16,
@@ -262,7 +268,7 @@
    "article": "/ski-area/siratori-kougen/",
    "hotel": "/hotel/hotel-by-walk/",
    "source": "https://siratori-k.jp/swp/gelande",
-   "fetched": "2026-11-29 08:07",
+   "fetched": "2026-11-29 10:58",
    "weather": "雨",
    "status_text": null,
    "snow_cm": 110.0,
