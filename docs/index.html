@@ -44,6 +44,7 @@
 #snowmap .sm-btn.main:hover{background:var(--sm-navy)}
 #snowmap .sm-btn.hotel{background:var(--sm-cta);border-color:var(--sm-cta);color:#fff!important}
 #snowmap .sm-btn.hotel:hover{background:#9A3412}
+#snowmap .sm-btn.live{flex-basis:100%;background:#fff;border-color:var(--sm-accent)}
 #snowmap .sm-box{background:var(--sm-pale);border-radius:14px;padding:12px 13px;margin:12px 0;font-size:13.5px}
 #snowmap .sm-box h3{font-size:14.5px;margin:0 0 6px;color:var(--sm-navy);font-weight:900}
 #snowmap .sm-box ul{margin:0;padding-left:1.2em}
@@ -81,7 +82,7 @@
   <div class="sm-list" id="sm-list"></div>
   <div class="sm-box" id="sm-jma"></div>
   <p class="sm-fine">
-    積雪・気温・リフトとコースの状況は、各スキー場の公式サイトに載っている発表を1日4回(6:00・7:30・10:00・13:00ごろ)自動で読み取ったものです。
+    積雪・気温・リフトとコースの状況は、各スキー場の公式サイトに載っている発表を、朝6時ごろから夕方17時ごろまで30分おきに自動で読み取ったものです。
     スキー場の発表の更新時刻はカードの「公式の更新」に表示しています。お出かけ前に、必ず公式サイトで最新情報を確認してください。
     名古屋駅からの時間はGoogleマップの目安(2026年11月23日調べ、渋滞・雪道は含みません)です。
     天気予報と観測値の出典:<a href="https://www.jma.go.jp/" target="_blank" rel="noopener">気象庁</a>。
@@ -220,6 +221,7 @@
         '<a class="sm-btn main" href="'+esc(r.source)+'" target="_blank" rel="noopener">公式サイト</a>'+
         '<a class="sm-btn" href="'+SITE+esc(r.article)+'">紹介記事</a>'+
         '<a class="sm-btn hotel" href="'+SITE+esc(r.hotel)+'">近くの宿</a>'+
+        (r.live?'<a class="sm-btn live" href="'+esc(r.live)+'" target="_blank" rel="noopener">📹 ライブカメラを見る'+(r.live.indexOf('youtube.com')>=0?'(YouTube)':'(公式サイト)')+'</a>':'')+
       '</div></div>';
   }
 
