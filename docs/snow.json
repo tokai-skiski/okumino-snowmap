@@ -1,28 +1,22 @@
 {
- "generated": "2026-11-30 18:42",
+ "generated": "2026-12-01 06:34",
  "jma": {
   "forecast": {
-   "report": "2026-11-30 17:00",
+   "report": "2026-12-01 05:00",
    "area": "美濃地方",
    "weekly_report": "2026-11-30 17:00",
    "days": [
     {
-     "date": "2026-11-30",
-     "code": "100",
-     "text": "晴れ",
-     "pop": 0
-    },
-    {
      "date": "2026-12-01",
-     "code": "101",
-     "text": "晴れ 時々 くもり",
-     "pop": 10
+     "code": "201",
+     "text": "くもり 時々 晴れ",
+     "pop": 20
     },
     {
      "date": "2026-12-02",
-     "code": "101",
-     "text": "晴れ 時々 くもり",
-     "pop": 10
+     "code": "100",
+     "text": "晴れ 夜 くもり",
+     "pop": 0
     },
     {
      "date": "2026-12-03",
@@ -58,8 +52,8 @@
   },
   "amedas": {
    "name": "長滝(郡上市白鳥町・標高430m)",
-   "time": "2026-11-30 18:30",
-   "temp_c": 2.5,
+   "time": "2026-12-01 06:20",
+   "temp_c": 2.9,
    "snow_cm": null
   }
  },
@@ -75,7 +69,7 @@
    "hotel": "/hotel/takasu-dyna-hotel/",
    "live": "https://www.youtube.com/@TV-ue2uo/live",
    "source": "https://www.takasu.gr.jp/condition/",
-   "fetched": "2026-11-30 18:42",
+   "fetched": "2026-12-01 06:34",
    "weather": "曇り",
    "status_text": "滑走不可",
    "snow_cm": null,
@@ -102,7 +96,7 @@
    "hotel": "/hotel/takasu-dyna-hotel/",
    "live": "https://www.youtube.com/@DYNALAND1/live",
    "source": "https://www.dynaland.co.jp/condition/",
-   "fetched": "2026-11-30 18:42",
+   "fetched": "2026-12-01 06:34",
    "weather": "曇り",
    "status_text": "滑走不可",
    "snow_cm": 60.0,
@@ -129,7 +123,7 @@
    "hotel": "/hotel/washigatake-hotel/",
    "live": "https://www.youtube.com/@washigatake5105/live",
    "source": "https://ski.washigatake.jp/condition/",
-   "fetched": "2026-11-30 18:42",
+   "fetched": "2026-12-01 06:34",
    "weather": "晴れ",
    "status_text": "一部滑走可",
    "snow_cm": 70.0,
@@ -138,7 +132,7 @@
    "lifts_total": 2,
    "courses_open": 3,
    "courses_total": 3,
-   "site_updated": "2026-11-30 07:30",
+   "site_updated": "2026-11-30 20:56",
    "notice": null,
    "open": true,
    "open_date": "2026-11-21",
@@ -156,7 +150,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": "https://www.youtube.com/@hirugamo/live",
    "source": "https://www.hiruganokogen.com/condition/",
-   "fetched": "2026-11-30 18:42",
+   "fetched": "2026-12-01 06:34",
    "weather": "晴れ",
    "status_text": "滑走不可",
    "snow_cm": null,
@@ -183,7 +177,7 @@
    "hotel": "/hotel/washigatake-hotel/",
    "live": null,
    "source": "https://whitepia.jp/operation/",
-   "fetched": "2026-11-30 18:42",
+   "fetched": "2026-12-01 06:34",
    "weather": "晴れ",
    "status_text": null,
    "snow_cm": 0.0,
@@ -216,7 +210,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": null,
    "source": "https://www.meihoski.co.jp/gelande/",
-   "fetched": "2026-11-30 18:42",
+   "fetched": "2026-12-01 06:34",
    "weather": null,
    "status_text": null,
    "snow_cm": 0.0,
@@ -244,7 +238,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": "https://winghills.net/snow/coursemap/#lnk1",
    "source": "https://winghills.net/snow/coursemap/",
-   "fetched": "2026-11-30 18:42",
+   "fetched": "2026-12-01 06:34",
    "weather": "晴れ",
    "status_text": null,
    "snow_cm": 0.0,
@@ -276,7 +270,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": null,
    "source": "https://siratori-k.jp/swp/gelande",
-   "fetched": "2026-11-30 18:42",
+   "fetched": "2026-12-01 06:34",
    "weather": "晴れ",
    "status_text": null,
    "snow_cm": 90.0,
