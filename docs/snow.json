@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01 18:14",
+ "generated": "2026-12-01 19:49",
  "jma": {
   "forecast": {
    "report": "2026-12-01 17:00",
@@ -58,9 +58,9 @@
   },
   "amedas": {
    "name": "長滝(郡上市白鳥町・標高430m)",
-   "time": "2026-12-01 18:00",
-   "temp_c": 6.0,
-   "snow_cm": 0
+   "time": "2026-12-01 19:40",
+   "temp_c": 4.8,
+   "snow_cm": null
   }
  },
  "resorts": [
@@ -75,7 +75,7 @@
    "hotel": "/hotel/takasu-dyna-hotel/",
    "live": "https://www.youtube.com/@TV-ue2uo/live",
    "source": "https://www.takasu.gr.jp/condition/",
-   "fetched": "2026-12-01 18:14",
+   "fetched": "2026-12-01 19:49",
    "weather": "曇り",
    "status_text": "滑走不可",
    "snow_cm": null,
@@ -102,7 +102,7 @@
    "hotel": "/hotel/takasu-dyna-hotel/",
    "live": "https://www.youtube.com/@DYNALAND1/live",
    "source": "https://www.dynaland.co.jp/condition/",
-   "fetched": "2026-12-01 18:14",
+   "fetched": "2026-12-01 19:49",
    "weather": "曇り",
    "status_text": "滑走不可",
    "snow_cm": 60.0,
@@ -129,16 +129,16 @@
    "hotel": "/hotel/washigatake-hotel/",
    "live": "https://www.youtube.com/@washigatake5105/live",
    "source": "https://ski.washigatake.jp/condition/",
-   "fetched": "2026-12-01 18:14",
-   "weather": "曇り",
+   "fetched": "2026-12-01 19:49",
+   "weather": "晴れ",
    "status_text": "一部滑走可",
    "snow_cm": 70.0,
-   "temp_c": 3.0,
+   "temp_c": 2.0,
    "lifts_open": 1,
    "lifts_total": 1,
    "courses_open": 3,
    "courses_total": 3,
-   "site_updated": "2026-12-01 08:40",
+   "site_updated": "2026-12-01 18:50",
    "notice": null,
    "open": true,
    "open_date": "2026-11-21",
@@ -156,7 +156,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": "https://www.youtube.com/@hirugamo/live",
    "source": "https://www.hiruganokogen.com/condition/",
-   "fetched": "2026-12-01 18:14",
+   "fetched": "2026-12-01 19:49",
    "weather": "晴れ",
    "status_text": "滑走不可",
    "snow_cm": null,
@@ -183,7 +183,7 @@
    "hotel": "/hotel/washigatake-hotel/",
    "live": null,
    "source": "https://whitepia.jp/operation/",
-   "fetched": "2026-12-01 18:14",
+   "fetched": "2026-12-01 19:49",
    "weather": "晴れ",
    "status_text": null,
    "snow_cm": 0.0,
@@ -196,13 +196,12 @@
    "notice": "オープン予定について",
    "open": false,
    "news": {
-    "date": "2026-11-25",
-    "title": "オープン延期のお知らせ。",
-    "url": "https://whitepia.jp/post-1675/"
+    "date": "2026-12-01",
+    "title": "再オープンのお知らせ",
+    "url": "https://whitepia.jp/post-1685/"
    },
-   "open_date": null,
+   "open_date": "2026-11-28",
    "open_date_src": "当ブログ調べ・11月23日時点",
-   "open_postponed": true,
    "ok": true
   },
   {
@@ -216,7 +215,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": null,
    "source": "https://www.meihoski.co.jp/gelande/",
-   "fetched": "2026-12-01 18:14",
+   "fetched": "2026-12-01 19:49",
    "weather": null,
    "status_text": null,
    "snow_cm": 0.0,
@@ -244,7 +243,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": "https://winghills.net/snow/coursemap/#lnk1",
    "source": "https://winghills.net/snow/coursemap/",
-   "fetched": "2026-12-01 18:14",
+   "fetched": "2026-12-01 19:49",
    "weather": "晴れ",
    "status_text": null,
    "snow_cm": 0.0,
@@ -276,7 +275,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": null,
    "source": "https://siratori-k.jp/swp/gelande",
-   "fetched": "2026-12-01 18:14",
+   "fetched": "2026-12-01 19:49",
    "weather": "曇り",
    "status_text": null,
    "snow_cm": 90.0,
