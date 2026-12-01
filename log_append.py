@@ -7,6 +7,9 @@
 出力(data/ の下、UTF-8 BOM付きでExcelでも開ける):
   snow_log.csv : スキー場ごとの積雪・天気・営業状況(更新1回につき8行)
   jma_log.csv  : 気象庁アメダス(長滝)の観測値と、その日の天気予報(更新1回につき1行)
+  amedas_log.csv : アメダス3か所(長滝・ひるがの・六厩)の観測値(観測時刻が変わったときだけ)
+  park_log.csv : パーク状況(スキー場ごとに、内容が変わったときだけ)
+  road_log.csv : 公式サイトの道路状況の文章(内容が変わったときだけ)
 """
 import csv, json, os, subprocess, sys
 
@@ -14,6 +17,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, 'data')
 SNOW = os.path.join(DATA, 'snow_log.csv')
 JMA = os.path.join(DATA, 'jma_log.csv')
+AMD = os.path.join(DATA, 'amedas_log.csv')
+PARK = os.path.join(DATA, 'park_log.csv')
+ROAD = os.path.join(DATA, 'road_log.csv')
+AMD_COLS = ['generated', 'code', 'name', 'time', 'temp', 'humidity', 'wind', 'windDirection', 'sun1h',
+            'precipitation1h', 'precipitation24h', 'snow', 'snow1h', 'snow24h']
+PARK_COLS = ['generated', 'id', 'name', 'park', 'status', 'info']
+ROAD_COLS = ['generated', 'id', 'name', 'road']
 
 SNOW_COLS = ['generated', 'id', 'name', 'open', 'status_text', 'weather', 'snow_cm', 'temp_c',
              'lifts_open', 'lifts_total', 'courses_open', 'courses_total', 'site_updated', 'open_date', 'ok']
@@ -53,6 +63,47 @@ def rows_from(d):
     return g, snow, [jr]
 
 
+def read(path):
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding='utf-8-sig', newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def add_changes(d):
+    """アメダス3か所・パーク・道路を、前回から変わった分だけ書き足す。"""
+    g = d.get('generated')
+    amd_seen = {(r['code'], r['time']) for r in read(AMD)}
+    rows = [{**a, 'generated': g} for a in (d.get('jma') or {}).get('amedas_all') or []
+            if (a.get('code'), a.get('time')) not in amd_seen]
+    if rows:
+        append(AMD, AMD_COLS, rows)
+    last_park = {}
+    for r in read(PARK):
+        last_park.setdefault(r['id'], {})[r['park']] = (r['status'], r['info'])
+    last_road = {r['id']: r['road'] for r in read(ROAD)}
+    prow, rrow = [], []
+    for res in d.get('resorts', []):
+        if not res.get('ok'):
+            continue
+        now = {p['park']: (p['status'], p['info']) for p in res.get('parks') or []}
+        old = last_park.get(res['id'], {})
+        for k, (st, info) in now.items():
+            if old.get(k) != (st, info):
+                prow.append({'generated': g, 'id': res['id'], 'name': res['name'], 'park': k, 'status': st, 'info': info})
+        for k in old:
+            if k not in now and old[k] != ('(掲載なし)', ''):
+                prow.append({'generated': g, 'id': res['id'], 'name': res['name'], 'park': k, 'status': '(掲載なし)', 'info': ''})
+        road = res.get('road') or ''
+        if road and road != last_road.get(res['id']):
+            rrow.append({'generated': g, 'id': res['id'], 'name': res['name'], 'road': road})
+    if prow:
+        append(PARK, PARK_COLS, prow)
+    if rrow:
+        append(ROAD, ROAD_COLS, rrow)
+    return len(rows), len(prow), len(rrow)
+
+
 def add(d, done_snow, done_jma):
     g, snow, jma = rows_from(d)
     if not g:
@@ -83,7 +134,8 @@ def main():
     else:
         path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'docs', 'snow.json')
         with open(path, encoding='utf-8') as f:
-            print('added', add(json.load(f), done_snow, done_jma))
+            d = json.load(f)
+        print('added', add(d, done_snow, done_jma), 'amedas/park/road', add_changes(d))
 
 
 if __name__ == '__main__':

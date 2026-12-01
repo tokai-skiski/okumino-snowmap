@@ -282,6 +282,40 @@ def parse_swp(r, B):
     return d
 
 
+def section_rows(sec):
+    """section内の表の各行を [セル文字列...] で返す(見出し行は除く)。"""
+    out = []
+    for tr in sec.find_all('tr') if sec else []:
+        cells = [T(c) for c in tr.find_all(['th', 'td'])]
+        if len(cells) >= 2 and not any(h in cells[0] for h in ('パーク名', 'コース名')):
+            out.append(cells)
+    return out
+
+
+def extras(r, B, rawdir=None):
+    """パーク状況と道路状況(公式サイトに載っている分だけ)。"""
+    d = {}
+    if r['kind'] == 'template':
+        s = soup(B['cond'])
+        parks = [{'park': c[0], 'status': c[1], 'info': c[2] if len(c) > 2 else ''}
+                 for c in section_rows(s.select_one('section#park'))]
+        d['parks'] = parks
+        road = s.select_one('section#road .content_inner') or s.select_one('dl.road dd') or s.select_one('dl.road-condition dd')
+        d['road'] = None if T(road) in ('', '-', '－') else T(road)
+    if r['kind'] == 'swp':
+        s = soup(B['top'])
+        info = s.select_one('#info')
+        rows = [(T(tr.find('th')), T(tr.find('td'))) for tr in (info.select('tr') if info else [])]
+        rd = [f'{k} {v}' for k, v in rows if k and v and ('国道' in k or '県道' in k or '道' in k) and 'リフト' not in k]
+        d['road'] = ' / '.join(rd) or None
+        tx = '' if rawdir else T(soup(get('https://siratori-k.jp/swp/item')))
+        if tx:
+            m = re.search(r'(\d{4}/\d{1,2}/\d{1,2})現在', tx)
+            areas = re.findall(r'(\S+?(?:エリア|ルート))\s*(\d+)アイテム', tx)
+            d['parks'] = [{'park': a, 'status': f'{n}アイテム', 'info': (m.group(1) + '現在') if m else ''} for a, n in areas]
+    return d
+
+
 def jma():
     """気象庁:美濃地方の予報と、アメダス長滝(郡上市白鳥町、標高430m)の観測値。"""
     d = {}
@@ -315,6 +349,15 @@ def jma():
         lt = urllib.request.urlopen('https://www.jma.go.jp/bosai/amedas/data/latest_time.txt', timeout=30).read().decode()
         key = re.sub(r'\D', '', lt)[:12] + '00'
         m = json.load(urllib.request.urlopen(f'https://www.jma.go.jp/bosai/amedas/data/map/{key}.json', timeout=30))
+        def v(st, k):
+            x = st.get(k)
+            return x[0] if isinstance(x, list) and x and (len(x) < 2 or x[1] == 0) else None
+        d['amedas_all'] = []
+        for code, nm in (('52221', '長滝(430m)'), ('52173', 'ひるがの(885m)'), ('52181', '六厩(1015m)')):
+            st = m.get(code, {})
+            d['amedas_all'].append({'code': code, 'name': nm, 'time': lt[:16].replace('T', ' '),
+                                    **{k: v(st, k) for k in ('temp', 'humidity', 'wind', 'windDirection', 'sun1h',
+                                                             'precipitation1h', 'precipitation24h', 'snow', 'snow1h', 'snow24h')}})
         st = m.get('52221', {})
         d['amedas'] = {'name': '長滝(郡上市白鳥町・標高430m)', 'time': lt[:16].replace('T', ' '),
                        'temp_c': (st.get('temp') or [None])[0], 'snow_cm': (st.get('snow') or [None])[0]}
@@ -351,6 +394,14 @@ def main():
             for k in ('snow_where', 'temp_where'):
                 if d.get(k):
                     item[k] = d[k]
+            try:
+                ex = extras(r, B, rawdir)
+                if ex.get('parks'):
+                    item['parks'] = ex['parks']
+                if ex.get('road'):
+                    item['road'] = ex['road']
+            except Exception as e:
+                item['extras_error'] = str(e)[:100]
             item['open'] = (item['lifts_open'] or 0) > 0 or (item['courses_open'] or 0) > 0
             if d.get('news'):
                 item['news'] = d['news']
