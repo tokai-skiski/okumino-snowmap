@@ -21,7 +21,7 @@ RESORTS = [
   dict(id='hirugano', live='https://www.youtube.com/@hirugamo/live', drive=93, planned='12月23日', article='/ski-area/hirugano/', hotel='/hotel/hotel-by-walk/',
        name='ひるがの高原スキー場', lat=36.0055472, lng=136.9085684, kind='template',
        pages={'cond': 'https://www.hiruganokogen.com/condition/'}),
-  dict(id='whitepia', live=None, drive=92, planned='11月28日', article='/ski-area/washitopia/', hotel='/hotel/washigatake-hotel/',
+  dict(id='whitepia', live=None, drive=92, planned='12月5日', article='/ski-area/washitopia/', hotel='/hotel/washigatake-hotel/',
        name='ホワイトピアたかす', lat=35.9558169, lng=136.9348753, kind='whitepia',
        pages={'top': 'https://whitepia.jp/', 'cond': 'https://whitepia.jp/operation/'}),
   dict(id='meiho', live=None, drive=100, planned='12月12日', article='/ski-area/meiho/', hotel='/hotel/hotel-by-walk/',
