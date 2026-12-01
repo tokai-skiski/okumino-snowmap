@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01 10:55",
+ "generated": "2026-12-01 13:11",
  "jma": {
   "forecast": {
    "report": "2026-12-01 11:00",
@@ -58,9 +58,9 @@
   },
   "amedas": {
    "name": "長滝(郡上市白鳥町・標高430m)",
-   "time": "2026-12-01 10:40",
-   "temp_c": 6.9,
-   "snow_cm": null
+   "time": "2026-12-01 13:00",
+   "temp_c": 9.7,
+   "snow_cm": 0
   }
  },
  "resorts": [
@@ -75,7 +75,7 @@
    "hotel": "/hotel/takasu-dyna-hotel/",
    "live": "https://www.youtube.com/@TV-ue2uo/live",
    "source": "https://www.takasu.gr.jp/condition/",
-   "fetched": "2026-12-01 10:55",
+   "fetched": "2026-12-01 13:11",
    "weather": "曇り",
    "status_text": "滑走不可",
    "snow_cm": null,
@@ -102,7 +102,7 @@
    "hotel": "/hotel/takasu-dyna-hotel/",
    "live": "https://www.youtube.com/@DYNALAND1/live",
    "source": "https://www.dynaland.co.jp/condition/",
-   "fetched": "2026-12-01 10:55",
+   "fetched": "2026-12-01 13:11",
    "weather": "曇り",
    "status_text": "滑走不可",
    "snow_cm": 60.0,
@@ -129,7 +129,7 @@
    "hotel": "/hotel/washigatake-hotel/",
    "live": "https://www.youtube.com/@washigatake5105/live",
    "source": "https://ski.washigatake.jp/condition/",
-   "fetched": "2026-12-01 10:55",
+   "fetched": "2026-12-01 13:11",
    "weather": "曇り",
    "status_text": "一部滑走可",
    "snow_cm": 70.0,
@@ -156,7 +156,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": "https://www.youtube.com/@hirugamo/live",
    "source": "https://www.hiruganokogen.com/condition/",
-   "fetched": "2026-12-01 10:55",
+   "fetched": "2026-12-01 13:11",
    "weather": "晴れ",
    "status_text": "滑走不可",
    "snow_cm": null,
@@ -183,7 +183,7 @@
    "hotel": "/hotel/washigatake-hotel/",
    "live": null,
    "source": "https://whitepia.jp/operation/",
-   "fetched": "2026-12-01 10:55",
+   "fetched": "2026-12-01 13:11",
    "weather": "晴れ",
    "status_text": null,
    "snow_cm": 0.0,
@@ -216,7 +216,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": null,
    "source": "https://www.meihoski.co.jp/gelande/",
-   "fetched": "2026-12-01 10:55",
+   "fetched": "2026-12-01 13:11",
    "weather": null,
    "status_text": null,
    "snow_cm": 0.0,
@@ -244,7 +244,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": "https://winghills.net/snow/coursemap/#lnk1",
    "source": "https://winghills.net/snow/coursemap/",
-   "fetched": "2026-12-01 10:55",
+   "fetched": "2026-12-01 13:11",
    "weather": "晴れ",
    "status_text": null,
    "snow_cm": 0.0,
@@ -258,8 +258,8 @@
    "open": false,
    "news": {
     "date": null,
-    "title": "今週末11/28(土)・29(日) 2日間限定で営業!ゴンドラ運行！",
-    "url": "https://winghills.net/news/331/"
+    "title": "2026⁻2027シーズンのOPEN予定は12/11(金)に決定！！",
+    "url": "https://winghills.net/news/329/"
    },
    "open_date": "2026-12-11",
    "open_date_src": "公式サイト",
@@ -276,7 +276,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": null,
    "source": "https://siratori-k.jp/swp/gelande",
-   "fetched": "2026-12-01 10:55",
+   "fetched": "2026-12-01 13:11",
    "weather": "曇り",
    "status_text": null,
    "snow_cm": 90.0,
