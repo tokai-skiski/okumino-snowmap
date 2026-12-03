@@ -1,15 +1,15 @@
 {
- "generated": "2026-12-03 10:09",
+ "generated": "2026-12-03 11:32",
  "jma": {
   "forecast": {
-   "report": "2026-12-03 05:00",
+   "report": "2026-12-03 11:00",
    "area": "美濃地方",
-   "weekly_report": "2026-12-02 17:00",
+   "weekly_report": "2026-12-03 11:00",
    "days": [
     {
      "date": "2026-12-03",
-     "code": "214",
-     "text": "くもり 昼過ぎ から 雨 所により 夕方 から 雷 を伴う",
+     "code": "302",
+     "text": "雨 時々 くもり 所により 夕方 から 雷 を伴う",
      "pop": 90
     },
     {
@@ -20,30 +20,36 @@
     },
     {
      "date": "2026-12-05",
-     "code": "201",
-     "pop": 30,
-     "rel": "A"
+     "code": "101",
+     "text": "晴れ 時々 くもり",
+     "pop": 20
     },
     {
      "date": "2026-12-06",
-     "code": "202",
-     "pop": 60,
-     "rel": "B"
+     "code": "203",
+     "pop": 70,
+     "rel": "A"
     },
     {
      "date": "2026-12-07",
-     "code": "202",
-     "pop": 60,
-     "rel": "B"
+     "code": "203",
+     "pop": 70,
+     "rel": "A"
     },
     {
      "date": "2026-12-08",
-     "code": "202",
-     "pop": 50,
-     "rel": "C"
+     "code": "203",
+     "pop": 70,
+     "rel": "A"
     },
     {
      "date": "2026-12-09",
+     "code": "200",
+     "pop": 40,
+     "rel": "B"
+    },
+    {
+     "date": "2026-12-10",
      "code": "200",
      "pop": 40,
      "rel": "B"
@@ -54,22 +60,22 @@
    {
     "code": "52221",
     "name": "長滝(430m)",
-    "time": "2026-12-03 10:00",
-    "temp": 7.0,
-    "humidity": 86,
-    "wind": 1.6,
+    "time": "2026-12-03 11:20",
+    "temp": 8.4,
+    "humidity": 83,
+    "wind": 1.9,
     "windDirection": 15,
     "sun1h": 0.0,
     "precipitation1h": 0.0,
     "precipitation24h": 0.0,
-    "snow": 0,
-    "snow1h": 0,
-    "snow24h": 0
+    "snow": null,
+    "snow1h": null,
+    "snow24h": null
    },
    {
     "code": "52173",
     "name": "ひるがの(885m)",
-    "time": "2026-12-03 10:00",
+    "time": "2026-12-03 11:20",
     "temp": null,
     "humidity": null,
     "wind": null,
@@ -84,11 +90,11 @@
    {
     "code": "52181",
     "name": "六厩(1015m)",
-    "time": "2026-12-03 10:00",
-    "temp": 1.9,
-    "humidity": 97,
-    "wind": 0.6,
-    "windDirection": 13,
+    "time": "2026-12-03 11:20",
+    "temp": 3.7,
+    "humidity": 96,
+    "wind": 0.4,
+    "windDirection": 11,
     "sun1h": 0.0,
     "precipitation1h": 0.0,
     "precipitation24h": 0.0,
@@ -99,9 +105,9 @@
   ],
   "amedas": {
    "name": "長滝(郡上市白鳥町・標高430m)",
-   "time": "2026-12-03 10:00",
-   "temp_c": 7.0,
-   "snow_cm": 0
+   "time": "2026-12-03 11:20",
+   "temp_c": 8.4,
+   "snow_cm": null
   }
  },
  "resorts": [
@@ -116,7 +122,7 @@
    "hotel": "/hotel/takasu-dyna-hotel/",
    "live": "https://www.youtube.com/@TV-ue2uo/live",
    "source": "https://www.takasu.gr.jp/condition/",
-   "fetched": "2026-12-03 10:09",
+   "fetched": "2026-12-03 11:32",
    "weather": "晴れ",
    "status_text": "滑走不可",
    "snow_cm": null,
@@ -144,7 +150,7 @@
    "hotel": "/hotel/takasu-dyna-hotel/",
    "live": "https://www.youtube.com/@DYNALAND1/live",
    "source": "https://www.dynaland.co.jp/condition/",
-   "fetched": "2026-12-03 10:09",
+   "fetched": "2026-12-03 11:32",
    "weather": "曇り",
    "status_text": "滑走不可",
    "snow_cm": 60.0,
@@ -198,7 +204,7 @@
    "hotel": "/hotel/washigatake-hotel/",
    "live": "https://www.youtube.com/@washigatake5105/live",
    "source": "https://ski.washigatake.jp/condition/",
-   "fetched": "2026-12-03 10:09",
+   "fetched": "2026-12-03 11:32",
    "weather": "曇り",
    "status_text": "一部滑走可",
    "snow_cm": 70.0,
@@ -226,7 +232,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": "https://www.youtube.com/@hirugamo/live",
    "source": "https://www.hiruganokogen.com/condition/",
-   "fetched": "2026-12-03 10:09",
+   "fetched": "2026-12-03 11:32",
    "weather": "晴れ",
    "status_text": "滑走不可",
    "snow_cm": null,
@@ -253,7 +259,7 @@
    "hotel": "/hotel/washigatake-hotel/",
    "live": null,
    "source": "https://whitepia.jp/operation/",
-   "fetched": "2026-12-03 10:09",
+   "fetched": "2026-12-03 11:32",
    "weather": "晴れ",
    "status_text": null,
    "snow_cm": 0.0,
@@ -285,7 +291,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": null,
    "source": "https://www.meihoski.co.jp/gelande/",
-   "fetched": "2026-12-03 10:09",
+   "fetched": "2026-12-03 11:32",
    "weather": null,
    "status_text": null,
    "snow_cm": 0.0,
@@ -313,7 +319,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": "https://winghills.net/snow/coursemap/#lnk1",
    "source": "https://winghills.net/snow/coursemap/",
-   "fetched": "2026-12-03 10:09",
+   "fetched": "2026-12-03 11:32",
    "weather": "晴れのち雨",
    "status_text": null,
    "snow_cm": 0.0,
@@ -345,7 +351,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": null,
    "source": "https://siratori-k.jp/swp/gelande",
-   "fetched": "2026-12-03 10:09",
+   "fetched": "2026-12-03 11:32",
    "weather": "曇り後雨",
    "status_text": null,
    "snow_cm": 80.0,
