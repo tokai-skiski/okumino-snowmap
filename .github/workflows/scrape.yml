@@ -33,6 +33,8 @@ jobs:
         run: python build_site.py
       - name: 記録用のCSVに書き足す
         run: python log_append.py docs/snow.json
+      - name: 駐車場状況を記録する(失敗しても止めない)
+        run: python parking.py || true
       - name: 結果を保存する
         run: |
           git config user.name "github-actions[bot]"
