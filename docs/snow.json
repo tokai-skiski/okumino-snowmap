@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04 17:09",
+ "generated": "2026-12-04 18:30",
  "jma": {
   "forecast": {
    "report": "2026-12-04 17:00",
@@ -60,29 +60,29 @@
    {
     "code": "52221",
     "name": "長滝(430m)",
-    "time": "2026-12-04 17:00",
-    "temp": 6.0,
-    "humidity": 85,
-    "wind": 1.8,
-    "windDirection": 14,
+    "time": "2026-12-04 18:20",
+    "temp": 4.6,
+    "humidity": 93,
+    "wind": 2.1,
+    "windDirection": 15,
     "sun1h": 0.0,
     "precipitation1h": 0.0,
-    "precipitation24h": 7.0,
-    "snow": 0,
-    "snow1h": 0,
-    "snow24h": 0
+    "precipitation24h": 5.0,
+    "snow": null,
+    "snow1h": null,
+    "snow24h": null
    },
    {
     "code": "52173",
     "name": "ひるがの(885m)",
-    "time": "2026-12-04 17:00",
+    "time": "2026-12-04 18:20",
     "temp": null,
     "humidity": null,
     "wind": null,
     "windDirection": null,
     "sun1h": null,
     "precipitation1h": 0.0,
-    "precipitation24h": 8.0,
+    "precipitation24h": 5.0,
     "snow": null,
     "snow1h": null,
     "snow24h": null
@@ -90,14 +90,14 @@
    {
     "code": "52181",
     "name": "六厩(1015m)",
-    "time": "2026-12-04 17:00",
-    "temp": 1.4,
-    "humidity": 91,
-    "wind": 0.7,
-    "windDirection": 14,
-    "sun1h": 0.3,
+    "time": "2026-12-04 18:20",
+    "temp": -1.0,
+    "humidity": 98,
+    "wind": 0.2,
+    "windDirection": 0,
+    "sun1h": 0.0,
     "precipitation1h": 0.0,
-    "precipitation24h": 5.5,
+    "precipitation24h": 4.0,
     "snow": null,
     "snow1h": null,
     "snow24h": null
@@ -105,9 +105,9 @@
   ],
   "amedas": {
    "name": "長滝(郡上市白鳥町・標高430m)",
-   "time": "2026-12-04 17:00",
-   "temp_c": 6.0,
-   "snow_cm": 0
+   "time": "2026-12-04 18:20",
+   "temp_c": 4.6,
+   "snow_cm": null
   }
  },
  "resorts": [
@@ -122,7 +122,7 @@
    "hotel": "/hotel/takasu-dyna-hotel/",
    "live": "https://www.youtube.com/@TV-ue2uo/live",
    "source": "https://www.takasu.gr.jp/condition/",
-   "fetched": "2026-12-04 17:09",
+   "fetched": "2026-12-04 18:30",
    "weather": "晴れ",
    "status_text": "滑走不可",
    "snow_cm": null,
@@ -150,16 +150,16 @@
    "hotel": "/hotel/takasu-dyna-hotel/",
    "live": "https://www.youtube.com/@DYNALAND1/live",
    "source": "https://www.dynaland.co.jp/condition/",
-   "fetched": "2026-12-04 17:09",
+   "fetched": "2026-12-04 18:30",
    "weather": "晴れ",
-   "status_text": "滑走不可",
+   "status_text": "一部滑走可",
    "snow_cm": 70.0,
    "temp_c": 0.0,
-   "lifts_open": 0,
+   "lifts_open": 1,
    "lifts_total": 5,
-   "courses_open": 0,
+   "courses_open": 1,
    "courses_total": 24,
-   "site_updated": "2026-12-04 PM2:00",
+   "site_updated": "2026-12-04 PM5:00",
    "notice": null,
    "parks": [
     {
@@ -174,8 +174,8 @@
     },
     {
      "park": "オープニングパーク",
-     "status": "×",
-     "info": "開放時間 9：00～16：00 【アイテム】たたみBOX、２連ミニBOX、塩ビ管、塩ビ管２"
+     "status": "◯",
+     "info": "開放時間 9：00～16：00 【アイテム】たたみBOX、２連ミニBOX、塩ビ管×2"
     },
     {
      "park": "モーグルコース",
@@ -193,7 +193,7 @@
      "info": "12/26(土)オープン予定"
     }
    ],
-   "open": false,
+   "open": true,
    "open_date": "2026-12-05",
    "open_date_src": "当ブログ調べ・11月23日時点",
    "ok": true
@@ -209,7 +209,7 @@
    "hotel": "/hotel/washigatake-hotel/",
    "live": "https://www.youtube.com/@washigatake5105/live",
    "source": "https://ski.washigatake.jp/condition/",
-   "fetched": "2026-12-04 17:09",
+   "fetched": "2026-12-04 18:30",
    "weather": "晴れ",
    "status_text": "一部滑走可",
    "snow_cm": 60.0,
@@ -237,7 +237,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": "https://www.youtube.com/@hirugamo/live",
    "source": "https://www.hiruganokogen.com/condition/",
-   "fetched": "2026-12-04 17:09",
+   "fetched": "2026-12-04 18:30",
    "weather": "晴れ",
    "status_text": "滑走不可",
    "snow_cm": null,
@@ -264,7 +264,7 @@
    "hotel": "/hotel/washigatake-hotel/",
    "live": null,
    "source": "https://whitepia.jp/operation/",
-   "fetched": "2026-12-04 17:09",
+   "fetched": "2026-12-04 18:30",
    "weather": "晴れ",
    "status_text": null,
    "snow_cm": 0.0,
@@ -296,7 +296,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": null,
    "source": "https://www.meihoski.co.jp/gelande/",
-   "fetched": "2026-12-04 17:09",
+   "fetched": "2026-12-04 18:30",
    "weather": null,
    "status_text": null,
    "snow_cm": 0.0,
@@ -324,7 +324,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": "https://winghills.net/snow/coursemap/#lnk1",
    "source": "https://winghills.net/snow/coursemap/",
-   "fetched": "2026-12-04 17:09",
+   "fetched": "2026-12-04 18:30",
    "weather": "晴れ",
    "status_text": null,
    "snow_cm": 0.0,
@@ -356,7 +356,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": null,
    "source": "https://siratori-k.jp/swp/gelande",
-   "fetched": "2026-12-04 17:09",
+   "fetched": "2026-12-04 18:30",
    "weather": "晴れ",
    "status_text": null,
    "snow_cm": 70.0,
@@ -366,7 +366,7 @@
    "courses_open": null,
    "courses_total": null,
    "site_updated": "2026/12/4",
-   "notice": "2026-2027シーズン 天然雪100％で 全面滑走にてゲレンデオープン中！ クワッドリフト運行 8：00～16：00 平日駐車無料！！ 公式LINEにて 平日レンタルセットでリフト券無料など お得なクーポン発券中！",
+   "notice": "2026-2027シーズン 天然雪100％で 全面滑走にてゲレンデオープン中！ クワッドリフト運行 8：00～16：00 12/5.6は 駐車無料 通常 平日駐車無料！！ 公式LINEにて 子供無料のファミリーパックなど お得なクーポン発券中！",
    "parks": [
     {
      "park": "ロマンスエリア",
@@ -386,8 +386,8 @@
    ],
    "road": "国道156 積雪なし / 県道314 積雪なし",
    "open": true,
-   "open_date": "2026-11-28",
-   "open_date_src": "当ブログ調べ・11月23日時点",
+   "open_date": "2026-12-05",
+   "open_date_src": "公式サイト",
    "ok": true
   }
  ]
