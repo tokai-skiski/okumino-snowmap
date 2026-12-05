@@ -35,6 +35,8 @@ jobs:
         run: python log_append.py docs/snow.json
       - name: 駐車場状況を記録する(失敗しても止めない)
         run: python parking.py || true
+      - name: 国道156号の交通量を保存する(1日1回分。失敗しても止めない)
+        run: python traffic.py || true
       - name: 結果を保存する
         run: |
           git config user.name "github-actions[bot]"

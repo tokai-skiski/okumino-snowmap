@@ -17,3 +17,9 @@
 | `.github/workflows/scrape.yml` | 自動実行の時刻と手順 |
 
 地図:[地理院タイル](https://maps.gsi.go.jp/development/ichiran.html)、[Leaflet](https://leafletjs.com/)
+
+
+## 交通量・駐車場の記録
+
+- `data/traffic_log.csv`:国道156号(郡上市内3地点)の1時間ごとの交通量。出典:国土交通省API機能による交通量(参考値)を加工して作成(交通量API https://www.jartic-open-traffic.org/ を使用していますが、内容は国土交通省によって保証されたものではありません)
+- `data/parking_log.csv`:公式サイトの駐車場欄(ウイングヒルズ・ひるがの・鷲ヶ岳)
