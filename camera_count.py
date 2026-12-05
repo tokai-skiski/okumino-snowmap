@@ -17,7 +17,8 @@ import numpy as np
 from PIL import Image, ImageStat
 
 JST = timezone(timedelta(hours=9))
-BASE = "https://douro.pref.gifu.lg.jp/"
+# GitHub(海外)からは https が遮断されるため、Actions では http を使う(環境変数 DOURO_BASE)
+BASE = os.environ.get("DOURO_BASE", "https://douro.pref.gifu.lg.jp/")
 UA = {"User-Agent": "Mozilla/5.0 (okumino-snowmap; research)"}
 OUT = os.path.join("data", "camera_counts.csv")
 STATE = os.path.join("data", "camera_state.json")

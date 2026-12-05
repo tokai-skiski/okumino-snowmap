@@ -36,6 +36,8 @@ jobs:
           [ -f yolox_s.onnx ] || curl -sSL -o yolox_s.onnx https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_s.onnx
       - name: カメラの画像を数える(画像は保存しない)
         run: python camera_count.py
+        env:
+          DOURO_BASE: http://douro.pref.gifu.lg.jp/
       - name: 結果を保存する
         run: |
           git config user.name "github-actions[bot]"
