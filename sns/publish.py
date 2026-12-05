@@ -1,0 +1,80 @@
+"""確認用のIssueに書かれた画像と本文を、Instagramに投稿する(オーナーが「OK」とコメントしたときだけ動く)。
+
+使い方: python sns/publish.py <issue本文のファイル>
+必要な環境変数: IG_TOKEN(instagram_content_publish の許可を含む鍵。GitHubシークレット)
+"""
+import json
+import os
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+API = "https://graph.facebook.com/v27.0/"
+IG_USER = "17841415921507460"   # tokai_ski_snowboard
+
+
+def call(path, params, method="GET"):
+    params = dict(params, access_token=os.environ["IG_TOKEN"])
+    data = urllib.parse.urlencode(params).encode()
+    url = API + path + ("" if method == "POST" else "?" + data.decode())
+    req = urllib.request.Request(url, data=data if method == "POST" else None, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", "replace")
+        try:
+            msg = json.loads(body)["error"]["message"]
+        except Exception:
+            msg = body[:300]
+        raise SystemExit(f"InstagramのAPIがエラーを返しました: {msg}")
+
+
+def parse(body):
+    body = body.replace(chr(13) + chr(10), chr(10))
+    m = re.search(r"<!--SNS (\{.*?\}) -->", body, re.S)
+    if not m:
+        raise SystemExit("投稿の情報が見つかりません")
+    meta = json.loads(m.group(1))
+    c = re.search(r"### 本文\s*```text\n(.*?)\n```", body, re.S)
+    meta["caption"] = c.group(1).strip() if c else ""
+    return meta
+
+
+def reachable(url):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=20) as r:
+            return r.status == 200 and "image" in r.headers.get("Content-Type", "")
+    except Exception:
+        return False
+
+
+def main():
+    meta = parse(open(sys.argv[1], encoding="utf-8").read())
+    url = meta["image"]
+    if not reachable(url):          # GitHub Pagesへの反映待ちなら、少し待つ
+        time.sleep(60)
+        if not reachable(url):
+            url = meta["raw"]
+    params = {"image_url": url}
+    if meta["kind"] == "story":
+        params["media_type"] = "STORIES"
+    else:
+        params["caption"] = meta["caption"][:2200]
+    cid = call(f"{IG_USER}/media", params, "POST")["id"]
+    for _ in range(30):             # Instagram側で画像の処理が終わるのを待つ
+        st = call(cid, {"fields": "status_code"}).get("status_code")
+        if st == "FINISHED":
+            break
+        if st == "ERROR":
+            raise SystemExit("Instagram側で画像の処理に失敗しました")
+        time.sleep(4)
+    mid = call(f"{IG_USER}/media_publish", {"creation_id": cid}, "POST")["id"]
+    link = call(mid, {"fields": "permalink"}).get("permalink", "")
+    print(link or f"投稿しました(ID {mid})")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,47 @@
+"""sns/queue.json の投稿案ごとに、確認用のIssueを作る。古いストーリーズの確認待ちは閉じる。
+GitHub Actions の中で動かす(gh コマンドと GH_TOKEN を使う)。
+"""
+import json
+import os
+import subprocess
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAW = "https://raw.githubusercontent.com/tokai-skiski/okumino-snowmap/main/"
+LABEL = "sns-review"
+
+
+def gh(*args, inp=None):
+    return subprocess.run(["gh", *args], input=inp, text=True, capture_output=True, check=False).stdout
+
+
+def main():
+    gh("label", "create", LABEL, "--color", "E5531A", "--description", "Instagram投稿の確認待ち")
+    queue = json.load(open(os.path.join(ROOT, "sns", "queue.json"), encoding="utf-8"))
+
+    # 前日以前のストーリーズは、もう投稿しても意味がないので閉じる
+    if any(q["kind"] == "story" for q in queue):
+        for it in json.loads(gh("issue", "list", "--label", LABEL, "--state", "open", "--json", "number,title") or "[]"):
+            if "ストーリーズ" in it["title"]:
+                gh("issue", "close", str(it["number"]), "--comment", "新しい日のストーリーズができたので、投稿せずに閉じました。")
+
+    for q in queue:
+        meta = {"kind": q["kind"], "image": q["image"], "raw": RAW + q["file"]}
+        lines = [
+            f"![投稿する画像]({RAW + q['file']})",
+            "",
+            "**投稿してよければ、このページに `OK` とコメントしてください。** 1〜2分でInstagramに投稿されます。",
+            "投稿しない場合は `NG` とコメントしてください。",
+            "",
+        ]
+        if q["kind"] == "story":
+            lines += ["(ストーリーズは24時間で消えます。本文はありません。今日のうちに確認してください)"]
+        else:
+            lines += ["本文を直したいときは、このページの「…」→「Edit」で下の枠の中を書き換えてから `OK` してください。", "",
+                      "### 本文", "```text", q["caption"], "```"]
+        lines += ["", f"<!--SNS {json.dumps(meta, ensure_ascii=False)} -->"]
+        url = gh("issue", "create", "--title", "【確認】" + q["title"], "--label", LABEL, "--body-file", "-", inp="\n".join(lines))
+        print(url.strip())
+
+
+if __name__ == "__main__":
+    main()

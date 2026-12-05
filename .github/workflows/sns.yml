@@ -1,0 +1,82 @@
+name: Instagram投稿(作成と確認)
+
+on:
+  schedule:
+    - cron: '23 23 * * *'   # 8:23 毎朝のストーリーズ+オープン・新雪(スキー場の朝の発表のあと)
+    - cron: '23 3 * * *'    # 12:23 昼のオープン・新雪の確認だけ
+  workflow_dispatch:
+    inputs:
+      what:
+        description: 'all / story / event'
+        default: 'all'
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: sns-${{ github.event_name == 'issue_comment' && github.event.issue.number || 'make' }}
+
+jobs:
+  make:
+    if: github.event_name != 'issue_comment'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: 画像と本文を作る
+        run: |
+          WHAT="${{ github.event.inputs.what }}"
+          if [ -z "$WHAT" ]; then
+            if [ "$(TZ=Asia/Tokyo date +%H)" -lt 11 ]; then WHAT=all; else WHAT=event; fi
+          fi
+          python sns/make_post.py "$WHAT"
+      - name: 保存して公開
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/sns sns/state.json
+          git diff --cached --quiet && exit 0
+          git commit -m "SNS投稿案 $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      - name: 確認用のIssueを作る
+        run: python sns/issues.py
+
+  publish:
+    if: >-
+      github.event_name == 'issue_comment' &&
+      github.event.comment.author_association == 'OWNER' &&
+      contains(github.event.issue.labels.*.name, 'sns-review') &&
+      github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      N: ${{ github.event.issue.number }}
+      BODY: ${{ github.event.comment.body }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: OK / NG を判定して投稿
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: |
+          # 全角の「OK」「ok」も受け付ける
+          WORD=$(python3 -c "import os,unicodedata;print(unicodedata.normalize('NFKC',os.environ['BODY']).strip().upper()[:2])")
+          case "$WORD" in
+            OK*)
+              gh issue view "$N" --json body -q .body > body.md
+              if LINK=$(python sns/publish.py body.md 2>err.txt); then
+                gh issue comment "$N" --body "投稿しました:$LINK"
+                gh issue close "$N"
+              else
+                gh issue comment "$N" --body "投稿できませんでした:$(tail -n1 err.txt)"
+              fi ;;
+            NG*)
+              gh issue close "$N" --comment "投稿しませんでした。" ;;
+          esac
