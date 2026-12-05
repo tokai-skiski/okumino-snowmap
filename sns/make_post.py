@@ -40,6 +40,8 @@ THEMES = {
     "snow": ((34, 92, 196), (132, 196, 245), (205, 228, 250), (245, 250, 255), (30, 96, 200)),
     "open": ((22, 132, 110), (120, 214, 170), (206, 240, 224), (240, 252, 246), (20, 130, 96)),
 }
+# 公式のゲレンデ情報が「動いているリフト・コースだけ」を載せるスキー場。総数が分からないので「○本」とだけ出す
+OPEN_ONLY = {"washi"}
 NEW_SNOW_CM = 10      # アメダスの24時間降雪がこれ以上なら「新雪」
 NEW_SNOW_RESORT = 15  # またはスキー場の積雪が24時間でこれ以上増えたら
 
@@ -224,7 +226,11 @@ def make_story(data, today, path):
             else:
                 c.text((440, cy), "—", num(58), SUB, "lm")
             for x, a, b in ((630, r.get("lifts_open"), r.get("lifts_total")), (830, r.get("courses_open"), r.get("courses_total"))):
-                if b:
+                if b and r["id"] in OPEN_ONLY:
+                    s = f"{a or 0}"
+                    c.text((x, cy), s, num(54), INK, "lm")
+                    c.text((x + c.tw(s, num(54)) + 6, cy + 6), "本", jp(28, "Bold"), SUB, "lm")
+                elif b:
                     c.text((x, cy), f"{a or 0}/{b}", num(54), INK, "lm")
                 else:
                     c.text((x, cy), "—", num(54), SUB, "lm")
@@ -235,9 +241,10 @@ def make_story(data, today, path):
             c.text((720, cy), lab, jp(30, "Bold"), SUB, "mm")
         y += 116
     upd = max((r.get("fetched") or "") for r in R)
-    c.text((540, 1745), f"積雪・リフト・コースは各スキー場の公式サイトの発表({upd[5:].replace('-', '/')}に取得)", jp(23, "Medium"), (70, 80, 100), "mm")
-    c.card((220, 1780, 860, 1852), r=36)
-    c.text((540, 1816), "詳しくは プロフィールのリンクから", jp(30, "Black"), c.t[4], "mm")
+    c.text((540, 1732), "リフト・コースは「動いている数/全体」。「○本」は動いている数だけ", jp(22, "Medium"), (70, 80, 100), "mm")
+    c.text((540, 1766), f"積雪・リフト・コースは各スキー場の公式サイトの発表({upd[5:].replace('-', '/')}に取得)", jp(23, "Medium"), (70, 80, 100), "mm")
+    c.card((220, 1798, 860, 1866), r=34)
+    c.text((540, 1832), "詳しくは プロフィールのリンクから", jp(30, "Black"), c.t[4], "mm")
     c.save(path)
 
 
@@ -253,10 +260,11 @@ def make_open(r, today, path):
     rows = []
     if val(r.get("snow_cm")):
         rows.append(("積雪", f"{int(r['snow_cm'])}cm"))
+    oo = r["id"] in OPEN_ONLY
     if r.get("lifts_total"):
-        rows.append(("動いているリフト", f"{r.get('lifts_open') or 0} / {r['lifts_total']}"))
+        rows.append(("動いているリフト", f"{r.get('lifts_open') or 0}本" if oo else f"{r.get('lifts_open') or 0} / {r['lifts_total']}"))
     if r.get("courses_total"):
-        rows.append(("滑れるコース", f"{r.get('courses_open') or 0} / {r['courses_total']}"))
+        rows.append(("滑れるコース", f"{r.get('courses_open') or 0}本" if oo else f"{r.get('courses_open') or 0} / {r['courses_total']}"))
     if r.get("status_text"):
         rows.append(("営業の状況", r["status_text"]))
     y = 520
