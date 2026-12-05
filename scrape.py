@@ -9,7 +9,7 @@ UA = {'User-Agent': 'Mozilla/5.0 (compatible; tokai-ski-snowmap/0.1; +https://to
 OPEN_MARKS = ('◯', '○', '〇', '△', 'OPEN', '運行中', '滑走可')
 
 RESORTS = [
-  dict(id='takasu', live='https://www.youtube.com/@TV-ue2uo/live', drive=90, planned='12月11日', article='/ski-area/takasu_dyna/', hotel='/hotel/takasu-dyna-hotel/',
+  dict(id='takasu', live='https://www.youtube.com/@TV-ue2uo/live', drive=90, planned='未定', article='/ski-area/takasu_dyna/', hotel='/hotel/takasu-dyna-hotel/',
        name='高鷲スノーパーク', lat=35.9982091, lng=136.8773292, kind='template',
        pages={'cond': 'https://www.takasu.gr.jp/condition/'}),
   dict(id='dyna', live='https://www.youtube.com/@DYNALAND1/live', drive=90, planned='12月5日', article='/ski-area/takasu_dyna/', hotel='/hotel/takasu-dyna-hotel/',
