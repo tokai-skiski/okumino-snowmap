@@ -11,7 +11,7 @@ LABEL = "sns-review"
 
 
 def gh(*args, inp=None):
-    return subprocess.run(["gh", *args], input=inp, text=True, capture_output=True, check=False).stdout
+    return subprocess.run(["gh", *args], input=inp, text=True, encoding="utf-8", capture_output=True, check=False).stdout
 
 
 def main():
@@ -39,7 +39,12 @@ def main():
             lines += ["本文を直したいときは、このページの「…」→「Edit」で下の枠の中を書き換えてから `OK` してください。", "",
                       "### 本文", "```text", q["caption"], "```"]
         lines += ["", f"<!--SNS {json.dumps(meta, ensure_ascii=False)} -->"]
-        url = gh("issue", "create", "--title", "【確認】" + q["title"], "--label", LABEL, "--body-file", "-", inp="\n".join(lines))
+        # 本文はUTF-8のファイルで渡す(Windowsの標準入力だと文字化けするため)
+        bf = os.path.join(ROOT, "sns", "_issue_body.md")
+        with open(bf, "w", encoding="utf-8", newline=chr(10)) as f:
+            f.write(chr(10).join(lines))
+        url = gh("issue", "create", "--title", "【確認】" + q["title"], "--label", LABEL, "--body-file", bf)
+        os.remove(bf)
         print(url.strip())
 
 
