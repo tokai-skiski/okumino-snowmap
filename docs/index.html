@@ -190,7 +190,7 @@
   function snowText(r){ return (r.snow_cm==null || (!r.open && !r.snow_cm)) ? '—' : Math.round(r.snow_cm)+'<small style="font-size:12px">cm</small>'; }
   function tempText(r){ return (r.temp_c==null || !r.open) ? '—' : r.temp_c+'<small style="font-size:12px">℃</small>'; }
   function liftText(r){ return r.lifts_total ? (r.lifts_open||0)+'<small style="font-size:12px">/'+r.lifts_total+'基</small>' : '—'; }
-  function courseText(r){ return r.courses_open==null ? '—' : r.courses_open+'<small style="font-size:12px">本</small>'; }
+  function courseText(r){ return r.courses_open==null ? '—' : r.courses_total ? (r.courses_open||0)+'<small style="font-size:12px">/'+r.courses_total+'本</small>' : r.courses_open+'<small style="font-size:12px">本</small>'; }
 
   function card(r){
     var k=kind(r), note='';
