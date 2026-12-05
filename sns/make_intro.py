@@ -66,7 +66,7 @@ def make_icon(path):
 if __name__ == "__main__":
     os.makedirs(OUT_DIR, exist_ok=True)
     make_intro(os.path.join(OUT_DIR, "intro.jpg"))
-    make_icon(os.path.join(ROOT, "sns", "profile_icon.jpg"))
+    # アイコンは2026-12-06にオーナー指定の画像へ差し替え済み。上書きしない
     cap = "\n".join([
         "はじめまして。ブログ「東海地方スキー・スノボ情報局」の公式アカウントです。",
         "",
