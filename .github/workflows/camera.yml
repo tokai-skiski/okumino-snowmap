@@ -1,0 +1,50 @@
+name: 道路カメラの車の数を数える
+
+on:
+  schedule:
+    # 日本時間 5:04〜19:54 は10分おき(カメラの画像は10分ごとに更新)
+    - cron: '4,14,24,34,44,54 20-23,0-10 * * *'
+    # 日本時間 20:04〜4:04 は1時間おき
+    - cron: '4 11-19 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: camera
+  cancel-in-progress: false
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-camera.txt
+      - run: pip install -r requirements-camera.txt
+      - name: 画像認識モデル(YOLOX-s、Apache-2.0)を用意する
+        uses: actions/cache@v4
+        with:
+          path: yolox_s.onnx
+          key: yolox-s-0.1.1rc0
+      - run: |
+          [ -f yolox_s.onnx ] || curl -sSL -o yolox_s.onnx https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_s.onnx
+      - name: カメラの画像を数える(画像は保存しない)
+        run: python camera_count.py
+      - name: 結果を保存する
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/camera_counts.csv data/camera_state.json
+          git diff --cached --quiet && exit 0
+          git commit -m "カメラ集計 $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs && git push && exit 0
+            sleep $((i*5))
+          done
+          exit 1
