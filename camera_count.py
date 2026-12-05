@@ -42,10 +42,18 @@ HEADER = ["取得時刻", "撮影時刻", "カメラID", "地点", "方向", "�
           "car", "truck", "bus", "person", "明るさ", "コントラスト", "状態"]
 
 
-def get(url, timeout=20):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+def get(url, timeout=45, tries=3):
+    last = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except Exception as e:
+            last = e
+            print(f"再試行 {i+1}/{tries} {url} {e}", file=sys.stderr)
+            time.sleep(5 * (i + 1))
+    raise last
 
 
 def preprocess(img, size=640):
