@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'all / story / event'
+        description: 'all / story / event / check'
         default: 'all'
   issue_comment:
     types: [created]
@@ -20,8 +20,18 @@ concurrency:
   group: sns-${{ github.event_name == 'issue_comment' && github.event.issue.number || 'make' }}
 
 jobs:
+  check:
+    if: github.event.inputs.what == 'check'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 鍵の点検(投稿はしない)
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python sns/publish.py --check
+
   make:
-    if: github.event_name != 'issue_comment'
+    if: github.event_name != 'issue_comment' && github.event.inputs.what != 'check'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

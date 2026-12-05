@@ -51,7 +51,17 @@ def reachable(url):
         return False
 
 
+def check():
+    """投稿はせずに、鍵が使えるか・投稿の枠が残っているかだけ確かめる"""
+    u = call(IG_USER, {"fields": "username,followers_count,media_count"})
+    lim = call(f"{IG_USER}/content_publishing_limit", {"fields": "quota_usage,config"})
+    q = (lim.get("data") or [{}])[0]
+    print(f"OK: @{u.get('username')} フォロワー{u.get('followers_count')} 投稿{u.get('media_count')} / 24時間の投稿枠 {q.get('quota_usage')}/{(q.get('config') or {}).get('quota_total')}")
+
+
 def main():
+    if sys.argv[1] == "--check":
+        return check()
     meta = parse(open(sys.argv[1], encoding="utf-8").read())
     url = meta["image"]
     if not reachable(url):          # GitHub Pagesへの反映待ちなら、少し待つ
