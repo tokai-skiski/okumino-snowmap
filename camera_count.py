@@ -1,4 +1,5 @@
-"""道路カメラの静止画から車・人の数を数えて data/camera_counts.csv に追記する。
+"""道路カメラとゲレンデのライブカメラの静止画から車・人の数を数えて
+data/camera_counts.csv(道路)と data/slope_counts.csv(ゲレンデ)に追記する。
 
 - 岐阜県「道の情報」のカメラ(郡上土木事務所の管内)を10分ごとに取得
 - 画像は保存しない(数えた数字と画像の明るさ等の状態だけを残す)
@@ -35,6 +36,19 @@ TARGET = {
     5004: "国道472号 明宝二間手",
     5011: "県道314号 白鳥町石徹白",
 }
+
+# ゲレンデのライブカメラ(公式サイトに埋め込まれているもの)。画像は保存せず、数だけ記録する
+SLOPE = [
+    ("高鷲スノーパーク", "YouTube", "https://i.ytimg.com/vi/Vf2IRm5JEWg/maxresdefault.jpg"),
+    ("ダイナランド", "YouTube1", "https://i.ytimg.com/vi/QWE3L8TqpqA/maxresdefault.jpg"),
+    ("ダイナランド", "YouTube2", "https://i.ytimg.com/vi/ikfqLX7pPUc/maxresdefault.jpg"),
+    ("鷲ヶ岳", "YouTube", "https://i.ytimg.com/vi/FHA6fb8yGoI/maxresdefault.jpg"),
+    ("ひるがの高原", "YouTube", "https://i.ytimg.com/vi/zu7fZKpTtt4/maxresdefault.jpg"),
+    ("ウイングヒルズ白鳥", "カメラ1", "https://camesan02.from.tv/icb0501/secure/data-live/live.jpg"),
+    ("ウイングヒルズ白鳥", "カメラ2", "https://camesan08.from.tv/omb4511/secure/data-live/live.jpg"),
+]
+SLOPE_OUT = os.path.join("data", "slope_counts.csv")
+SLOPE_HEADER = ["取得時刻", "スキー場", "カメラ", "幅", "高さ", "person", "car", "明るさ", "コントラスト", "状態"]
 
 COCO = {2: "car", 5: "bus", 7: "truck", 0: "person", 3: "motorcycle"}
 CONF = 0.30
@@ -121,6 +135,57 @@ def detect(sess, img):
     return res
 
 
+def detect_tiled(sess, img):
+    """大きい画像は縦横に分割して数える(遠くの小さい人を拾うため)。重なり部分の二重数えは中心で判定して防ぐ"""
+    w, h = img.size
+    if w <= 700:
+        return detect(sess, img)
+    nx, ny = (3, 2) if w >= 1200 else (2, 2)
+    tw, th = w / nx, h / ny
+    ov = 40
+    res = []
+    for iy in range(ny):
+        for ix in range(nx):
+            x0, y0 = max(0, int(ix * tw - ov)), max(0, int(iy * th - ov))
+            x1, y1 = min(w, int((ix + 1) * tw + ov)), min(h, int((iy + 1) * th + ov))
+            for name, sc, b in detect(sess, img.crop((x0, y0, x1, y1))):
+                cx, cy = x0 + (b[0] + b[2]) / 2, y0 + (b[1] + b[3]) / 2
+                if ix * tw <= cx < (ix + 1) * tw and iy * th <= cy < (iy + 1) * th:
+                    res.append((name, sc, [b[0] + x0, b[1] + y0, b[2] + x0, b[3] + y0]))
+    return res
+
+
+def count_slopes(sess, now, state):
+    import hashlib
+    rows = []
+    for resort, cam, url in SLOPE:
+        try:
+            data = get(url, timeout=30, tries=2)
+        except Exception as e:
+            print("取得失敗", resort, cam, e, file=sys.stderr)
+            continue
+        h = hashlib.md5(data).hexdigest()
+        if state.get(url) == h:
+            continue  # 前回と同じ画像(配信停止中など)
+        state[url] = h
+        try:
+            img = Image.open(io.BytesIO(data)); img.load()
+        except Exception as e:
+            print("画像不正", resort, cam, e, file=sys.stderr)
+            continue
+        b, ct, cond = condition(img)
+        det = detect_tiled(sess, img)
+        rows.append([now, resort, cam, img.size[0], img.size[1],
+                     sum(1 for d in det if d[0] == "person"), sum(1 for d in det if d[0] == "car"), b, ct, cond])
+    new = not os.path.exists(SLOPE_OUT)
+    with open(SLOPE_OUT, "a", newline="", encoding="utf-8-sig" if new else "utf-8") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(SLOPE_HEADER)
+        w.writerows(rows)
+    return len(rows)
+
+
 def condition(img):
     g = img.convert("L")
     st = ImageStat.Stat(g)
@@ -141,10 +206,17 @@ def condition(img):
 def main():
     import onnxruntime as ort
     now = datetime.now(JST).strftime("%Y-%m-%d %H:%M")
-    master = {c["id"]: c for c in json.loads(get(BASE + "api/getCameraMaster"))["vals"]}
-    cams = json.loads(get(BASE + "api/getCamera"))["vals"]
     state = json.load(open(STATE, encoding="utf-8")) if os.path.exists(STATE) else {}
     sess = ort.InferenceSession(MODEL, providers=["CPUExecutionProvider"])
+    ns = count_slopes(sess, now, state)
+    print(f"{now} ゲレンデ {ns}枚を集計")
+    try:
+        master = {c["id"]: c for c in json.loads(get(BASE + "api/getCameraMaster"))["vals"]}
+        cams = json.loads(get(BASE + "api/getCamera"))["vals"]
+    except Exception as e:
+        print("道路カメラの一覧を取得できず", e, file=sys.stderr)
+        json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+        sys.exit(1)
     rows = []
     for c in cams:
         if c["id"] not in TARGET:
