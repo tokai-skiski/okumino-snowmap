@@ -17,7 +17,11 @@ RESORTS = [
        pages={'cond': 'https://www.dynaland.co.jp/condition/'}),
   dict(id='washi', live='https://www.youtube.com/@washigatake5105/live', drive=84, planned='11月21日', article='/ski-area/washitopia/', hotel='/hotel/washigatake-hotel/',
        name='鷲ヶ岳スキー場', lat=35.9432183, lng=136.9197344, kind='template',
-       pages={'cond': 'https://ski.washigatake.jp/condition/'}),
+       pages={'cond': 'https://ski.washigatake.jp/condition/'},
+       # 公式のゲレンデ情報は動いているリフト・コースしか載せないので、総数は公式コースマップから固定
+       # (https://ski.washigatake.jp/gelande/ 2026-12-06確認:リフト4=オーロラ第3Q・レインボー第2Q・第1Q・第2ペア、
+       #  コース14=コースガイド13本+アイスクラッシャー。ムービングベルト・パーク・キッズは数えない)
+       lifts_total_fixed=4, courses_total_fixed=14),
   dict(id='hirugano', live='https://www.youtube.com/@hirugamo/live', drive=93, planned='12月23日', article='/ski-area/hirugano/', hotel='/hotel/hotel-by-walk/',
        name='ひるがの高原スキー場', lat=36.0055472, lng=136.9085684, kind='template',
        pages={'cond': 'https://www.hiruganokogen.com/condition/'}),
@@ -402,6 +406,9 @@ def main():
                     item['road'] = ex['road']
             except Exception as e:
                 item['extras_error'] = str(e)[:100]
+            for k in ('lifts_total', 'courses_total'):
+                if r.get(k + '_fixed') and item.get(k) is not None:
+                    item[k] = max(r[k + '_fixed'], item[k])
             item['open'] = (item['lifts_open'] or 0) > 0 or (item['courses_open'] or 0) > 0
             if d.get('news'):
                 item['news'] = d['news']
