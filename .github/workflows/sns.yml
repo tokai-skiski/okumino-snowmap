@@ -4,10 +4,11 @@ on:
   schedule:
     - cron: '23 23 * * *'   # 8:23 毎朝のストーリーズ+オープン・新雪(スキー場の朝の発表のあと)
     - cron: '23 3 * * *'    # 12:23 昼のオープン・新雪の確認だけ
+    - cron: '41 20 * * 1'   # 月曜5:41 Threadsの鍵の延長(60日で切れるため週1回)
   workflow_dispatch:
     inputs:
       what:
-        description: 'all / story / event / check'
+        description: 'all / story / event / check / threads-refresh'
         default: 'all'
   issue_comment:
     types: [created]
@@ -29,9 +30,41 @@ jobs:
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: python sns/publish.py --check
+      - name: Threadsの鍵を用意
+        env:
+          KEY: ${{ secrets.THREADS_KEY }}
+          TOKEN0: ${{ secrets.THREADS_TOKEN }}
+        run: bash sns/threads_env.sh
+      - name: Threadsの鍵の点検
+        run: if [ -n "$TH_TOKEN" ]; then python sns/threads.py check; else echo "Threadsの鍵はまだ入っていません"; fi
+
+  threads-refresh:
+    if: github.event.schedule == '41 20 * * 1' || github.event.inputs.what == 'threads-refresh'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Threadsの鍵を用意
+        env:
+          KEY: ${{ secrets.THREADS_KEY }}
+          TOKEN0: ${{ secrets.THREADS_TOKEN }}
+        run: bash sns/threads_env.sh
+      - name: 鍵を延長して、暗号化して保存
+        env:
+          KEY: ${{ secrets.THREADS_KEY }}
+        run: |
+          [ -z "$TH_TOKEN" ] && { echo "Threadsの鍵がまだありません"; exit 0; }
+          NEW=$(python sns/threads.py refresh)
+          echo "::add-mask::$NEW"
+          printf '%s' "$NEW" | openssl enc -aes-256-cbc -pbkdf2 -salt -a -A -pass env:KEY -out sns/threads_token.enc
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sns/threads_token.enc
+          git diff --cached --quiet && exit 0
+          git commit -m "Threadsの鍵を延長(暗号化済み)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
 
   make:
-    if: github.event_name != 'issue_comment' && github.event.inputs.what != 'check'
+    if: github.event_name != 'issue_comment' && github.event.inputs.what != 'check' && github.event.inputs.what != 'threads-refresh' && github.event.schedule != '41 20 * * 1'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -72,6 +105,11 @@ jobs:
       BODY: ${{ github.event.comment.body }}
     steps:
       - uses: actions/checkout@v4
+      - name: Threadsの鍵を用意
+        env:
+          KEY: ${{ secrets.THREADS_KEY }}
+          TOKEN0: ${{ secrets.THREADS_TOKEN }}
+        run: bash sns/threads_env.sh
       - name: OK / NG を判定して投稿
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
@@ -81,12 +119,21 @@ jobs:
           case "$WORD" in
             OK*)
               gh issue view "$N" --json body -q .body > body.md
+              FAIL=0
               if LINK=$(python sns/publish.py body.md 2>err.txt); then
-                gh issue comment "$N" --body "投稿しました:$LINK"
-                gh issue close "$N"
+                echo "Instagramに投稿しました:$LINK" > msg.txt
               else
-                gh issue comment "$N" --body "投稿できませんでした:$(tail -n1 err.txt)"
-              fi ;;
+                echo "Instagramに投稿できませんでした:$(tail -n1 err.txt)" > msg.txt; FAIL=1
+              fi
+              if [ -n "$TH_TOKEN" ] && grep -q "### Threadsの本文" body.md; then
+                if TL=$(python sns/threads.py post body.md 2>err2.txt); then
+                  echo "Threadsに投稿しました:$TL" >> msg.txt
+                else
+                  echo "Threadsに投稿できませんでした:$(tail -n1 err2.txt)" >> msg.txt; FAIL=1
+                fi
+              fi
+              gh issue comment "$N" --body-file msg.txt
+              [ "$FAIL" = 0 ] && gh issue close "$N" ;;
             NG*)
               gh issue close "$N" --comment "投稿しませんでした。" ;;
           esac

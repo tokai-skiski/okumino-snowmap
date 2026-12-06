@@ -1,0 +1,79 @@
+"""Threadsへの投稿と、鍵(アクセストークン)の更新。
+
+Threadsの鍵は60日で切れるため、週1回「延長」して新しい鍵を暗号化して sns/threads_token.enc に保存する。
+暗号化の合言葉は GitHubシークレット THREADS_KEY、最初の鍵は THREADS_TOKEN(オーナーが入力)。
+使い方:
+  python sns/threads.py post <issue本文のファイル>   … 投稿(鍵は環境変数 TH_TOKEN)
+  python sns/threads.py refresh                     … 鍵を延長し、新しい鍵を標準出力へ(ログには出さない)
+  python sns/threads.py check                       … 鍵が使えるかだけ確かめる
+"""
+import json
+import os
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+API = "https://graph.threads.net/"
+
+
+def call(path, params, method="GET"):
+    params = dict(params, access_token=os.environ["TH_TOKEN"])
+    data = urllib.parse.urlencode(params).encode()
+    url = API + path + ("" if method == "POST" else "?" + data.decode())
+    req = urllib.request.Request(url, data=data if method == "POST" else None, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", "replace")
+        try:
+            msg = json.loads(body)["error"]["message"]
+        except Exception:
+            msg = body[:300]
+        raise SystemExit(f"ThreadsのAPIがエラーを返しました: {msg}")
+
+
+def parse(body):
+    body = body.replace(chr(13) + chr(10), chr(10))
+    m = re.search(r"<!--SNS (\{.*?\}) -->", body, re.S)
+    if not m:
+        raise SystemExit("投稿の情報が見つかりません")
+    meta = json.loads(m.group(1))
+    c = re.search(r"### Threadsの本文.*?```text\n(.*?)\n```", body, re.S)
+    meta["text"] = c.group(1).strip() if c else ""
+    return meta
+
+
+def post(path):
+    meta = parse(open(path, encoding="utf-8").read())
+    if not meta["text"]:
+        raise SystemExit("Threadsの本文がないので投稿しませんでした")
+    cid = call("v1.0/me/threads", {"media_type": "IMAGE", "image_url": meta.get("image"), "text": meta["text"][:500]}, "POST")["id"]
+    for _ in range(30):             # 画像の処理が終わるのを待つ
+        time.sleep(5)
+        st = call(f"v1.0/{cid}", {"fields": "status,error_message"})
+        if st.get("status") == "FINISHED":
+            break
+        if st.get("status") in ("ERROR", "EXPIRED"):
+            raise SystemExit("Threads側で画像の処理に失敗しました: " + str(st.get("error_message")))
+    mid = call("v1.0/me/threads_publish", {"creation_id": cid}, "POST")["id"]
+    print(call(f"v1.0/{mid}", {"fields": "permalink"}).get("permalink") or f"投稿しました(ID {mid})")
+
+
+def refresh():
+    r = call("refresh_access_token", {"grant_type": "th_refresh_token"})
+    if not r.get("access_token"):
+        raise SystemExit("鍵を延長できませんでした")
+    sys.stdout.write(r["access_token"])
+    sys.stderr.write(f"延長しました(残り約{int(r.get('expires_in', 0)) // 86400}日)\n")
+
+
+def check():
+    u = call("v1.0/me", {"fields": "username,threads_profile_picture_url"})
+    print(f"OK: Threads @{u.get('username')}")
+
+
+if __name__ == "__main__":
+    {"post": lambda: post(sys.argv[2]), "refresh": refresh, "check": check}[sys.argv[1]]()

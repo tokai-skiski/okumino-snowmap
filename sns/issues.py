@@ -34,10 +34,14 @@ def main():
             "",
         ]
         if q["kind"] == "story":
-            lines += ["(ストーリーズは24時間で消えます。本文はありません。今日のうちに確認してください)"]
+            lines += ["(Instagramのストーリーズは24時間で消えます。本文はありません。今日のうちに確認してください)"]
         else:
             lines += ["本文を直したいときは、このページの「…」→「Edit」で下の枠の中を書き換えてから `OK` してください。", "",
                       "### 本文", "```text", q["caption"], "```"]
+        if q.get("threads"):
+            lines += ["", "### Threadsの本文",
+                      "(`OK` するとThreadsにも同じ画像で投稿されます。Threadsは500文字まで・リンクが押せます)",
+                      "```text", q["threads"], "```"]
         lines += ["", f"<!--SNS {json.dumps(meta, ensure_ascii=False)} -->"]
         # 本文はUTF-8のファイルで渡す(Windowsの標準入力だと文字化けするため)
         bf = os.path.join(ROOT, "sns", "_issue_body.md")

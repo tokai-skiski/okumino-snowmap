@@ -343,6 +343,31 @@ def snow_gains(data, now):
     return out
 
 
+MAP_URL = "https://tokai-ski-snowboard.com/okumino-snow-map/"
+
+
+def threads_story_text(data, today):
+    """Threads用の文章(ストーリーズの代わりに、毎朝の画像を普通の投稿として出す)。500文字以内"""
+    lines = [f"今日の奥美濃({today.month}/{today.day})"]
+    opened = [r for r in data["resorts"] if r["open"]]
+    for r in opened:
+        snow = f"積雪{r['snow_cm']:g}cm" if r.get("snow_cm") is not None else "積雪—"
+        lift = f"リフト{r['lifts_open']}/{r['lifts_total']}" if r.get("lifts_open") is not None and r.get("lifts_total") else ""
+        lines.append("・" + TAG[r["id"]] + " " + " ".join(x for x in (snow, lift) if x))
+    if not opened:
+        lines.append("営業中のスキー場はまだありません")
+    lines += ["", "数字は各スキー場の公式サイトから。8か所の積雪とオープン予定は積雪マップで", MAP_URL]
+    return chr(10).join(lines)[:500]
+
+
+def threads_text(caption):
+    """Instagramの本文からハッシュタグの行を外し、積雪マップのリンクを足す(Threadsはリンクが押せる)"""
+    body = [ln for ln in caption.split(chr(10)) if not ln.strip().startswith("#")]
+    t = chr(10).join(body).strip()
+    tail = chr(10) * 2 + "積雪マップ " + MAP_URL
+    return t[:500 - len(tail)].rstrip() + tail
+
+
 def main():
     now = datetime.now(JST)
     today = now.date()
@@ -356,7 +381,7 @@ def main():
     if only in ("all", "story"):
         fn = f"{ds}_story.jpg"
         make_story(data, today, os.path.join(OUT_DIR, fn))
-        queue.append({"kind": "story", "title": f"{today.month}/{today.day} ストーリーズ「今日の奥美濃」", "image": PAGES + fn, "file": "docs/sns/" + fn, "caption": ""})
+        queue.append({"kind": "story", "title": f"{today.month}/{today.day} ストーリーズ「今日の奥美濃」", "image": PAGES + fn, "file": "docs/sns/" + fn, "caption": "", "threads": threads_story_text(data, today)})
 
     if only in ("all", "event"):
         announced = set(state.get("announced_open", []))
@@ -364,7 +389,7 @@ def main():
             if r["open"] and r["id"] not in announced:
                 fn = f"{ds}_open_{r['id']}.jpg"
                 cap = make_open(r, today, os.path.join(OUT_DIR, fn))
-                queue.append({"kind": "feed", "title": f"{today.month}/{today.day} オープン:{TAG[r['id']]}", "image": PAGES + fn, "file": "docs/sns/" + fn, "caption": cap})
+                queue.append({"kind": "feed", "title": f"{today.month}/{today.day} オープン:{TAG[r['id']]}", "image": PAGES + fn, "file": "docs/sns/" + fn, "caption": cap, "threads": threads_text(cap)})
                 announced.add(r["id"])
         state["announced_open"] = sorted(announced)
 
@@ -378,7 +403,7 @@ def main():
                       (f"{TAG[gains[0][0]]} 24時間で増えた雪", g_top)
                 fn = f"{ds}_snow.jpg"
                 cap = make_snow(data, gains, top, today, os.path.join(OUT_DIR, fn))
-                queue.append({"kind": "feed", "title": f"{today.month}/{today.day} 新雪", "image": PAGES + fn, "file": "docs/sns/" + fn, "caption": cap})
+                queue.append({"kind": "feed", "title": f"{today.month}/{today.day} 新雪", "image": PAGES + fn, "file": "docs/sns/" + fn, "caption": cap, "threads": threads_text(cap)})
                 state["last_snow_post"] = ds
 
     json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
