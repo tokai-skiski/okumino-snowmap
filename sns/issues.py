@@ -26,6 +26,8 @@ def main():
 
     for q in queue:
         meta = {"kind": q["kind"], "image": q["image"], "raw": RAW + q["file"]}
+        if q.get("threads_only"):
+            meta["threads_only"] = True
         lines = [
             f"![投稿する画像]({RAW + q['file']})",
             "",

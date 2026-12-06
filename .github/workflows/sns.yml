@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '23 23 * * *'   # 8:23 毎朝のストーリーズ+オープン・新雪(スキー場の朝の発表のあと)
     - cron: '23 3 * * *'    # 12:23 昼のオープン・新雪の確認だけ
-    - cron: '41 20 * * 1'   # 月曜5:41 Threadsの鍵の延長(60日で切れるため週1回)
+    - cron: '41 20 * * 1'   # 火曜5:41(日本時間) Threadsの鍵の延長(60日で切れるため週1回)
   workflow_dispatch:
     inputs:
       what:
@@ -120,7 +120,10 @@ jobs:
             OK*)
               gh issue view "$N" --json body -q .body > body.md
               FAIL=0
-              if LINK=$(python sns/publish.py body.md 2>err.txt); then
+              : > msg.txt
+              if grep -q '"threads_only": true' body.md; then
+                :   # Threadsだけに出す投稿(Instagramには投稿済みのもの)
+              elif LINK=$(python sns/publish.py body.md 2>err.txt); then
                 echo "Instagramに投稿しました:$LINK" > msg.txt
               else
                 echo "Instagramに投稿できませんでした:$(tail -n1 err.txt)" > msg.txt; FAIL=1
