@@ -84,7 +84,7 @@ function show(items,title,steps){
  items.forEach(function(id){svg.querySelectorAll('[data-id="'+id+'"]').forEach(function(e){e.classList.add('on')})});
  pn.innerHTML='<b>'+title+'</b><ol>'+steps.map(function(s){return '<li>'+s+'</li>'}).join('')+'</ol>';
 }
-function post(){try{parent.postMessage({tsmh:document.documentElement.scrollHeight},'*')}catch(e){}}
+var LH=0;if(window.parent!==window)document.documentElement.style.overflow='hidden';function post(){try{var t=document.querySelector('.tsm');var h=Math.ceil(t.getBoundingClientRect().bottom+window.scrollY)+8;if(Math.abs(h-LH)<2)return;LH=h;parent.postMessage({tsmh:h},'*')}catch(e){}}
 window.addEventListener('message',function(e){var d=e.data;if(!d||!d.tsm)return;
  if(d.embed){document.querySelector('.tsm h2').style.display='none';document.querySelector('.tsm .bt').style.display='none';}
  if(d.route==='all'){show(null)}

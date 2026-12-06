@@ -13,7 +13,7 @@ body{margin:0;background:transparent}
 .cmp .cat.on{background:#1e4096;color:#fff}
 .cmp .cat.na{border-style:dashed;color:#8f9aa8;border-color:#b9c3d0}
 .cmp .cat.na.on{background:#8f9aa8;color:#fff;border-color:#8f9aa8}
-.cmp iframe{width:100%;border:0;display:block;min-height:600px}
+.cmp iframe{width:100%;border:0;display:block;min-height:600px;overflow:hidden}
 .cmp .hint{font-size:12px;color:#6b7686;margin:2px 4px 6px}
 </style></head><body>
 <div class="cmp">
@@ -22,7 +22,7 @@ body{margin:0;background:transparent}
 <div class="lab">スキー場</div><div class="row" id="tabs"></div>
 <div class="lab">目的</div><div class="row" id="cats"></div>
 <p class="hint">点線のボタンは、そのスキー場では当てはまらないか、地図に載せていない目的です。</p>
-<iframe id="fr" title="コースマップ" loading="lazy"></iframe>
+<iframe id="fr" title="コースマップ" scrolling="no"></iframe>
 </div>
 <script>
 (function(){
@@ -43,8 +43,8 @@ function msg(){var c=cat,r=RES[cur],m={tsm:1,embed:1};
 function send(){try{fr.contentWindow.postMessage(msg(),'*')}catch(e){}}
 function go(i){cur=i;fr.src=RES[i].file;paint()}
 fr.addEventListener('load',function(){send();setTimeout(send,300)});
-function up(){try{parent.postMessage({tsmc:document.documentElement.scrollHeight},'*')}catch(e){}}
-window.addEventListener('message',function(e){if(e.data&&e.data.tsmh){fr.style.height=(e.data.tsmh+4)+'px';setTimeout(up,30)}});
+var LC=0;if(window.parent!==window)document.documentElement.style.overflow='hidden';function up(){try{var h=Math.ceil(document.querySelector('.cmp').getBoundingClientRect().bottom+window.scrollY)+8;if(Math.abs(h-LC)<2)return;LC=h;parent.postMessage({tsmc:h},'*')}catch(e){}}
+window.addEventListener('message',function(e){if(e.source===fr.contentWindow&&e.data&&e.data.tsmh){var nh=e.data.tsmh+'px';if(fr.style.height!==nh)fr.style.height=nh;setTimeout(up,30)}});
 window.addEventListener('resize',function(){setTimeout(up,100)});
 var q=(location.hash.match(/r=(\d)/)||[])[1];go(q?+q:0);
 })();
