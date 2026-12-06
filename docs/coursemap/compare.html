@@ -52,7 +52,7 @@ function msg(){var c=cat,r=RES[cur],m={tsm:1,embed:1};
   if(typeof v==='string')m.route=v;else m.none=(v&&v[1])||'この地図には載せていません',m.title=r.name+':'+lab}
  return m}
 function send(){try{fr.contentWindow.postMessage(msg(),'*')}catch(e){}}
-function fit(){if(innerWidth>600&&screen.availHeight){fr.style.maxWidth=Math.max(420,Math.round((screen.availHeight-260)*0.78))+'px';fr.style.margin='0 auto'}else{fr.style.maxWidth=''}}fit();
+function fit(){if(innerWidth>600&&screen.availHeight){fr.style.maxWidth=Math.max(420,Math.round((screen.availHeight-300)*0.78))+'px';fr.style.margin='0 auto'}else{fr.style.maxWidth=''}}fit();
 function go(i){cur=i;fr.src=RES[i].file;paint()}
 fr.addEventListener('load',function(){send();setTimeout(send,300)});
 var LC=0;if(window.parent!==window)document.documentElement.style.overflow='hidden';function up(){try{var h=Math.ceil(document.querySelector('.cmp').getBoundingClientRect().bottom+window.scrollY)+8;if(Math.abs(h-LC)<2)return;LC=h;parent.postMessage({tsmc:h},'*')}catch(e){}}
