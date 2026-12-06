@@ -41,6 +41,8 @@
 .tsm .pn b{font-size:16px}
 .tsm .pn ol{margin:6px 0 0;padding-left:1.4em}
 .tsm .src{font-size:11px;color:#6b7686;margin:6px 4px;line-height:1.6}
+.tsm.emb h2{display:none}
+@media (max-width:600px){.tsm .bt{gap:5px;margin:4px 2px 8px}.tsm button{font-size:13px;padding:5px 10px}.tsm h2{font-size:17px;margin:8px 4px 6px}}
 
 </style></head><body>
 <div class="tsm">
@@ -84,9 +86,9 @@ function show(items,title,steps){
  items.forEach(function(id){svg.querySelectorAll('[data-id="'+id+'"]').forEach(function(e){e.classList.add('on')})});
  pn.innerHTML='<b>'+title+'</b><ol>'+steps.map(function(s){return '<li>'+s+'</li>'}).join('')+'</ol>';
 }
-var LH=0;if(window.parent!==window)document.documentElement.style.overflow='hidden';function post(){try{var t=document.querySelector('.tsm');var h=Math.ceil(t.getBoundingClientRect().bottom+window.scrollY)+8;if(Math.abs(h-LH)<2)return;LH=h;parent.postMessage({tsmh:h},'*')}catch(e){}}
+var LH=0,EMB=0;if(window.parent!==window){document.documentElement.style.overflow='hidden';document.querySelector('.tsm').classList.add('emb')}function fitm(){var m=document.querySelector('.tsm .mp'),v=document.getElementById('tsmsvg').viewBox.baseVal;if(!EMB&&window.parent!==window&&innerWidth>600&&screen.availHeight){m.style.maxWidth=Math.max(420,Math.round((screen.availHeight-300)*v.width/v.height))+'px';m.style.margin='0 auto'}else{m.style.maxWidth=''}}fitm();function post(){try{var t=document.querySelector('.tsm');var h=Math.ceil(t.getBoundingClientRect().bottom+window.scrollY)+8;if(Math.abs(h-LH)<2)return;LH=h;parent.postMessage({tsmh:h},'*')}catch(e){}}
 window.addEventListener('message',function(e){var d=e.data;if(!d||!d.tsm)return;
- if(d.embed){document.querySelector('.tsm h2').style.display='none';document.querySelector('.tsm .bt').style.display='none';}
+ if(d.embed){EMB=1;fitm();document.querySelector('.tsm h2').style.display='none';document.querySelector('.tsm .bt').style.display='none';}
  if(d.route==='all'){show(null)}
  else if(d.route&&R[d.route]){var r=R[d.route];show(r.items,r.title,r.steps)}
  else if(d.levels){var ids=[],nm=[];for(var k in LV){if(d.levels.indexOf(LV[k][1])>=0){ids.push(k);var t=LV[k][0]+'('+LV[k][1]+')';if(LV[k][0]&&nm.indexOf(t)<0)nm.push(t)}}[].forEach.call(document.querySelectorAll('.el.l[data-id]'),function(e){if(ids.indexOf(e.dataset.id)<0)ids.push(e.dataset.id)});
