@@ -89,7 +89,7 @@ window.addEventListener('message',function(e){var d=e.data;if(!d||!d.tsm)return;
  if(d.embed){document.querySelector('.tsm h2').style.display='none';document.querySelector('.tsm .bt').style.display='none';}
  if(d.route==='all'){show(null)}
  else if(d.route&&R[d.route]){var r=R[d.route];show(r.items,r.title,r.steps)}
- else if(d.levels){var ids=[],nm=[];for(var k in LV){if(d.levels.indexOf(LV[k][1])>=0){ids.push(k);var t=LV[k][0]+'('+LV[k][1]+')';if(LV[k][0]&&nm.indexOf(t)<0)nm.push(t)}}
+ else if(d.levels){var ids=[],nm=[];for(var k in LV){if(d.levels.indexOf(LV[k][1])>=0){ids.push(k);var t=LV[k][0]+'('+LV[k][1]+')';if(LV[k][0]&&nm.indexOf(t)<0)nm.push(t)}}[].forEach.call(document.querySelectorAll('.el.l[data-id]'),function(e){if(ids.indexOf(e.dataset.id)<0)ids.push(e.dataset.id)});
   show(ids,d.title,[nm.length?nm.join('、'):'該当するコースはありません'].concat(d.note?[d.note]:[]))}
  else if(d.none){show([],d.title,[d.none])}
  setTimeout(post,60);});
