@@ -50,14 +50,26 @@ def post(path):
     meta = parse(open(path, encoding="utf-8").read())
     if not meta["text"]:
         raise SystemExit("Threadsの本文がないので投稿しませんでした")
-    cid = call("v1.0/me/threads", {"media_type": "IMAGE", "image_url": meta.get("image"), "text": meta["text"][:500]}, "POST")["id"]
-    for _ in range(30):             # 画像の処理が終わるのを待つ
-        time.sleep(5)
-        st = call(f"v1.0/{cid}", {"fields": "status,error_message"})
-        if st.get("status") == "FINISHED":
-            break
-        if st.get("status") in ("ERROR", "EXPIRED"):
-            raise SystemExit("Threads側で画像の処理に失敗しました: " + str(st.get("error_message")))
+    def wait(cid):
+        for _ in range(30):             # 画像の処理が終わるのを待つ
+            time.sleep(5)
+            st = call(f"v1.0/{cid}", {"fields": "status,error_message"})
+            if st.get("status") == "FINISHED":
+                return
+            if st.get("status") in ("ERROR", "EXPIRED"):
+                raise SystemExit("Threads側で画像の処理に失敗しました: " + str(st.get("error_message")))
+    images = meta.get("images") or []
+    if len(images) > 1:   # カルーセル(最大20枚)
+        kids = []
+        for u in images[:20]:
+            k = call("v1.0/me/threads", {"media_type": "IMAGE", "image_url": u, "is_carousel_item": "true"}, "POST")["id"]
+            kids.append(k)
+        for k in kids:
+            wait(k)
+        cid = call("v1.0/me/threads", {"media_type": "CAROUSEL", "children": ",".join(kids), "text": meta["text"][:500]}, "POST")["id"]
+    else:
+        cid = call("v1.0/me/threads", {"media_type": "IMAGE", "image_url": meta.get("image"), "text": meta["text"][:500]}, "POST")["id"]
+    wait(cid)
     mid = call("v1.0/me/threads_publish", {"creation_id": cid}, "POST")["id"]
     print(call(f"v1.0/{mid}", {"fields": "permalink"}).get("permalink") or f"投稿しました(ID {mid})")
 

@@ -4,10 +4,12 @@ GitHub Actions の中で動かす(gh コマンドと GH_TOKEN を使う)。
 import json
 import os
 import subprocess
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = "https://raw.githubusercontent.com/tokai-skiski/okumino-snowmap/main/"
 LABEL = "sns-review"
+REVIEW = "https://tokai-skiski.github.io/okumino-snowmap/sns/review.html"
 
 
 def gh(*args, inp=None):
@@ -16,7 +18,8 @@ def gh(*args, inp=None):
 
 def main():
     gh("label", "create", LABEL, "--color", "E5531A", "--description", "Instagram投稿の確認待ち")
-    queue = json.load(open(os.path.join(ROOT, "sns", "queue.json"), encoding="utf-8"))
+    qpath = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "sns", "queue.json")
+    queue = json.load(open(qpath, encoding="utf-8"))
 
     # 前日以前のストーリーズは、もう投稿しても意味がないので閉じる
     if any(q["kind"] == "story" for q in queue):
@@ -25,11 +28,16 @@ def main():
                 gh("issue", "close", str(it["number"]), "--comment", "新しい日のストーリーズができたので、投稿せずに閉じました。")
 
     for q in queue:
-        meta = {"kind": q["kind"], "image": q["image"], "raw": RAW + q["file"]}
+        files = q.get("files") or [q["file"]]
+        meta = {"kind": q["kind"], "image": q.get("image") or q["images"][0], "raw": RAW + files[0]}
+        if q.get("images"):
+            meta["images"] = q["images"]
+            meta["raws"] = [RAW + f for f in files]
         if q.get("threads_only"):
             meta["threads_only"] = True
-        lines = [
-            f"![投稿する画像]({RAW + q['file']})",
+        lines = [f"![投稿する画像{i + 1}]({RAW + f})" for i, f in enumerate(files)] + [
+            "",
+            f"📱 **スマホなら確認ページでタップするだけで投稿できます:{REVIEW}**",
             "",
             "**投稿してよければ、このページに `OK` とコメントしてください。** 1〜2分でInstagramに投稿されます。",
             "投稿しない場合は `NG` とコメントしてください。",
