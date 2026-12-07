@@ -16,6 +16,8 @@ import carousel_themes as T
 ROOT = G.mp.ROOT
 PAGES = G.mp.PAGES
 KEY = "2026-12-08"
+# 確認用Issueの番号(12/8作成)
+ISSUE = {'walkhotel': 13, 'nocar': 14, 'bustour': 15, 'near': 16, 'morning': 17, 'nursery': 18, 'onsen': 19, 'yukimaji': 20, 'carcamp': 21, 'parking': 22, 'cost': 23, 'traffic': 24, 'beginner': 25, 'rental': 26, 'snowdata': 27, 'visitors': 28, 'shiga': 29, 'hida': 30, 'kiso': 31}
 # 12/7に作ったテーマ(make_carousel.py)。確認用Issueは作成済み
 OLD = [("liftticket", "リフト券の値段くらべ"), ("hayawari", "早割リフト券"), ("night", "ナイター"),
        ("kids", "子ども連れ"), ("newyear", "年末年始の営業"), ("furusato", "ふるさと納税のリフト券")]
@@ -66,7 +68,8 @@ def main():
         probs = warn + auto
         cards.append(f'''<section id="{name}"><h2>{html.escape(spec["title"].replace("カルーセル:", ""))}</h2>
 <p class="meta"><span class="when">投稿に向く時期:{html.escape(spec.get("when", ""))}</span> <span>{len(files)}枚</span>
-<a href="{html.escape(spec["blog"])}">送り先の記事</a></p>
+<a href="{html.escape(spec["blog"])}">送り先の記事</a>
+{f'<a href="https://github.com/tokai-skiski/okumino-snowmap/issues/{ISSUE[name]}">Issue #{ISSUE[name]}</a>' if name in ISSUE else '<span>Issueはまだ(時期が近づいたら作る)</span>'}</p>
 {('<div class="iss"><b>確かめること</b><ul>' + "".join(f"<li>{html.escape(x)}</li>" for x in iss) + "</ul></div>") if iss else '<div class="okk">確認待ちの課題なし</div>'}
 {('<div class="later"><b>あとでやること</b>:' + "/".join(html.escape(x) for x in spec["later"]) + "</div>") if spec.get("later") else ""}
 {('<div class="iss"><b>自動チェック</b><ul>' + "".join(f"<li>{html.escape(x)}</li>" for x in probs) + "</ul></div>") if probs else ""}
