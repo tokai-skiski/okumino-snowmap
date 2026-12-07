@@ -60,32 +60,46 @@ def hook(d, out, total):
     c.save(os.path.join(out, "01.jpg"))
 
 
-def qa(d, out, i, total):
+def qa(d, out, i, total, shown=None):
+    """shown=None:問い・答えの2枚を保存。shown=k(0=問いだけ, 1..n=答えをk行まで)ならその1枚の画像を返す"""
     q, rows, note = d["qa"][i]
     page = i + 2
-    for ans in (False, True):
+    for ans in ((False, True) if shown is None else (shown > 0,)):
+        k = len(rows) if shown is None else shown
         c = base(d["theme"], page, total)
         c.chip(60, SAFE_TOP - 40, f"Q{i + 1}")
         y = SAFE_TOP + 120
-        for k, line in enumerate(q.split("\n")):
-            c.text((60, y + k * 110), line, jp(84 if len(line) <= 10 else 70, "Black"), (255, 255, 255))
+        for li, line in enumerate(q.split("\n")):
+            c.text((60, y + li * 110), line, jp(84 if len(line) <= 10 else 70, "Black"), (255, 255, 255))
         top = y + len(q.split("\n")) * 110 + 60
         if ans:
             rh = 128
             c.card((40, top, W - 40, top + 50 + rh * len(rows)), 36)
-            for k, (name, sub) in enumerate(rows):
-                yy = top + 25 + k * rh
+            for j, (name, sub) in enumerate(rows[:k]):
+                yy = top + 25 + j * rh
                 c.d.ellipse(c.p(80, yy + 34, 132, yy + 86), fill=GREEN)
                 c.text((106, yy + 60), "✓", jp(34, "Black"), (255, 255, 255), "mm")
                 c.text((160, yy + 60), name, jp(46, "Black"), INK, "lm")
                 if sub:
                     c.text((W - 80, yy + 62), sub, jp(30, "Bold"), ACC if "→" in sub or "込み" in sub else SUB, "rm")
-            c.text((60, top + 50 + rh * len(rows) + 70), note, jp(38, "Bold"), (255, 255, 255))
+            if k == len(rows):
+                c.text((60, top + 50 + rh * len(rows) + 70), note, jp(38, "Bold"), (255, 255, 255))
         else:
             c.card((40, top, W - 40, top + 300), 36)
             c.text((W / 2, top + 150), "答えは…?", jp(72, "Black"), (190, 198, 212), "mm")
         c.footer()
+        if shown is not None:
+            return image_of(c)
         c.save(os.path.join(out, f"{page:02d}_{'a' if ans else 'q'}.jpg"))
+
+
+def image_of(c):
+    """Canvasを保存して読み直す(save と同じ縮小・JPEG化を通す)"""
+    from PIL import Image
+    import tempfile
+    p = os.path.join(tempfile.gettempdir(), "reel_qa_tmp.jpg")
+    c.save(p)
+    return Image.open(p).convert("RGB").copy()
 
 
 def end(d, out, total):
@@ -113,7 +127,50 @@ def build(d, out):
     end(d, out, total)
 
 
+FPS = 30
+FADE = 0.2        # 切り替えのフェード(秒)
+T_HOOK, T_Q, T_ROW, T_HOLD, T_END = 2.2, 1.4, 0.45, 1.8, 2.8
+
+
+def video(d, mp4):
+    """状態ごとの画像を作り、間をフェードでつないで mp4 にする(音なし。音楽はアプリで付ける)"""
+    import shutil
+    import subprocess
+    import tempfile
+    from PIL import Image
+    work = tempfile.mkdtemp(prefix="reel_qa_")
+    total = len(d["qa"]) + 2
+    hook(d, work, total)
+    end(d, work, total)
+    seq = [(Image.open(os.path.join(work, "01.jpg")).convert("RGB"), T_HOOK)]
+    for i, (_, rows, _) in enumerate(d["qa"]):
+        seq.append((qa(d, work, i, total, 0), T_Q))
+        for k in range(1, len(rows) + 1):
+            seq.append((qa(d, work, i, total, k), T_ROW if k < len(rows) else T_ROW + T_HOLD))
+    seq.append((Image.open(os.path.join(work, f"{total:02d}.jpg")).convert("RGB"), T_END))
+    fdir = os.path.join(work, "f")
+    os.makedirs(fdir)
+    n, nf = 0, int(FADE * FPS)
+    for s, (img, dur) in enumerate(seq):
+        frames = int(dur * FPS)
+        for f in range(frames):
+            if s > 0 and f < nf:   # 前の状態からフェード
+                out = Image.blend(seq[s - 1][0], img, (f + 1) / (nf + 1))
+            else:
+                out = img
+            out.save(os.path.join(fdir, f"f{n:05d}.jpg"), quality=92)
+            n += 1
+    ff = shutil.which("ffmpeg") or "ffmpeg"
+    subprocess.run([ff, "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(fdir, "f%05d.jpg"),
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart", mp4], check=True)
+    shutil.rmtree(work, ignore_errors=True)
+    print("ok", mp4, f"{n / FPS:.1f}秒")
+
+
 BUILD = {"kids": KIDS_QA}
 
 if __name__ == "__main__":
-    build(BUILD[sys.argv[1]], sys.argv[2])
+    if len(sys.argv) > 3 and sys.argv[3] == "--video":
+        video(BUILD[sys.argv[1]], sys.argv[2])
+    else:
+        build(BUILD[sys.argv[1]], sys.argv[2])
