@@ -504,7 +504,197 @@ def kids(out):
     c.save(os.path.join(out, "06.jpg"))
 
 
+# ---------------------------------------------------------------- テーマ:年末年始
+NEWYEAR = {
+    "checked": "2026年12月7日",
+    # (スキー場, 年末年始の営業時間, 補足, 早朝, ナイター)
+    "rows": [
+        ("ダイナランド", "6:00-16:30", "1/1は7:00から", True, True),
+        ("ホワイトピアたかす", "7:00-16:30", "6日間とも早朝営業", True, False),
+        ("鷲ヶ岳", "8:00-16:30", "早朝・ナイターは日による", True, True),
+        ("高鷲スノーパーク", "8:00-16:30", "オープン日は未定", False, False),
+        ("ひるがの高原", "8:00-16:30", "12/23オープン予定", False, False),
+        ("めいほう", "8:00-16:30", "12/19オープン予定", False, False),
+        ("白鳥高原(SWP)", "8:00-16:30", "", False, False),
+        ("ウイングヒルズ白鳥", "8:00-", "1/2(土)は一部18時まで", False, False),
+        ("グランスノー奥伊吹", "8:00-17:00", "", False, False),
+    ],
+    "days": [("12/29", "火"), ("12/30", "水"), ("12/31", "木"), ("1/1", "金"), ("1/2", "土"), ("1/3", "日")],
+    # (スキー場, 種類, 時間, 6日分の表示。""=なし)
+    "grid": [
+        ("ダイナランド", "早朝", "6:00から", ["○", "○", "○", "7時", "○", "○"]),
+        ("ダイナランド", "ナイター", "23:00まで", ["○", "○", "", "", "○", "○"]),
+        ("鷲ヶ岳", "早朝", "6:00から", ["○", "○", "○", "", "○", "○"]),
+        ("鷲ヶ岳", "ナイター", "22:30まで", ["○", "○", "", "", "○", "○"]),
+        ("ホワイトピア", "早朝", "7:00から", ["○", "○", "○", "○", "○", "○"]),
+    ],
+    # (スキー場, 土日祝料金になる日)
+    "price": [
+        ("ダイナランド", "12/29〜1/3"),
+        ("鷲ヶ岳", "12/29〜1/3"),
+        ("ホワイトピアたかす", "12/29〜1/3"),
+        ("ウイングヒルズ白鳥", "12/29〜1/3"),
+        ("高鷲スノーパーク", "12/29〜1/1"),
+        ("めいほう", "12/30〜1/3"),
+        ("白鳥高原(SWP)", "12/28〜1/5"),  # 公式は「祝日料金」
+    ],
+}
+
+
+def newyear(out):
+    os.makedirs(out, exist_ok=True)
+    T = 6
+    note = f"{NEWYEAR['checked']}に各公式サイトで確認"
+    th = "price"
+
+    # 1 表紙
+    c = Canvas(W, H, th)
+    c.chip(60, 70, "2026-27シーズン")
+    c.text((60, 300), "奥美濃・奥伊吹", jp(76, "Black"), (255, 255, 255))
+    c.text((60, 420), "年末年始の", jp(110, "Black"), (255, 255, 255))
+    c.text((60, 560), "スキー場どうする?", jp(100, "Black"), (255, 222, 120))
+    c.card((60, 740, W - 60, 1000))
+    c.text((100, 810), "12/29(火)〜1/3(日)の", jp(40, "Bold"), INK, "lm")
+    c.text((100, 870), "営業時間・早朝・ナイター", jp(52, "Black"), ACC, "lm")
+    c.text((100, 945), "大晦日と元日に滑れる時間もまとめました", jp(30, "Medium"), SUB, "lm")
+    c.chip(60, 1040, "予定を立てるときのために保存してね")
+    c.footer()
+    c.save(os.path.join(out, "01.jpg"))
+
+    # 2 営業時間の一覧
+    c = Canvas(W, H, th)
+    head(c, 2, T, "年末年始の営業時間", "12/29〜1/3(早朝営業がある所が上)")
+    c.card((40, 230, W - 40, 1225))
+    for i, (name, hr, sub, early, night) in enumerate(NEWYEAR["rows"]):
+        y = 250 + i * 108
+        c.text((76, y + 34), name, jp(32, "Black"), INK, "lm")
+        if sub:
+            c.text((76, y + 76), sub, jp(23, "Medium"), SUB, "lm")
+        col = ACC if early else NAVY
+        c.text((W - 76, y + 40), hr, num(46), col, "rm")
+        tags = [t for t, f in (("早朝", early), ("ナイター", night)) if f]
+        x = W - 76
+        for t in reversed(tags):
+            f = jp(21, "Bold")
+            tw = c.tw(t, f) + 24
+            c.pill((x - tw, y + 64, x, y + 94), (253, 232, 218) if t == "早朝" else (222, 230, 246))
+            c.text((x - tw / 2, y + 79), t, f, ACC if t == "早朝" else NAVY, "mm")
+            x -= tw + 10
+        if i < 8:
+            c.d.line(c.p(76, y + 104, W - 76, y + 104), fill=(228, 232, 238), width=2 * mp.S)
+    foot(c, note)
+    c.save(os.path.join(out, "02.jpg"))
+
+    # 3 早朝とナイターの日別
+    c = Canvas(W, H, th)
+    head(c, 3, T, "早朝とナイターは日別に", "○=営業 ー=なし")
+    c.card((40, 230, W - 40, 1060))
+    x0, cw = 360, (W - 76 - 360) / 6
+    for j, (d, wd) in enumerate(NEWYEAR["days"]):
+        cx = x0 + cw * j + cw / 2
+        hol = j in (2, 3)
+        if hol:
+            c.d.rounded_rectangle(c.p(x0 + cw * j + 4, 256, x0 + cw * (j + 1) - 4, 1030), 14 * mp.S, fill=(253, 240, 230))
+        c.text((cx, 296), d, num(30), INK, "mm")
+        c.text((cx, 336), wd, jp(24, "Bold"), ACC if hol else SUB, "mm")
+    for i, (name, kind, hr, marks) in enumerate(NEWYEAR["grid"]):
+        y = 380 + i * 128
+        c.text((76, y + 40), name, jp(30, "Black"), INK, "lm")
+        c.text((76, y + 84), f"{kind}  {hr}", jp(23, "Bold"), ACC if kind == "早朝" else NAVY, "lm")
+        for j, m in enumerate(marks):
+            cx = x0 + cw * j + cw / 2
+            if m == "○":
+                c.d.ellipse(c.p(cx - 24, y + 38, cx + 24, y + 86), outline=ACC if kind == "早朝" else NAVY, width=7 * mp.S)
+            elif m:
+                c.text((cx, y + 62), m, jp(28, "Black"), ACC, "mm")
+            else:
+                c.text((cx, y + 62), "ー", jp(28, "Bold"), (190, 196, 208), "mm")
+        if i < 4:
+            c.d.line(c.p(76, y + 120, W - 76, y + 120), fill=(228, 232, 238), width=2 * mp.S)
+    c.d.rounded_rectangle(c.p(40, 1085, W - 40, 1225), 30 * mp.S, fill=(255, 255, 255))
+    c.text((84, 1130), "大晦日と元日の夜は、ナイターなし", jp(34, "Black"), INK, "lm")
+    c.text((84, 1182), "ゲレンデで年越しはできません。元日はダイナが7時から", jp(25, "Medium"), SUB, "lm")
+    foot(c, note)
+    c.save(os.path.join(out, "03.jpg"))
+
+    # 4 料金
+    c = Canvas(W, H, th)
+    head(c, 4, T, "料金は土日祝と同じ", "土日祝の料金になる日")
+    c.card((40, 230, W - 40, 1000))
+    for i, (name, days) in enumerate(NEWYEAR["price"]):
+        y = 256 + i * 104
+        c.text((76, y + 46), name, jp(34, "Black"), INK, "lm")
+        c.text((W - 76, y + 48), days, jp(36, "Black"), ACC, "rm")
+        if i < 6:
+            c.d.line(c.p(76, y + 96, W - 76, y + 96), fill=(228, 232, 238), width=2 * mp.S)
+    c.d.rounded_rectangle(c.p(40, 1025, W - 40, 1225), 30 * mp.S, fill=(253, 240, 230))
+    c.text((84, 1068), "曜日の半額デーがお休みの日", jp(28, "Bold"), ACC, "lm")
+    c.text((84, 1120), "鷲ヶ岳 12/29(火)・ダイナ 12/30(水)", jp(36, "Black"), INK, "lm")
+    c.text((84, 1172), "ひるがのは平日も土日も同じ料金。奥伊吹は日によって変わる", jp(24, "Medium"), SUB, "lm")
+    foot(c, note)
+    c.save(os.path.join(out, "04.jpg"))
+
+    # 5 混む日のコツ
+    c = Canvas(W, H, th)
+    head(c, 5, T, "1年で一番混む時期", "混雑を避けるコツ")
+    tips = [("朝早く着く", "駐車場はゲレンデ近くから埋まる。早朝営業も狙い目"),
+            ("リフト券・レンタルは先に", "窓口は行列に。リフト券はネット、レンタルは予約を"),
+            ("雪道と渋滞に備える", "スタッドレスとチェーン。出発前に道路情報を確認"),
+            ("泊まりなら宿は早めに", "年末年始はゲレンデ近くの宿から埋まります")]
+    for i, (t, d) in enumerate(tips):
+        y = 240 + i * 245
+        c.card((40, y, W - 40, y + 215), 30)
+        c.d.ellipse(c.p(80, y + 60, 156, y + 136), fill=ACC)
+        c.text((118, y + 98), str(i + 1), num(48), (255, 255, 255), "mm")
+        c.text((186, y + 80), t, jp(40, "Black"), INK, "lm")
+        c.text((188, y + 146), d, jp(26, "Medium"), SUB, "lm")
+    foot(c, note)
+    c.save(os.path.join(out, "05.jpg"))
+
+    # 6 案内
+    c = Canvas(W, H, th)
+    c.text((60, 260), "大晦日・元日の過ごし方や、", jp(56, "Black"), (255, 255, 255))
+    c.text((60, 345), "年末年始に泊まれる宿は", jp(56, "Black"), (255, 255, 255))
+    c.text((60, 430), "ブログにまとめています", jp(56, "Black"), (255, 222, 120))
+    c.card((60, 540, W - 60, 900))
+    c.text((100, 610), "東海地方スキー・スノボ情報局", jp(34, "Bold"), SUB, "lm")
+    c.text((100, 690), "年末年始に営業する", jp(48, "Black"), INK, "lm")
+    c.text((100, 760), "スキー場まとめ", jp(48, "Black"), INK, "lm")
+    c.text((100, 840), "プロフィールのリンクから見られます", jp(30, "Medium"), ACC, "lm")
+    c.text((64, 930), "雪の量や天気で時間が変わることがあります。", jp(30, "Medium"), (230, 236, 248))
+    c.text((64, 975), "出かける前に公式サイトで確かめてください", jp(30, "Medium"), (230, 236, 248))
+    c.chip(60, 1040, "オープン前のスキー場もあります")
+    c.footer()
+    c.save(os.path.join(out, "06.jpg"))
+
+
 CAPTIONS = {
+    "newyear": {
+        "title": "カルーセル:年末年始のスキー場 営業時間(奥美濃・奥伊吹)",
+        "caption": """年末年始のスキー場、何時から滑れる?奥美濃・奥伊吹の営業時間【2026-27】
+
+12/29(火)〜1/3(日)の営業時間をまとめました。
+🌅朝が早いのは
+ダイナランド 6:00〜(1/1は7:00〜)
+ホワイトピアたかす 7:00〜(6日間とも)
+鷲ヶ岳 6:00〜(1/1を除く)
+🌙ナイターはダイナ(〜23:00)と鷲ヶ岳(〜22:30)。大晦日と元日の夜はどちらもお休みです。
+
+料金は多くのスキー場で土日祝と同じになります。1年で一番混む時期なので、朝早く着く、リフト券とレンタルを先に用意する、のがおすすめです。
+
+大晦日・元日の過ごし方や、年末年始に泊まれる宿はブログにまとめています。プロフィールのリンクから見てください。
+
+📌 保存しておくと、予定を立てるときに便利です
+※{checked}に各公式サイトで確認。高鷲スノーパークはオープン日が未定です。雪や天気で時間が変わることがあるので、出かける前に公式サイトで確かめてください
+
+#年末年始 #年末年始スキー #大晦日 #元旦 #奥美濃 #奥伊吹 #岐阜スキー場 #郡上 #ダイナランド #鷲ヶ岳スキー場 #ホワイトピアたかす #スキー #スノボ #名古屋スキー #東海スキー""",
+        "threads": """年末年始(12/29〜1/3)の奥美濃・奥伊吹、何時から滑れる?
+朝が早いのはダイナ6:00〜(1/1は7:00)、鷲ヶ岳6:00〜(1/1除く)、ホワイトピアたかす7:00〜(6日間とも)
+ナイターはダイナ〜23時・鷲ヶ岳〜22:30。大晦日と元日の夜はお休み
+料金は多くのスキー場で土日祝と同じ。高鷲はオープン日が未定
+まとめ→ https://tokai-ski-snowboard.com/information/new-year-ski/
+※{checked}の確認。出かける前に公式で確かめてください""",
+    },
     "kids": {
         "title": "カルーセル:子どもと雪遊び キッズパーク比較(奥美濃・奥伊吹)",
         "caption": """子どもと雪遊び、どこがいい?奥美濃・奥伊吹のキッズパーク比較【2026-27】
@@ -615,7 +805,7 @@ YAP(滋賀):1/23からの土曜18〜22時、4,100円
 ※料金は{checked}の確認。最新は公式サイトで""",
     },
 }
-BUILD = {"liftticket": (liftticket, LIFT), "hayawari": (hayawari, HAYA), "night": (night, NIGHT), "kids": (kids, KIDS)}
+BUILD = {"newyear": (newyear, NEWYEAR), "liftticket": (liftticket, LIFT), "hayawari": (hayawari, HAYA), "night": (night, NIGHT), "kids": (kids, KIDS)}
 
 
 def queue(theme):
