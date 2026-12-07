@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>リール投稿用</title><style>
+body{margin:0;background:#f2f4f8;font-family:-apple-system,"Hiragino Sans",sans-serif;color:#1b2230}
+.w{max-width:520px;margin:0 auto;padding:12px}h1{font-size:20px;margin:8px 4px}
+.h{font-size:14px;line-height:1.7;background:#fff;border-radius:12px;padding:10px 14px}
+.c{background:#fff;border-radius:14px;padding:12px;margin:14px 0;box-shadow:0 1px 4px #0001}
+.c h2{font-size:18px;margin:0 0 8px}.c h2 span{font-size:12px;background:#1e4096;color:#fff;border-radius:6px;padding:2px 6px;margin-right:6px;vertical-align:2px}
+video{width:100%;max-height:60vh;background:#000;border-radius:10px}
+.b{display:block;width:100%;box-sizing:border-box;text-align:center;font-size:16px;font-weight:700;padding:13px;border-radius:10px;margin-top:8px;border:0;text-decoration:none}
+.v{background:#1b2230;color:#fff}.k{background:#ffd400;color:#1b2230}.k.ok{background:#2e9e5b;color:#fff}
+pre{white-space:pre-wrap;font:inherit;font-size:13px;background:#f6f7f9;padding:8px;border-radius:8px}summary{font-size:13px;color:#4a5568;margin-top:8px}
+</style></head><body><div class="w"><h1>リール投稿用(7本)</h1>
+<div class="h"><b>手順</b><br>
+① 「動画を開いて保存」→ 動画が開いたら、共有ボタン(□↑)→「ビデオを保存」<br>
+② 「キャプションをコピー」を押す<br>
+③ Instagramアプリ「+」→「リール」→ 保存した動画を選ぶ → ♪で音楽を選ぶ → 次へ → 説明欄に貼り付け<br>
+④ すぐ出すなら「シェア」。予約するなら「詳細設定」→「この投稿を予約」で日時を選ぶ<br>
+<small>日付は投稿日の目安(オープン日の前日など)です。</small></div>
+
+</div><script>
+var C=[];
+document.querySelectorAll('.k').forEach(function(b){b.onclick=function(){var t=C[+b.dataset.i];
+function done(){b.textContent='コピーしました ✓';b.classList.add('ok');setTimeout(function(){b.textContent='② キャプションをコピー';b.classList.remove('ok')},2500)}
+if(navigator.clipboard){navigator.clipboard.writeText(t).then(done,fb)}else fb();
+function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();done()}}});
+</script></body></html>
