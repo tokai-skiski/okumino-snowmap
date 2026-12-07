@@ -5,10 +5,11 @@ on:
     - cron: '23 23 * * *'   # 8:23 毎朝のストーリーズ+オープン・新雪(スキー場の朝の発表のあと)
     - cron: '23 3 * * *'    # 12:23 昼のオープン・新雪の確認だけ
     - cron: '41 20 * * 1'   # 火曜5:41(日本時間) Threadsの鍵の延長(60日で切れるため週1回)
+    - cron: '37 11 * * *'   # 20:37 予約した投稿を1日1本出す
   workflow_dispatch:
     inputs:
       what:
-        description: 'all / story / event / check / threads-refresh'
+        description: 'all / story / event / check / threads-refresh / scheduled'
         default: 'all'
   issue_comment:
     types: [created]
@@ -64,7 +65,7 @@ jobs:
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
 
   make:
-    if: github.event_name != 'issue_comment' && github.event.inputs.what != 'check' && github.event.inputs.what != 'threads-refresh' && github.event.schedule != '41 20 * * 1'
+    if: github.event_name != 'issue_comment' && github.event.inputs.what != 'check' && github.event.inputs.what != 'threads-refresh' && github.event.inputs.what != 'scheduled' && github.event.schedule != '41 20 * * 1' && github.event.schedule != '37 11 * * *'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -110,7 +111,7 @@ jobs:
           KEY: ${{ secrets.THREADS_KEY }}
           TOKEN0: ${{ secrets.THREADS_TOKEN }}
         run: bash sns/threads_env.sh
-      - name: OK / NG を判定して投稿
+      - name: OK / 予約 / 取消 / NG を判定
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: |
@@ -118,25 +119,34 @@ jobs:
           WORD=$(python3 -c "import os,unicodedata;print(unicodedata.normalize('NFKC',os.environ['BODY']).strip().upper()[:2])")
           case "$WORD" in
             OK*)
-              gh issue view "$N" --json body -q .body > body.md
-              FAIL=0
-              : > msg.txt
-              if grep -q '"threads_only": true' body.md; then
-                :   # Threadsだけに出す投稿(Instagramには投稿済みのもの)
-              elif LINK=$(python sns/publish.py body.md 2>err.txt); then
-                echo "Instagramに投稿しました:$LINK" > msg.txt
-              else
-                echo "Instagramに投稿できませんでした:$(tail -n1 err.txt)" > msg.txt; FAIL=1
-              fi
-              if [ -n "$TH_TOKEN" ] && grep -q "### Threadsの本文" body.md; then
-                if TL=$(python sns/threads.py post body.md 2>err2.txt); then
-                  echo "Threadsに投稿しました:$TL" >> msg.txt
-                else
-                  echo "Threadsに投稿できませんでした:$(tail -n1 err2.txt)" >> msg.txt; FAIL=1
-                fi
-              fi
-              gh issue comment "$N" --body-file msg.txt
-              [ "$FAIL" = 0 ] && gh issue close "$N" ;;
+              bash sns/post_issue.sh "$N" ;;
+            予約)
+              gh label create sns-scheduled --color 1A8A5A --description "予約済み(毎日20時半ごろ1本ずつ投稿)" 2>/dev/null
+              gh issue edit "$N" --add-label sns-scheduled
+              gh issue comment "$N" --body "予約しました。$(python sns/schedule.py "$N")に投稿する予定です(予約が複数あるときは番号の小さい順に1日1本)。やめるときは「取消」とコメントしてください。" ;;
+            取消)
+              gh issue edit "$N" --remove-label sns-scheduled
+              gh issue comment "$N" --body "予約を取り消しました(確認待ちに戻しました)。" ;;
             NG*)
               gh issue close "$N" --comment "投稿しませんでした。" ;;
           esac
+
+  scheduled:
+    if: github.event.schedule == '37 11 * * *' || github.event.inputs.what == 'scheduled'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Threadsの鍵を用意
+        env:
+          KEY: ${{ secrets.THREADS_KEY }}
+          TOKEN0: ${{ secrets.THREADS_TOKEN }}
+        run: bash sns/threads_env.sh
+      - name: 予約のうち一番古いものを投稿
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: |
+          N=$(gh issue list --label sns-scheduled --state open --json number -q 'map(.number) | sort | .[0] // empty')
+          [ -z "$N" ] && { echo "予約はありません"; exit 0; }
+          bash sns/post_issue.sh "$N" "予約の時刻になったので投稿しました。"

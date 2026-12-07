@@ -23,7 +23,9 @@
   textarea { width:100%; font-size:14px; line-height:1.5; border:1px solid #cfd7e4; border-radius:10px; padding:10px; font-family:inherit; }
   .btns { display:flex; gap:10px; margin-top:14px; }
   .btns button { flex:1; border:0; border-radius:12px; padding:15px 0; font-size:17px; font-weight:700; color:#fff; }
-  .post { background:var(--ok); } .skip { background:var(--ng); flex:0 0 32% !important; }
+  .post { background:var(--ok); } .now { background:var(--navy); } .skip { background:var(--ng); flex:0 0 26% !important; } .cancel { background:#b07020; }
+  .badge { display:inline-block; background:var(--ok); color:#fff; font-size:12px; border-radius:10px; padding:2px 10px; margin-left:6px; vertical-align:middle; }
+  .note { font-size:12px; color:var(--sub); margin-top:8px; line-height:1.6; }
   button:disabled { opacity:.5; }
   .msg { margin-top:12px; font-size:14px; line-height:1.6; white-space:pre-wrap; }
   .msg a { color:var(--navy); word-break:break-all; }
@@ -83,33 +85,39 @@ async function load() {
   for (const it of items) {
     const p = parse(it.body || "");
     const story = p.meta.kind === "story";
+    const sched = (it.labels || []).some((l) => l.name === "sns-scheduled");
     const el = document.createElement("div");
     el.className = "card";
     el.innerHTML = `
-      <h2>${esc(it.title.replace("【確認】", ""))}</h2>
+      <h2>${esc(it.title.replace("【確認】", ""))}${sched ? '<span class="badge">予約済み</span>' : ""}</h2>
       <div class="slides">${p.imgs.map((u) => `<img loading="lazy" src="${esc(u)}" alt="">`).join("")}</div>
       ${p.imgs.length > 1 ? `<div class="count">${p.imgs.length}枚(横にスワイプ)</div>` : ""}
       <div class="body">
         ${story ? '<p class="small">ストーリーズ(24時間で消えます。本文なし)</p>' : ""}
         ${p.cap !== null ? `<label>Instagramの本文(直してから投稿もできます)</label><textarea class="cap" rows="8">${esc(p.cap)}</textarea>` : ""}
         ${p.th !== null ? `<label>Threadsの本文(500字まで)</label><textarea class="th" rows="5">${esc(p.th)}</textarea>` : ""}
-        <div class="btns"><button class="post">投稿する</button><button class="skip">見送る</button></div>
+        <div class="btns">${story ? '<button class="now">今すぐ投稿</button>'
+          : sched ? '<button class="cancel">予約を取り消す</button><button class="now">今すぐ投稿</button>'
+          : '<button class="post">予約する</button><button class="now">今すぐ投稿</button>'}<button class="skip">見送る</button></div>
+        ${story ? "" : '<p class="note">「予約する」は毎日20時半ごろに1本ずつ投稿されます(予約の多い日は翌日以降へ順番に)。</p>'}
         <div class="msg"></div>
         <a class="issue" href="${esc(it.html_url)}" target="_blank" rel="noopener">GitHubで開く(#${it.number})</a>
       </div>`;
-    el.querySelector(".post").onclick = () => act(it, p, el, "OK");
-    el.querySelector(".skip").onclick = () => act(it, p, el, "NG");
+    const on = (sel, w) => { const b = el.querySelector(sel); if (b) b.onclick = () => act(it, p, el, w); };
+    on(".post", "予約"); on(".now", "OK"); on(".cancel", "取消");
+    on(".skip", "NG");
     list.appendChild(el);
   }
 }
 
 async function act(it, p, el, word) {
   if (!token()) { $("#setup").hidden = false; alert("先に鍵を設定してください"); return; }
-  if (!confirm(word === "OK" ? "この内容でInstagramに投稿しますか?" : "この投稿を見送りますか?")) return;
+  const ask = { OK: "この内容で今すぐInstagramに投稿しますか?", "予約": "この内容で予約しますか?(毎日20時半ごろに1本ずつ投稿)", "取消": "予約を取り消しますか?", NG: "この投稿を見送りますか?" };
+  if (!confirm(ask[word])) return;
   const msg = el.querySelector(".msg");
   el.querySelectorAll("button").forEach((b) => (b.disabled = true));
   try {
-    if (word === "OK") {   // 本文を直していたら、先にIssueを書き換える
+    if (word === "OK" || word === "予約") {   // 本文を直していたら、先にIssueを書き換える
       let body = p.body;
       const cap = el.querySelector(".cap"), th = el.querySelector(".th");
       if (cap && cap.value !== p.cap) body = body.replace(/(### 本文\s*```text\n)[\s\S]*?(\n```)/, (m, a, b) => a + cap.value.trim() + b);
@@ -119,13 +127,14 @@ async function act(it, p, el, word) {
     const since = new Date().toISOString();
     await gh(`/issues/${it.number}/comments`, { method: "POST", body: JSON.stringify({ body: word }) });
     if (word === "NG") { msg.textContent = "見送りました。"; return; }
-    msg.textContent = "投稿を始めました。1〜3分ほどで結果がここに出ます…";
+    msg.textContent = word === "OK" ? "投稿を始めました。1〜3分ほどで結果がここに出ます…" : "受け付けました。1分ほどで結果がここに出ます…";
     for (let i = 0; i < 40; i++) {      // 結果のコメントを待つ(最大約6分)
       await new Promise((r) => setTimeout(r, 9000));
       const cs = await gh(`/issues/${it.number}/comments?since=${since}&per_page=20`);
-      const done = cs.find((c) => c.user.type === "Bot" && /投稿しました|できませんでした/.test(c.body));
+      const done = cs.find((c) => c.user.type === "Bot" && /投稿しました|できませんでした|予約しました|取り消しました/.test(c.body));
       if (done) {
         msg.innerHTML = esc(done.body).replace(/(https:\/\/\S+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+        if (word !== "OK") setTimeout(load, 2500);
         return;
       }
     }
