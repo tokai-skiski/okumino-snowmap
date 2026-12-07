@@ -37,6 +37,8 @@ jobs:
       - name: オープン日の発表・延期・営業開始を記録する(失敗しても止めない)
         id: openhist
         run: python open_history.py docs/snow.json || true
+      - name: カメラ画像を残す注目日を更新する(失敗しても止めない)
+        run: python notable_days.py || true
       - name: オープン日などが変わったらIssueで知らせる
         if: steps.openhist.outputs.changed == '1'
         env:
