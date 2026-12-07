@@ -43,6 +43,7 @@ THEMES = {
 # 公式のゲレンデ情報が「動いているリフト・コースだけ」を載せるスキー場。総数が分からないので「○本」とだけ出す
 OPEN_ONLY = set()  # 鷲ヶ岳は2026-12-06から総数をコースマップで補うので空
 NEW_SNOW_CM = 10      # アメダスの24時間降雪がこれ以上なら「新雪」
+MAX_GAIN = 60         # 24時間でこれより多く増えたら、表示の切り替わりなどの誤りとみなす
 NEW_SNOW_RESORT = 15  # またはスキー場の積雪が24時間でこれ以上増えたら
 
 
@@ -331,14 +332,14 @@ def snow_gains(data, now):
                 t = datetime.strptime(row["generated"], "%Y-%m-%d %H:%M").replace(tzinfo=JST)
             except ValueError:
                 continue
-            if abs((t - t0).total_seconds()) < 3 * 3600 and row["snow_cm"]:
-                past[row["id"]] = float(row["snow_cm"])
+            if abs((t - t0).total_seconds()) < 3 * 3600 and row["snow_cm"] and float(row["snow_cm"]) > 0:
+                past[row["id"]] = float(row["snow_cm"])   # 0は「サイトに積雪の表示がない」ことが多いので比べない(12/7 ホワイトピア 0→80cm の誤判定)
     out = []
     for r in data["resorts"]:
         sn = val(r.get("snow_cm"))
         if r["open"] and sn:
             g = sn - past[r["id"]] if r["id"] in past else None
-            out.append((r["id"], g if g and g > 0 else None, sn))
+            out.append((r["id"], g if g and 0 < g <= MAX_GAIN else None, sn))   # 1日で増えすぎた値は読み取りの誤りとみなす
     out.sort(key=lambda x: -(x[1] or 0))
     return out
 
