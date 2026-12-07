@@ -238,7 +238,10 @@ def make_story(data, today, path):
         else:
             c.pill((440, cy - 28, 1000, cy + 28), (238, 242, 248))
             od = r.get("open_date")
-            lab = f"オープン予定 {jdate(od)}" if od else "オープン日 未発表"
+            if od and od < today.strftime("%Y-%m-%d"):   # 予定日を過ぎても営業していない=一時休止など(12/7 白鳥高原は12/10まで一時クローズ)
+                lab = "休止中(再開日は公式で)"
+            else:
+                lab = f"オープン予定 {jdate(od)}" if od else "オープン日 未発表"
             c.text((720, cy), lab, jp(30, "Bold"), SUB, "mm")
         y += 116
     upd = max((r.get("fetched") or "") for r in R)
