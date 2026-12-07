@@ -28,7 +28,7 @@ RESORTS = [
   dict(id='whitepia', live=None, drive=92, planned='12月5日', article='/ski-area/washitopia/', hotel='/hotel/washigatake-hotel/',
        name='ホワイトピアたかす', lat=35.9558169, lng=136.9348753, kind='whitepia',
        pages={'top': 'https://whitepia.jp/', 'cond': 'https://whitepia.jp/operation/'}),
-  dict(id='meiho', live=None, drive=100, planned='12月12日', article='/ski-area/meiho/', hotel='/hotel/hotel-by-walk/',
+  dict(id='meiho', live=None, drive=100, planned='12月19日', article='/ski-area/meiho/', hotel='/hotel/hotel-by-walk/',
        name='めいほうスキー場', lat=35.941763, lng=137.042953, kind='meiho',
        pages={'top': 'https://www.meihoski.co.jp/', 'cond': 'https://www.meihoski.co.jp/gelande/'}),
   dict(id='wing', live='https://winghills.net/snow/coursemap/#lnk1', drive=100, planned='12月11日', article='/ski-area/winghills/', hotel='/hotel/hotel-by-walk/',
