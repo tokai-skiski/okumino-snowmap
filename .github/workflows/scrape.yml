@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: scrape
@@ -33,6 +34,16 @@ jobs:
         run: python build_site.py
       - name: 記録用のCSVに書き足す
         run: python log_append.py docs/snow.json
+      - name: オープン日の発表・延期・営業開始を記録する(失敗しても止めない)
+        id: openhist
+        run: python open_history.py docs/snow.json || true
+      - name: オープン日などが変わったらIssueで知らせる
+        if: steps.openhist.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create open-change --color D93F0B --description "オープン日・営業状況の変化" 2>/dev/null || true
+          gh issue create --title "【オープン情報の変化】$(TZ=Asia/Tokyo date '+%m/%d %H:%M')" --label open-change --body-file open_change.md || true
       - name: 駐車場状況を記録する(失敗しても止めない)
         run: python parking.py || true
       - name: 国道156号の交通量を保存する(1日1回分。失敗しても止めない)

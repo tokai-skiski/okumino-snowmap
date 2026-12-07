@@ -1,0 +1,50 @@
+{
+ "takasu": {
+  "open": false,
+  "open_date": "",
+  "postponed": false,
+  "opened_once": false
+ },
+ "dyna": {
+  "open": true,
+  "open_date": "2026-12-05",
+  "postponed": false,
+  "opened_once": true
+ },
+ "washi": {
+  "open": true,
+  "open_date": "2026-11-21",
+  "postponed": false,
+  "opened_once": true
+ },
+ "hirugano": {
+  "open": false,
+  "open_date": "2026-12-23",
+  "postponed": false,
+  "opened_once": false
+ },
+ "whitepia": {
+  "open": true,
+  "open_date": "2026-12-05",
+  "postponed": false,
+  "opened_once": true
+ },
+ "meiho": {
+  "open": false,
+  "open_date": "2026-12-19",
+  "postponed": false,
+  "opened_once": false
+ },
+ "wing": {
+  "open": false,
+  "open_date": "2026-12-11",
+  "postponed": false,
+  "opened_once": false
+ },
+ "swp": {
+  "open": false,
+  "open_date": "2026-11-28",
+  "postponed": false,
+  "opened_once": true
+ }
+}
