@@ -121,7 +121,7 @@ jobs:
             OK*)
               bash sns/post_issue.sh "$N" ;;
             予約)
-              gh label create sns-scheduled --color 1A8A5A --description "予約済み(毎日20時半ごろ1本ずつ投稿)" 2>/dev/null
+              gh label create sns-scheduled --color 1A8A5A --description "予約済み(毎日20時半ごろ1本ずつ投稿)" 2>/dev/null || true
               gh issue edit "$N" --add-label sns-scheduled
               gh issue comment "$N" --body "予約しました。$(python sns/schedule.py "$N")に投稿する予定です(予約が複数あるときは番号の小さい順に1日1本)。やめるときは「取消」とコメントしてください。" ;;
             取消)
