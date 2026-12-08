@@ -31,7 +31,7 @@ RESORTS = [
   dict(id='meiho', live=None, drive=100, planned='12月19日', article='/ski-area/meiho/', hotel='/hotel/hotel-by-walk/',
        name='めいほうスキー場', lat=35.941763, lng=137.042953, kind='meiho',
        pages={'top': 'https://www.meihoski.co.jp/', 'cond': 'https://www.meihoski.co.jp/gelande/'}),
-  dict(id='wing', live='https://winghills.net/snow/coursemap/#lnk1', drive=100, planned='12月11日', article='/ski-area/winghills/', hotel='/hotel/hotel-by-walk/',
+  dict(id='wing', live='https://winghills.net/snow/coursemap/#lnk1', drive=100, planned='12月18日', article='/ski-area/winghills/', hotel='/hotel/hotel-by-walk/',
        name='ウイングヒルズ白鳥リゾート', lat=35.9659079, lng=136.8028258, kind='wing',
        pages={'top': 'https://winghills.net/', 'cond': 'https://winghills.net/snow/coursemap/'}),
   dict(id='swp', live=None, drive=102, planned='11月28日', article='/ski-area/siratori-kougen/', hotel='/hotel/hotel-by-walk/',
