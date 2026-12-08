@@ -81,6 +81,10 @@ def pick(url, raw):
 def main():
     if sys.argv[1] == "--check":
         return check()
+    if sys.argv[1] == "--check-reel":   # 動画を受け付けるかだけ試す(公開はしない。作った下書きは24時間で消える)
+        cid = call(f"{IG_USER}/media", {"media_type": "REELS", "video_url": sys.argv[2], "caption": "test"}, "POST")["id"]
+        wait(cid, 60, "動画")
+        return print("OK: この動画はリールとして受け付けられました(公開はしていません)")
     meta = parse(open(sys.argv[1], encoding="utf-8").read())
     if meta["kind"] == "reel":      # リール(動画。docs/reel/ig/ の1080x1920、無音のAAC入り)
         params = {"media_type": "REELS", "video_url": meta["video"], "caption": meta["caption"][:2200],

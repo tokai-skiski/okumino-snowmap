@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'all / story / event / check / threads-refresh / scheduled'
+        description: 'all / story / event / check / check-reel / threads-refresh / scheduled'
         default: 'all'
   issue_comment:
     types: [created]
@@ -22,6 +22,16 @@ concurrency:
   group: sns-${{ github.event_name == 'issue_comment' && github.event.issue.number || 'make' }}
 
 jobs:
+  check-reel:
+    if: github.event.inputs.what == 'check-reel'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: リールの動画を受け付けるかの点検(公開しない)
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python sns/publish.py --check-reel https://tokai-skiski.github.io/okumino-snowmap/reel/ig/map_oku_wide.mp4
+
   check:
     if: github.event.inputs.what == 'check'
     runs-on: ubuntu-latest
@@ -65,7 +75,7 @@ jobs:
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
 
   make:
-    if: github.event_name != 'issue_comment' && github.event.inputs.what != 'check' && github.event.inputs.what != 'threads-refresh' && github.event.inputs.what != 'scheduled' && github.event.schedule != '41 20 * * 1' && github.event.schedule != '37 11 * * *'
+    if: github.event_name != 'issue_comment' && github.event.inputs.what != 'check' && github.event.inputs.what != 'check-reel' && github.event.inputs.what != 'threads-refresh' && github.event.inputs.what != 'scheduled' && github.event.schedule != '41 20 * * 1' && github.event.schedule != '37 11 * * *'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
