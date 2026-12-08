@@ -9,6 +9,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tags import limit  # noqa: E402  ハッシュタグは5個まで
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_post as mp
 from make_post import Canvas, jp, num, INK, SUB
 
@@ -963,7 +966,7 @@ def queue(theme):
     c = CAPTIONS[theme]
     q = [{"kind": "feed", "title": c["title"], "images": [f"{mp.PAGES}carousel/{key}/{f}" for f in files],
           "files": [f"{rel}/{f}" for f in files],
-          "caption": c["caption"].replace("{checked}", data["checked"]),
+          "caption": limit(c["caption"].replace("{checked}", data["checked"])),
           "threads": c["threads"].replace("{checked}", data["checked"])}]
     json.dump(q, open(os.path.join(mp.ROOT, "sns", "carousel_queue.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(rel, len(files), "枚")

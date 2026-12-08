@@ -1197,3 +1197,10 @@ THEMES["kiso"] = {
     "checks": ["記事No.59(投稿1326、2026-12-04更新)の表"],
     "issues": ["御嶽の営業開始(12/12予定)は投稿の前に公式で確かめる"],
 }
+
+# Instagramのハッシュタグは5個まで(2025年12月〜)
+import os as _os, sys as _sys  # noqa: E402
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from tags import limit as _limit  # noqa: E402
+for _t in THEMES.values():
+    _t["caption"] = _limit(_t["caption"])

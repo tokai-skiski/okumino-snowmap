@@ -286,7 +286,7 @@ def make_open(r, today, path):
     lines += [f"・{a}:{b}" for a, b in rows[:5]]
     lines += ["", "料金・営業時間・最新の状況は公式サイトで確認してください。",
               "奥美濃の積雪とオープン状況は、プロフィールのリンク「奥美濃 積雪マップ」で毎日更新しています。", "",
-              f"#{TAG[r['id']]} #奥美濃 #岐阜スキー場 #郡上 #スキー #スノーボード #名古屋から日帰り"]
+              f"#{TAG[r['id']]} #奥美濃 #岐阜スキー場 #スノーボード #名古屋から日帰り"]
     return "\n".join(lines)
 
 
@@ -321,7 +321,7 @@ def make_snow(data, gains, top, today, path):
     lines = [f"【新雪】{today.month}/{today.day} 奥美濃に新しい雪が積もりました", "", f"・{label}:{int(cm)}cm"]
     lines += [f"・{TAG[rid]}:積雪{int(now)}cm" + (f"(24時間で+{int(g)}cm)" if g else "") for rid, g, now in gains[:4]]
     lines += ["", "雪道の運転には冬用タイヤとチェーンを。", "奥美濃の積雪は、プロフィールのリンク「奥美濃 積雪マップ」で毎日更新しています。", "",
-              "#奥美濃 #新雪 #パウダー #岐阜スキー場 #郡上 #スキー #スノーボード"]
+              "#奥美濃 #新雪 #パウダー #岐阜スキー場 #スノーボード"]
     return "\n".join(lines)
 
 

@@ -11,6 +11,9 @@ import time
 import urllib.parse
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tags import limit  # noqa: E402
+
 API = "https://graph.facebook.com/v27.0/"
 IG_USER = "17841415921507460"   # tokai_ski_snowboard
 
@@ -39,7 +42,7 @@ def parse(body):
         raise SystemExit("投稿の情報が見つかりません")
     meta = json.loads(m.group(1))
     c = re.search(r"### 本文\s*```text\n(.*?)\n```", body, re.S)
-    meta["caption"] = c.group(1).strip() if c else ""
+    meta["caption"] = limit(c.group(1).strip()) if c else ""   # ハッシュタグは5個まで
     return meta
 
 
