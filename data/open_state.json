@@ -1,14 +1,9 @@
 {
  "takasu": {
   "open": false,
-  "open_date": "",
+  "open_date": "2026-12-19",
   "postponed": false,
-  "opened_once": false,
-  "pending": {
-   "open": false,
-   "open_date": "2026-12-19",
-   "postponed": false
-  }
+  "opened_once": false
  },
  "dyna": {
   "open": true,
@@ -44,7 +39,12 @@
   "open": false,
   "open_date": "2026-12-11",
   "postponed": false,
-  "opened_once": false
+  "opened_once": false,
+  "pending": {
+   "open": false,
+   "open_date": "",
+   "postponed": true
+  }
  },
  "swp": {
   "open": false,
