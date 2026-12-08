@@ -19,11 +19,25 @@ textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;line-heigh
 summary{font-size:13px;color:#4a5568;margin-top:10px;cursor:pointer}
 .msg{font-size:14px;line-height:1.6;margin-top:8px;white-space:pre-wrap}.msg:empty{display:none}.msg a{color:#1e4096;word-break:break-all}
 small{color:#4a5568}
+.k1{background:#ffd400;color:#1b2230}.k1.ok{background:#2e9e5b;color:#fff}
+.k2{background:linear-gradient(90deg,#f58529,#dd2a7b,#8134af);color:#fff;font-size:18px;padding:16px}
+.fin{display:block;font-size:14px;margin-top:10px;color:#4a5568}.fin input{transform:scale(1.3);margin-right:6px}
+.c.fd{opacity:.55}.al{font-size:12px;color:#687080;margin:12px 0 0}
+body:not(.m) .sp,body:not(.m) .fin{display:none}body.m .api .b{font-size:13px;padding:9px;background:#8a93a6}body:not(.m) .al{display:none}
+.mh{display:none}body.m .mh{display:block}body.m .ph{display:none}
 </style></head><body><div class="w"><h1>リール投稿用(20本)<button id="gear">鍵の設定</button></h1>
 <div id="setup" class="setup" hidden><b>最初に1回だけ、GitHubの鍵を入れてください</b>(スマホの「投稿の確認」ページと同じ鍵。<b>このブラウザの中だけ</b>に保存され、GitHubとのやり取りにだけ使います)。
 <input id="tok" type="password" placeholder="github_pat_ で始まる鍵" autocomplete="off"><button id="save">保存</button> <button id="del" style="background:#b04040">鍵を消す</button>
 <div><small id="who"></small></div></div>
-<div class="h"><b>使い方</b><br>
+<div class="h mh"><b>スマホでの投稿(音楽つき)</b><br>
+① 黄色の「<b>キャプションをコピーして動画を準備</b>」を押す(数秒で準備できます)<br>
+② 「<b>Instagramへ送る</b>」を押す → 出てきた画面で「<b>Instagram</b>」→「<b>リール</b>」を選ぶ<br>
+<small>(Instagramが出ない・リールを選べないときは「ビデオを保存」→ Instagramアプリの「+」→「リール」で保存した動画を選ぶ)</small><br>
+③ ♪で音楽を選ぶ → 次へ → 説明欄を長押しして「ペースト」<br>
+④ すぐ出すなら「シェア」。予約は「詳細設定」→「この投稿を予約」<br>
+⑤ 投稿したら、このページで「アプリで投稿した」にチェック(このスマホに記録され、一番下へ移ります)<br>
+<small>日付は投稿日の目安です。「往来開始後」「ツリーラン開放後」「パークのオープン後」などは、公式で始まったのを確かめてから投稿しましょう。灰色の「今すぐ投稿」「予約する」は音楽なしの自動投稿です(鍵の設定が必要)。</small></div>
+<div class="h ph"><b>使い方</b><br>
 「<b>今すぐ投稿</b>」… 押すと2〜5分でInstagramにリールとして投稿されます(フィードにも表示)。結果のリンクがカードに出ます。<br>
 「<b>予約する</b>」… 毎日20時半ごろに1本ずつ投稿されます(カルーセルの予約と同じ列。番号の古い順)。<br>
 <small>・音楽はつきません(APIでは音楽を選べないため無音で投稿)。音楽をつけたいものは「キャプションを見る・直す」から動画を保存して、これまでどおりアプリで投稿してください。<br>
@@ -31,7 +45,10 @@ small{color:#4a5568}
 ・日付は投稿日の目安です。「往来開始後」「ツリーラン開放後」「パークのオープン後」などは、公式で始まったのを確かめてから投稿しましょう。高鷲は12/19オープン予定、めいほうは12/19オープンに変更になりました。</small></div>
 <section class="c" id="dyna"><h2><span>12/8ごろ</span>ダイナランド<em class="st" data-st="0"></em></h2>
 <video src="ig/dyna.mp4" poster="dyna_summit.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="0">今すぐ投稿</button><button class="b res" data-i="0">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="0">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="0" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="0"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="0">今すぐ投稿</button><button class="b res" data-i="0">予約する</button></div></div>
 <div class="msg" data-m="0"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="0" rows="9">初心者でも、上から長~く滑れる⛷
 
@@ -48,10 +65,13 @@ small{color:#4a5568}
 ※最新の営業状況・コースの開放は公式サイトで確認してください
 
 #ダイナランド #奥美濃 #岐阜スキー場 #郡上 #スキー初心者 #スノボ初心者 #ロングコース #名古屋からスキー #東海スキー #スノーボード</textarea>
-<a class="b v" href="ig/dyna.mp4" download="dyna.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="0">キャプションをコピー</button></details></section><section class="c" id="white"><h2><span>12/9ごろ</span>ホワイトピアたかす<em class="st" data-st="1"></em></h2>
+<a class="b v" href="ig/dyna.mp4" download="dyna.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="0">キャプションだけコピー</button></details></section><section class="c" id="white"><h2><span>12/9ごろ</span>ホワイトピアたかす<em class="st" data-st="1"></em></h2>
 <video src="ig/white.mp4" poster="white_summit.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="1">今すぐ投稿</button><button class="b res" data-i="1">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="1">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="1" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="1"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="1">今すぐ投稿</button><button class="b res" data-i="1">予約する</button></div></div>
 <div class="msg" data-m="1"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="1" rows="9">リフト1本で山頂へ、初級コースでぐるっと下山🚠
 
@@ -69,10 +89,13 @@ small{color:#4a5568}
 ※最新の営業状況・コースの開放は公式サイトで確認してください
 
 #ホワイトピアたかす #奥美濃 #岐阜スキー場 #郡上 #スキー初心者 #スノボ初心者 #ロングコース #名古屋からスキー #東海スキー #スノーボード</textarea>
-<a class="b v" href="ig/white.mp4" download="white.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="1">キャプションをコピー</button></details></section><section class="c" id="wing"><h2><span>12/10ごろ</span>ウイングヒルズ白鳥リゾート<em class="st" data-st="2"></em></h2>
+<a class="b v" href="ig/white.mp4" download="white.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="1">キャプションだけコピー</button></details></section><section class="c" id="wing"><h2><span>12/10ごろ</span>ウイングヒルズ白鳥リゾート<em class="st" data-st="2"></em></h2>
 <video src="ig/wing.mp4" poster="wing_summit.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="2">今すぐ投稿</button><button class="b res" data-i="2">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="2">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="2" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="2"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="2">今すぐ投稿</button><button class="b res" data-i="2">予約する</button></div></div>
 <div class="msg" data-m="2"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="2" rows="9">ゴンドラで山頂へ、初級コースで2,400m🚡
 
@@ -90,10 +113,13 @@ small{color:#4a5568}
 ※最新の営業状況・コースの開放は公式サイトで確認してください
 
 #ウイングヒルズ白鳥リゾート #ウイングヒルズ #奥美濃 #岐阜スキー場 #郡上 #スキー初心者 #スノボ初心者 #ロングコース #名古屋からスキー #東海スキー</textarea>
-<a class="b v" href="ig/wing.mp4" download="wing.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="2">キャプションをコピー</button></details></section><section class="c" id="washi"><h2><span>12/14ごろ</span>鷲ヶ岳スキー場<em class="st" data-st="3"></em></h2>
+<a class="b v" href="ig/wing.mp4" download="wing.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="2">キャプションだけコピー</button></details></section><section class="c" id="washi"><h2><span>12/14ごろ</span>鷲ヶ岳スキー場<em class="st" data-st="3"></em></h2>
 <video src="ig/washi.mp4" poster="washi_summit.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="3">今すぐ投稿</button><button class="b res" data-i="3">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="3">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="3" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="3"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="3">今すぐ投稿</button><button class="b res" data-i="3">予約する</button></div></div>
 <div class="msg" data-m="3"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="3" rows="9">初心者でも、山頂から初級コースだけで滑れる🏔
 
@@ -110,10 +136,13 @@ small{color:#4a5568}
 ※最新の営業状況・コースの開放は公式サイトで確認してください
 
 #鷲ヶ岳スキー場 #奥美濃 #岐阜スキー場 #郡上 #スキー初心者 #スノボ初心者 #ロングコース #名古屋からスキー #東海スキー #スノーボード</textarea>
-<a class="b v" href="ig/washi.mp4" download="washi.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="3">キャプションをコピー</button></details></section><section class="c" id="meiho"><h2><span>12/18ごろ</span>めいほうスキー場<em class="st" data-st="4"></em></h2>
+<a class="b v" href="ig/washi.mp4" download="washi.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="3">キャプションだけコピー</button></details></section><section class="c" id="meiho"><h2><span>12/18ごろ</span>めいほうスキー場<em class="st" data-st="4"></em></h2>
 <video src="ig/meiho.mp4" poster="meiho_summit.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="4">今すぐ投稿</button><button class="b res" data-i="4">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="4">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="4" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="4"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="4">今すぐ投稿</button><button class="b res" data-i="4">予約する</button></div></div>
 <div class="msg" data-m="4"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="4" rows="9">初心者でも、頂上から5,000mのロングクルージング🏔
 
@@ -131,10 +160,13 @@ small{color:#4a5568}
 ※最新の営業状況・コースの開放は公式サイトで確認してください
 
 #めいほうスキー場 #奥美濃 #岐阜スキー場 #郡上 #スキー初心者 #スノボ初心者 #ロングコース #名古屋からスキー #東海スキー #スノーボード</textarea>
-<a class="b v" href="ig/meiho.mp4" download="meiho.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="4">キャプションをコピー</button></details></section><section class="c" id="hiru"><h2><span>12/22ごろ</span>ひるがの高原スキー場<em class="st" data-st="5"></em></h2>
+<a class="b v" href="ig/meiho.mp4" download="meiho.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="4">キャプションだけコピー</button></details></section><section class="c" id="hiru"><h2><span>12/22ごろ</span>ひるがの高原スキー場<em class="st" data-st="5"></em></h2>
 <video src="ig/hiru.mp4" poster="hiru_summit.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="5">今すぐ投稿</button><button class="b res" data-i="5">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="5">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="5" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="5"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="5">今すぐ投稿</button><button class="b res" data-i="5">予約する</button></div></div>
 <div class="msg" data-m="5"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="5" rows="9">初心者でも山頂から⛷ ひるがの高原のおすすめルート
 
@@ -150,10 +182,13 @@ small{color:#4a5568}
 ※最新の営業状況・コースの開放は公式サイトで確認してください
 
 #ひるがの高原スキー場 #ひるがの #奥美濃 #岐阜スキー場 #郡上 #スキー初心者 #スノボ初心者 #名古屋からスキー #東海スキー #ファミリースキー</textarea>
-<a class="b v" href="ig/hiru.mp4" download="hiru.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="5">キャプションをコピー</button></details></section><section class="c" id="takasu"><h2><span>12/18ごろ</span>高鷲スノーパーク<em class="st" data-st="6"></em></h2>
+<a class="b v" href="ig/hiru.mp4" download="hiru.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="5">キャプションだけコピー</button></details></section><section class="c" id="takasu"><h2><span>12/18ごろ</span>高鷲スノーパーク<em class="st" data-st="6"></em></h2>
 <video src="ig/takasu.mp4" poster="takasu_summit.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="6">今すぐ投稿</button><button class="b res" data-i="6">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="6">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="6" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="6"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="6">今すぐ投稿</button><button class="b res" data-i="6">予約する</button></div></div>
 <div class="msg" data-m="6"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="6" rows="9">初心者でも、ゴンドラで山頂へ🚡
 
@@ -172,10 +207,13 @@ small{color:#4a5568}
 ※最新の営業状況・コースの開放は公式サイトで確認してください
 
 #高鷲スノーパーク #奥美濃 #岐阜スキー場 #郡上 #スキー初心者 #スノボ初心者 #ロングコース #名古屋からスキー #東海スキー #スノーボード</textarea>
-<a class="b v" href="ig/takasu.mp4" download="takasu.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="6">キャプションをコピー</button></details></section><section class="c" id="qa_kids"><h2><span>12/15ごろ</span>子連れの雪遊び 迷ったらこの3か所<em class="st" data-st="7"></em></h2>
+<a class="b v" href="ig/takasu.mp4" download="takasu.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="6">キャプションだけコピー</button></details></section><section class="c" id="qa_kids"><h2><span>12/15ごろ</span>子連れの雪遊び 迷ったらこの3か所<em class="st" data-st="7"></em></h2>
 <video src="ig/qa_kids.mp4" poster="qa_kids.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="7">今すぐ投稿</button><button class="b res" data-i="7">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="7">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="7" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="7"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="7">今すぐ投稿</button><button class="b res" data-i="7">予約する</button></div></div>
 <div class="msg" data-m="7"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="7" rows="9">子連れの雪遊び、迷ったらこの3か所⛄
 
@@ -199,10 +237,13 @@ small{color:#4a5568}
 ※2026年12月7日に各公式サイトで確認。エリアの営業開始は12月下旬が多いので、出かける前に公式サイトで確かめてください
 
 #雪遊び #キッズパーク #子連れスキー #ソリ遊び #高鷲スノーパーク #めいほうスキー場 #グランスノー奥伊吹 #奥美濃 #岐阜スキー場 #名古屋子連れ #ファミリースキー #東海スキー #スキー #スノボ</textarea>
-<a class="b v" href="ig/qa_kids.mp4" download="qa_kids.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="7">キャプションをコピー</button></details></section><section class="c" id="map_hotel"><h2><span>12/12ごろ</span>ゲレンデまで歩いて行ける宿<em class="st" data-st="8"></em></h2>
+<a class="b v" href="ig/qa_kids.mp4" download="qa_kids.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="7">キャプションだけコピー</button></details></section><section class="c" id="map_hotel"><h2><span>12/12ごろ</span>ゲレンデまで歩いて行ける宿<em class="st" data-st="8"></em></h2>
 <video src="ig/map_hotel.mp4" poster="map_hotel.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="8">今すぐ投稿</button><button class="b res" data-i="8">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="8">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="8" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="8"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="8">今すぐ投稿</button><button class="b res" data-i="8">予約する</button></div></div>
 <div class="msg" data-m="8"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="8" rows="9">ゲレンデまで歩いて行ける奥美濃の宿🏨
 
@@ -221,10 +262,13 @@ small{color:#4a5568}
 ※ゲレンデまでの時間は各宿・公式サイトの案内から。料金や空室は予約サイトで確かめてください
 
 #スキー宿 #ゲレンデ直結 #スキー旅行 #満天の宿 #ウイングヒルズ #鷲ヶ岳スキー場 #ひるがの高原 #ダイナランド #白鳥高原 #奥美濃 #郡上 #岐阜スキー場 #スキー #スノボ #名古屋スキー #東海スキー</textarea>
-<a class="b v" href="ig/map_hotel.mp4" download="map_hotel.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="8">キャプションをコピー</button></details></section><section class="c" id="map_flat"><h2><span>12/16ごろ</span>鷲ヶ岳ノースウェイ 後半はゆるい斜面<em class="st" data-st="9"></em></h2>
+<a class="b v" href="ig/map_hotel.mp4" download="map_hotel.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="8">キャプションだけコピー</button></details></section><section class="c" id="map_flat"><h2><span>12/16ごろ</span>鷲ヶ岳ノースウェイ 後半はゆるい斜面<em class="st" data-st="9"></em></h2>
 <video src="ig/map_flat.mp4" poster="map_flat.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="9">今すぐ投稿</button><button class="b res" data-i="9">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="9">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="9" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="9"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="9">今すぐ投稿</button><button class="b res" data-i="9">予約する</button></div></div>
 <div class="msg" data-m="9"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="9" rows="9">鷲ヶ岳の初級コース「ノースウェイ」、スノボ初心者は後半に注意🏂
 
@@ -241,10 +285,13 @@ small{color:#4a5568}
 ※傾きは国土地理院の標高データから計算した目安です(2026年12月7日に公式サイトで確認)
 
 #鷲ヶ岳スキー場 #鷲ヶ岳 #スノボ初心者 #スノーボード初心者 #初心者スキー #奥美濃 #郡上 #岐阜スキー場 #スキー #スノボ #名古屋スキー #東海スキー</textarea>
-<a class="b v" href="ig/map_flat.mp4" download="map_flat.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="9">キャプションをコピー</button></details></section><section class="c" id="map_swp"><h2><span>12/20ごろ</span>白鳥高原は線のない所も滑れる<em class="st" data-st="10"></em></h2>
+<a class="b v" href="ig/map_flat.mp4" download="map_flat.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="9">キャプションだけコピー</button></details></section><section class="c" id="map_swp"><h2><span>12/20ごろ</span>白鳥高原は線のない所も滑れる<em class="st" data-st="10"></em></h2>
 <video src="ig/map_swp.mp4" poster="map_swp.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="10">今すぐ投稿</button><button class="b res" data-i="10">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="10">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="10" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="10"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="10">今すぐ投稿</button><button class="b res" data-i="10">予約する</button></div></div>
 <div class="msg" data-m="10"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="10" rows="9">スノーウェーブパーク白鳥高原は、コースの線にしばられないスキー場⛷
 
@@ -263,10 +310,13 @@ small{color:#4a5568}
 ※黄色の範囲は地図データと公式コースマップから描いた目安です(2026年12月7日に公式サイトで確認)
 
 #スノーウェーブパーク白鳥高原 #白鳥高原 #奥美濃 #郡上 #岐阜スキー場 #フリーライド #コースマップ #スキー #スノボ #スノーボード #名古屋スキー #東海スキー</textarea>
-<a class="b v" href="ig/map_swp.mp4" download="map_swp.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="10">キャプションをコピー</button></details></section><section class="c" id="map_sun"><h2><span>1月上旬</span>高鷲・ダイナ 日向と日陰<em class="st" data-st="11"></em></h2>
+<a class="b v" href="ig/map_swp.mp4" download="map_swp.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="10">キャプションだけコピー</button></details></section><section class="c" id="map_sun"><h2><span>1月上旬</span>高鷲・ダイナ 日向と日陰<em class="st" data-st="11"></em></h2>
 <video src="ig/map_sun.mp4" poster="map_sun.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="11">今すぐ投稿</button><button class="b res" data-i="11">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="11">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="11" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="11"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="11">今すぐ投稿</button><button class="b res" data-i="11">予約する</button></div></div>
 <div class="msg" data-m="11"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="11" rows="9">1月中旬の高鷲・ダイナ、日が当たるのは何時まで?☀
 
@@ -285,10 +335,13 @@ small{color:#4a5568}
 ※晴れた日の計算上の目安です。雲や木の影は入っていません
 
 #高鷲スノーパーク #ダイナランド #高鷲 #奥美濃 #郡上 #岐阜スキー場 #コースマップ #スキー #スノボ #スノーボード #名古屋スキー #東海スキー</textarea>
-<a class="b v" href="ig/map_sun.mp4" download="map_sun.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="11">キャプションをコピー</button></details></section><section class="c" id="map_cross"><h2><span>山頂の往来開始後</span>高鷲⇄ダイナの行き来<em class="st" data-st="12"></em></h2>
+<a class="b v" href="ig/map_sun.mp4" download="map_sun.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="11">キャプションだけコピー</button></details></section><section class="c" id="map_cross"><h2><span>山頂の往来開始後</span>高鷲⇄ダイナの行き来<em class="st" data-st="12"></em></h2>
 <video src="ig/map_cross.mp4" poster="map_cross.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="12">今すぐ投稿</button><button class="b res" data-i="12">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="12">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="12" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="12"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="12">今すぐ投稿</button><button class="b res" data-i="12">予約する</button></div></div>
 <div class="msg" data-m="12"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="12" rows="9">高鷲スノーパークとダイナランドは、山の上でつながっています🏂
 
@@ -306,10 +359,13 @@ small{color:#4a5568}
 ※2026年12月7日に両スキー場の公式サイトで確認。コースの線は地図データ(OpenStreetMap)をもとにした目安です
 
 #高鷲スノーパーク #ダイナランド #高鷲 #奥美濃 #郡上 #岐阜スキー場 #リフト券 #コースマップ #スキー #スノボ #スノーボード #名古屋スキー #東海スキー</textarea>
-<a class="b v" href="ig/map_cross.mp4" download="map_cross.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="12">キャプションをコピー</button></details></section><section class="c" id="map_tree"><h2><span>ツリーラン開放後</span>高鷲・ダイナのツリーラン<em class="st" data-st="13"></em></h2>
+<a class="b v" href="ig/map_cross.mp4" download="map_cross.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="12">キャプションだけコピー</button></details></section><section class="c" id="map_tree"><h2><span>ツリーラン開放後</span>高鷲・ダイナのツリーラン<em class="st" data-st="13"></em></h2>
 <video src="ig/map_tree.mp4" poster="map_tree.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="13">今すぐ投稿</button><button class="b res" data-i="13">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="13">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="13" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="13"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="13">今すぐ投稿</button><button class="b res" data-i="13">予約する</button></div></div>
 <div class="msg" data-m="13"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="13" rows="9">林の中を滑れる「ツリーラン」。滑っていい場所は決まっています🌲
 
@@ -327,10 +383,13 @@ small{color:#4a5568}
 ※2026年12月7日に公式サイトで確認。エリアの位置は公式ゲレンデマップを見た目安です
 
 #ツリーラン #高鷲スノーパーク #ダイナランド #パウダー #奥美濃 #郡上 #岐阜スキー場 #コースマップ #スキー #スノボ #スノーボード #名古屋スキー #東海スキー</textarea>
-<a class="b v" href="ig/map_tree.mp4" download="map_tree.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="13">キャプションをコピー</button></details></section><section class="c" id="map_rank"><h2><span>1月(山頂リフト運行後)</span>初級ロングコースの長さランキング<em class="st" data-st="14"></em></h2>
+<a class="b v" href="ig/map_tree.mp4" download="map_tree.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="13">キャプションだけコピー</button></details></section><section class="c" id="map_rank"><h2><span>1月(山頂リフト運行後)</span>初級ロングコースの長さランキング<em class="st" data-st="14"></em></h2>
 <video src="ig/map_rank.mp4" poster="map_rank.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="14">今すぐ投稿</button><button class="b res" data-i="14">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="14">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="14" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="14"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="14">今すぐ投稿</button><button class="b res" data-i="14">予約する</button></div></div>
 <div class="msg" data-m="14"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="14" rows="9">初心者でも山頂から滑れる、奥美濃の初級ロングコース⛷
 
@@ -351,10 +410,13 @@ small{color:#4a5568}
 ※長さは各スキー場の公式コースガイドの数字(コース1本の長さ)です。コースの線は地図データ(OpenStreetMap)をもとにした目安
 
 #初心者スキー #スノボ初心者 #ロングコース #めいほうスキー場 #ダイナランド #高鷲スノーパーク #鷲ヶ岳スキー場 #ウイングヒルズ #ひるがの高原 #奥美濃 #郡上 #岐阜スキー場 #スキー #スノボ #名古屋スキー #東海スキー</textarea>
-<a class="b v" href="ig/map_rank.mp4" download="map_rank.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="14">キャプションをコピー</button></details></section><section class="c" id="map_step"><h2><span>高鷲オープン後</span>はじめての高鷲 1本目はここ<em class="st" data-st="15"></em></h2>
+<a class="b v" href="ig/map_rank.mp4" download="map_rank.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="14">キャプションだけコピー</button></details></section><section class="c" id="map_step"><h2><span>高鷲オープン後</span>はじめての高鷲 1本目はここ<em class="st" data-st="15"></em></h2>
 <video src="ig/map_step.mp4" poster="map_step.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="15">今すぐ投稿</button><button class="b res" data-i="15">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="15">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="15" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="15"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="15">今すぐ投稿</button><button class="b res" data-i="15">予約する</button></div></div>
 <div class="msg" data-m="15"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="15" rows="9">はじめての高鷲スノーパーク、1本目はここ⛷
 
@@ -372,10 +434,13 @@ small{color:#4a5568}
 ※2026年12月6日に公式サイトで確認。コースの線は地図データ(OpenStreetMap)をもとにした目安です
 
 #高鷲スノーパーク #高鷲 #スキーデビュー #初心者スキー #スノボ初心者 #スノーボード初心者 #奥美濃 #郡上 #岐阜スキー場 #スキー #スノボ #名古屋スキー #東海スキー</textarea>
-<a class="b v" href="ig/map_step.mp4" download="map_step.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="15">キャプションをコピー</button></details></section><section class="c" id="map_park"><h2><span>パークのオープン後</span>高鷲・ダイナのパーク はじめてはどこ?<em class="st" data-st="16"></em></h2>
+<a class="b v" href="ig/map_step.mp4" download="map_step.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="15">キャプションだけコピー</button></details></section><section class="c" id="map_park"><h2><span>パークのオープン後</span>高鷲・ダイナのパーク はじめてはどこ?<em class="st" data-st="16"></em></h2>
 <video src="ig/map_park.mp4" poster="map_park.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="16">今すぐ投稿</button><button class="b res" data-i="16">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="16">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="16" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="16"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="16">今すぐ投稿</button><button class="b res" data-i="16">予約する</button></div></div>
 <div class="msg" data-m="16"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="16" rows="9">はじめてのパーク、高鷲とダイナならここ🛹
 
@@ -393,10 +458,13 @@ small{color:#4a5568}
 ※2026年12月6日に公式サイトで確認。パークの位置は公式ゲレンデマップを見た目安です
 
 #高鷲スノーパーク #ダイナランド #スノーパーク #パーク #グラトリ #スノボ初心者 #スノーボード #奥美濃 #郡上 #岐阜スキー場 #スノボ #名古屋スノボ #東海スキー</textarea>
-<a class="b v" href="ig/map_park.mp4" download="map_park.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="16">キャプションをコピー</button></details></section><section class="c" id="map_mid"><h2><span>山頂リフト運行後</span>中級コースを長く滑るなら<em class="st" data-st="17"></em></h2>
+<a class="b v" href="ig/map_park.mp4" download="map_park.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="16">キャプションだけコピー</button></details></section><section class="c" id="map_mid"><h2><span>山頂リフト運行後</span>中級コースを長く滑るなら<em class="st" data-st="17"></em></h2>
 <video src="ig/map_mid.mp4" poster="map_mid.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="17">今すぐ投稿</button><button class="b res" data-i="17">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="17">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="17" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="17"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="17">今すぐ投稿</button><button class="b res" data-i="17">予約する</button></div></div>
 <div class="msg" data-m="17"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="17" rows="9">初級に慣れたら、次はこの中級コース⛷
 
@@ -414,10 +482,13 @@ small{color:#4a5568}
 ※2026年12月6日に公式サイトで確認。コースの線は地図データ(OpenStreetMap)などをもとにした目安です
 
 #ウイングヒルズ白鳥 #めいほうスキー場 #ひるがの高原スキー場 #スノーウェーブパーク白鳥高原 #中級者 #スキー #スノボ #奥美濃 #郡上 #岐阜スキー場 #名古屋スキー #東海スキー</textarea>
-<a class="b v" href="ig/map_mid.mp4" download="map_mid.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="17">キャプションをコピー</button></details></section><section class="c" id="map_wide"><h2><span>いつでも</span>名古屋からスキー場まで車で何分?<em class="st" data-st="18"></em></h2>
+<a class="b v" href="ig/map_mid.mp4" download="map_mid.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="17">キャプションだけコピー</button></details></section><section class="c" id="map_wide"><h2><span>いつでも</span>名古屋からスキー場まで車で何分?<em class="st" data-st="18"></em></h2>
 <video src="ig/map_wide.mp4" poster="map_wide.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="18">今すぐ投稿</button><button class="b res" data-i="18">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="18">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="18" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="18"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="18">今すぐ投稿</button><button class="b res" data-i="18">予約する</button></div></div>
 <div class="msg" data-m="18"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="18" rows="9">名古屋からスキー場まで、車で何分?🚗
 
@@ -438,10 +509,13 @@ small{color:#4a5568}
 ※時間はGoogleマップによる名古屋駅からの目安(渋滞なし)。営業状況は各スキー場の公式サイトで確認してください
 
 #名古屋スキー #名古屋からスキー #東海スキー #スキー場 #奥美濃 #岐阜スキー場 #滋賀スキー場 #福井スキー場 #長野スキー場 #飛騨 #スキー #スノボ #日帰りスキー</textarea>
-<a class="b v" href="ig/map_wide.mp4" download="map_wide.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="18">キャプションをコピー</button></details></section><section class="c" id="map_oku_wide"><h2><span>いつでも</span>名古屋から奥美濃のスキー場まで車で何分?<em class="st" data-st="19"></em></h2>
+<a class="b v" href="ig/map_wide.mp4" download="map_wide.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="18">キャプションだけコピー</button></details></section><section class="c" id="map_oku_wide"><h2><span>いつでも</span>名古屋から奥美濃のスキー場まで車で何分?<em class="st" data-st="19"></em></h2>
 <video src="ig/map_oku_wide.mp4" poster="map_oku_wide.jpg" controls playsinline muted preload="none"></video>
-<div class="row"><button class="b now" data-i="19">今すぐ投稿</button><button class="b res" data-i="19">予約する</button></div>
+<div class="sp"><button class="b k1" data-p="19">① キャプションをコピーして動画を準備</button>
+<button class="b k2" data-s="19" disabled>② Instagramへ送る</button></div>
+<label class="fin"><input type="checkbox" data-d="19"> アプリで投稿した(下へ移す)</label>
+<div class="api"><p class="al">音楽なしで自動投稿</p><div class="row"><button class="b now" data-i="19">今すぐ投稿</button><button class="b res" data-i="19">予約する</button></div></div>
 <div class="msg" data-m="19"></div>
 <details><summary>キャプションを見る・直す</summary><textarea class="cap" data-c="19" rows="9">名古屋から奥美濃のスキー場まで、車で何分?🚗
 
@@ -464,12 +538,13 @@ small{color:#4a5568}
 ※時間はGoogleマップによる名古屋駅からの目安(渋滞なし)。営業状況は各スキー場の公式サイトで確認してください
 
 #奥美濃 #奥美濃スキー場 #郡上スキー場 #名古屋スキー #名古屋からスキー #東海北陸道 #岐阜スキー場 #高鷲 #ダイナランド #鷲ヶ岳 #ひるがの高原 #スキー #スノボ #日帰りスキー</textarea>
-<a class="b v" href="ig/map_oku_wide.mp4" download="map_oku_wide.mp4">動画を保存(アプリで手で投稿するとき)</a>
-<button class="b k" data-i="19">キャプションをコピー</button></details></section>
+<a class="b v" href="ig/map_oku_wide.mp4" download="map_oku_wide.mp4">動画だけ開く・保存</a>
+<button class="b k" data-k="19">キャプションだけコピー</button></details></section>
 </div><script>
 const D=[{"key": "dyna", "name": "ダイナランド", "cap": "初心者でも、上から長~く滑れる⛷\n\nダイナランドなら、ゆるやかな初級コースで3km以上のロングランを楽しめます。\n\n▶ αライナーでα降り場へ\n▶ パラダイスAコース(初級・3,200m)でベースまで\n\n最初は第1ゲレンデやから松ゲレンデで練習して、慣れたらパラダイスAへ。これが王道ルートです。\n\n行き方・リフト券・宿の情報はブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n※最新の営業状況・コースの開放は公式サイトで確認してください\n\n#ダイナランド #奥美濃 #岐阜スキー場 #郡上 #スキー初心者 #スノボ初心者 #ロングコース #名古屋からスキー #東海スキー #スノーボード", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/dyna.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/dyna_summit.jpg"}, {"key": "white", "name": "ホワイトピアたかす", "cap": "リフト1本で山頂へ、初級コースでぐるっと下山🚠\n\nホワイトピアたかすは、アルファクワッドに乗れば山頂まで1本。\n\n▶ アルファクワッドで山頂へ\n▶ パノラマウェイ(初級)で尾根をぐるっと\n▶ スネークストリート(初級)でベースへ\n\nパノラマウェイは白山連峰の眺めがよいコースです。\n\n行き方・リフト券・宿の情報はブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n※最新の営業状況・コースの開放は公式サイトで確認してください\n\n#ホワイトピアたかす #奥美濃 #岐阜スキー場 #郡上 #スキー初心者 #スノボ初心者 #ロングコース #名古屋からスキー #東海スキー #スノーボード", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/white.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/white_summit.jpg"}, {"key": "wing", "name": "ウイングヒルズ白鳥リゾート", "cap": "ゴンドラで山頂へ、初級コースで2,400m🚡\n\nウイングヒルズ白鳥リゾートの主役は、山頂まで約8分の6人乗りゴンドラ。座ったまま上がれるので、寒い日も安心です。\n\n▶ ゴンドラで山頂へ\n▶ スカイフロント・コース(初級・2,400m、最大斜度15度)\n▶ アトリウム・ゲレンデ(初級)でベースへ\n\nゴンドラを降りると目の前が開けていて、写真撮影におすすめ📸\n\n行き方・リフト券・宿の情報はブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n※最新の営業状況・コースの開放は公式サイトで確認してください\n\n#ウイングヒルズ白鳥リゾート #ウイングヒルズ #奥美濃 #岐阜スキー場 #郡上 #スキー初心者 #スノボ初心者 #ロングコース #名古屋からスキー #東海スキー", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/wing.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/wing_summit.jpg"}, {"key": "washi", "name": "鷲ヶ岳スキー場", "cap": "初心者でも、山頂から初級コースだけで滑れる🏔\n\n鷲ヶ岳スキー場は、山頂からベースまで初級コースをつないで下りられます。\n\n▶ オーロラ第3クワッドで山頂へ\n▶ ノースウェイ → イーグル → パノラマ(どれも初級)\n\n最初はらくらくデビューエリアやラビットコース下部で練習して、慣れたらこのロングランに挑戦してみましょう。\n\n行き方・リフト券・宿の情報はブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n※最新の営業状況・コースの開放は公式サイトで確認してください\n\n#鷲ヶ岳スキー場 #奥美濃 #岐阜スキー場 #郡上 #スキー初心者 #スノボ初心者 #ロングコース #名古屋からスキー #東海スキー #スノーボード", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/washi.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/washi_summit.jpg"}, {"key": "meiho", "name": "めいほうスキー場", "cap": "初心者でも、頂上から5,000mのロングクルージング🏔\n\nめいほうのメインコース「α5000」は初級コース。頂上からセンターハウスまで、その名のとおり5,000mを滑れます。\n\n▶ 第1クワッド → 第2クワッドで頂上へ\n▶ α5000(初級)でベースまで\n\n景色を売りにしているだけあって、頂上からの眺めと開放感は抜群✨\n途中にレストランもあるので、休憩しながら滑れます。\n\n行き方・リフト券・宿の情報はブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n※最新の営業状況・コースの開放は公式サイトで確認してください\n\n#めいほうスキー場 #奥美濃 #岐阜スキー場 #郡上 #スキー初心者 #スノボ初心者 #ロングコース #名古屋からスキー #東海スキー #スノーボード", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/meiho.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/meiho_summit.jpg"}, {"key": "hiru", "name": "ひるがの高原スキー場", "cap": "初心者でも山頂から⛷ ひるがの高原のおすすめルート\n\n▶ 第1クワッドで山頂へ\n▶ スペードスロープ(初級・800m)\n▶ ダイヤスロープ(初級)でベースへ\n\n雪遊びエリア「ひるがもキッズランド」もあり、家族連れにもうれしいスキー場です。\n\n行き方・リフト券・宿の情報はブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n※最新の営業状況・コースの開放は公式サイトで確認してください\n\n#ひるがの高原スキー場 #ひるがの #奥美濃 #岐阜スキー場 #郡上 #スキー初心者 #スノボ初心者 #名古屋からスキー #東海スキー #ファミリースキー", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/hiru.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/hiru_summit.jpg"}, {"key": "takasu", "name": "高鷲スノーパーク", "cap": "初心者でも、ゴンドラで山頂へ🚡\n\n高鷲スノーパークは、山頂から初級コースだけで麓まで下りられます。\n\n▶ SPゴンドラで山頂へ\n▶ バンブーコース(初級・3,100m)\n▶ ビギナーズコース(初級・1,800m)\n合わせて約4,900mのロングコースです。\n\n山頂にはテラスがあり、ひと休みや写真撮影におすすめ📸\n\n行き方・リフト券・宿の情報はブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n※最新の営業状況・コースの開放は公式サイトで確認してください\n\n#高鷲スノーパーク #奥美濃 #岐阜スキー場 #郡上 #スキー初心者 #スノボ初心者 #ロングコース #名古屋からスキー #東海スキー #スノーボード", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/takasu.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/takasu_summit.jpg"}, {"key": "qa_kids", "name": "子連れの雪遊び 迷ったらこの3か所", "cap": "子連れの雪遊び、迷ったらこの3か所⛄\n\n1 高鷲スノーパーク(ユキノス)\n2 めいほう(スノーランド)\n3 グランスノー奥伊吹(キッズパーク)\n\n3か所とも\n✅ ソリを無料で借りられる\n✅ 動く歩道があって登りがラク\n✅ 親が滑る日は、リフト券があれば親の入場料がかからない\n\n子どもの入場料は、高鷲1,000円・めいほう1,300円(どちらも2歳以上)・奥伊吹1,500円〜。\n\n雪遊びだけの日は、無料のホワイトピアたかす(キッズピア)と白鳥高原(キッズエリア)も。ソリは持っていくと安心です。\n\n対象年齢やソリの料金、子連れにおすすめの宿はブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n📌 保存しておくと、家族で行き先を決めるときに便利です\n※2026年12月7日に各公式サイトで確認。エリアの営業開始は12月下旬が多いので、出かける前に公式サイトで確かめてください\n\n#雪遊び #キッズパーク #子連れスキー #ソリ遊び #高鷲スノーパーク #めいほうスキー場 #グランスノー奥伊吹 #奥美濃 #岐阜スキー場 #名古屋子連れ #ファミリースキー #東海スキー #スキー #スノボ", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/qa_kids.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/qa_kids.jpg"}, {"key": "map_hotel", "name": "ゲレンデまで歩いて行ける宿", "cap": "ゲレンデまで歩いて行ける奥美濃の宿🏨\n\n⛷ ウイングヒルズ:満天の宿(直結・天然温泉)、ホテル ヴィラウイング(徒歩3分)\n⛷ 鷲ヶ岳:鷲ヶ岳高原ホテル レインボー(徒歩1分・大浴場)\n⛷ 白鳥高原:白鳥高原ホテル(目の前)\n⛷ ひるがの高原:ペンション ブルーム(徒歩1分)、みかつ屋(徒歩2分)、シェソワ ワカミヤ(徒歩3分)\n⛷ ダイナランド:ホテル ヴィラモンサン(徒歩5〜7分、シャトルバスも)\n\n車を出さずに朝いちばんから滑れて、子どもが疲れたらすぐ宿へ戻れます。年末年始と1〜2月の土曜は早く埋まるので、泊まりで行くなら早めの予約を。\n\n料金の目安や宿の選び方はブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n📌 泊まりの計画用に保存しておくと便利です\n※ゲレンデまでの時間は各宿・公式サイトの案内から。料金や空室は予約サイトで確かめてください\n\n#スキー宿 #ゲレンデ直結 #スキー旅行 #満天の宿 #ウイングヒルズ #鷲ヶ岳スキー場 #ひるがの高原 #ダイナランド #白鳥高原 #奥美濃 #郡上 #岐阜スキー場 #スキー #スノボ #名古屋スキー #東海スキー", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/map_hotel.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/map_hotel.jpg"}, {"key": "map_flat", "name": "鷲ヶ岳ノースウェイ 後半はゆるい斜面", "cap": "鷲ヶ岳の初級コース「ノースウェイ」、スノボ初心者は後半に注意🏂\n\n山頂からの林間コースで、滑り出しは少し急。中盤からはゆるい斜面が長く続きます(標高データで計算すると約4〜5度)。\n\nスノーボードはスピードが落ちると止まりやすいので、ゆるい区間の手前でスピードを落としすぎないのがコツです。\n\n公式サイトでも「滑っているのか移動しているのかビミョー」と紹介される、景色を楽しむのんびりコース。山頂から初級だけで帰れる大事なルートなので、知っておくと安心です。\n\n初心者向けのコース選びはブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n📌 保存しておくと滑る前に見返せます\n※傾きは国土地理院の標高データから計算した目安です(2026年12月7日に公式サイトで確認)\n\n#鷲ヶ岳スキー場 #鷲ヶ岳 #スノボ初心者 #スノーボード初心者 #初心者スキー #奥美濃 #郡上 #岐阜スキー場 #スキー #スノボ #名古屋スキー #東海スキー", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/map_flat.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/map_flat.jpg"}, {"key": "map_swp", "name": "白鳥高原は線のない所も滑れる", "cap": "スノーウェーブパーク白鳥高原は、コースの線にしばられないスキー場⛷\n\n公式サイトでも「コースどりは無限大」と紹介されています。\n\n✅ フード付きクワッドで一気に山頂へ\n✅ コースの線どおりに滑るのも、もちろんOK\n✅ 線のない所も、滑走できる範囲の中なら自分のラインで\n\nそりコースの中は滑走できません。雪やオープンの状況で規制がある日もあるので、現地の案内に従ってください。\n\nコースマップと行き方はブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n📌 保存しておくと滑る前に見返せます\n※黄色の範囲は地図データと公式コースマップから描いた目安です(2026年12月7日に公式サイトで確認)\n\n#スノーウェーブパーク白鳥高原 #白鳥高原 #奥美濃 #郡上 #岐阜スキー場 #フリーライド #コースマップ #スキー #スノボ #スノーボード #名古屋スキー #東海スキー", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/map_swp.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/map_swp.jpg"}, {"key": "map_sun", "name": "高鷲・ダイナ 日向と日陰", "cap": "1月中旬の高鷲・ダイナ、日が当たるのは何時まで?☀\n\n太陽の位置と標高データから、ゲレンデの日の当たり方を計算しました。\n\n☀ 午前〜昼が明るく、11時ごろがいちばん\n🌥 14時を過ぎると日差しが弱くなる\n🌑 15時半にはゲレンデの約半分が山の影に(16時には約85%)\n\n日向で滑りたいなら午前中がねらい目。午後は早めに冷え込むので、休憩や防寒の準備を。\n\nコースマップはブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n📌 保存しておくと滑る計画に便利です\n※晴れた日の計算上の目安です。雲や木の影は入っていません\n\n#高鷲スノーパーク #ダイナランド #高鷲 #奥美濃 #郡上 #岐阜スキー場 #コースマップ #スキー #スノボ #スノーボード #名古屋スキー #東海スキー", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/map_sun.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/map_sun.jpg"}, {"key": "map_cross", "name": "高鷲⇄ダイナの行き来", "cap": "高鷲スノーパークとダイナランドは、山の上でつながっています🏂\n\n🎫 1日券は2つのスキー場の共通券\n➡️ 高鷲→ダイナ:SPゴンドラで山頂へ。バンブー→ラビット→神中Aと、初級コースだけで行けます\n⬅️ ダイナ→高鷲:神中Aから連絡路でβライナーへ。上からダイナミック(中上級)で高鷲のベースへ\n\n帰りは中上級のコースを通るので、初心者は行く前にルートを確かめておくと安心です。\n行き来できるのはハイシーズンだけで、天候や雪の状況で止まる日もあります。当日の公式発表を確かめてください。\n\nリフト券の料金や行き方はブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n📌 保存しておくと当日迷いません\n※2026年12月7日に両スキー場の公式サイトで確認。コースの線は地図データ(OpenStreetMap)をもとにした目安です\n\n#高鷲スノーパーク #ダイナランド #高鷲 #奥美濃 #郡上 #岐阜スキー場 #リフト券 #コースマップ #スキー #スノボ #スノーボード #名古屋スキー #東海スキー", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/map_cross.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/map_cross.jpg"}, {"key": "map_tree", "name": "高鷲・ダイナのツリーラン", "cap": "林の中を滑れる「ツリーラン」。滑っていい場所は決まっています🌲\n\n🌲 高鷲スノーパーク:ツリーランエリアは4つ(ブナ・ナラ・トチ・サクラ)\n🌲 ダイナランド:5か所のうち、いちばんやさしいのはパラダイス(200m)。ウマノセは上級、チャレンジは超上級で雪が十分な日だけ\n\n⚠ 高鷲の公式サイトには「ツリーランエリア以外のコース外滑走禁止」とあります。決められた場所以外の林には入らないでください。\n\n開いているかは、その日の積雪しだい。当日の公式発表を確かめてください。\n\nコースマップはブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n📌 保存しておくと、パウダーの日に見返せます\n※2026年12月7日に公式サイトで確認。エリアの位置は公式ゲレンデマップを見た目安です\n\n#ツリーラン #高鷲スノーパーク #ダイナランド #パウダー #奥美濃 #郡上 #岐阜スキー場 #コースマップ #スキー #スノボ #スノーボード #名古屋スキー #東海スキー", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/map_tree.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/map_tree.jpg"}, {"key": "map_rank", "name": "初級ロングコースの長さランキング", "cap": "初心者でも山頂から滑れる、奥美濃の初級ロングコース⛷\n\n長さで比べると…\n1位 めいほう α5000:5,000m\n2位 ダイナランド パラダイスA:3,200m\n3位 高鷲スノーパーク バンブー:3,100m(ビギナーズにつなぐと全長4,900m)\n4位 鷲ヶ岳 イーグル〜パノラマ:2,500m\n5位 ウイングヒルズ白鳥 スカイフロント:2,400m\n6位 ひるがの高原 スペード→ダイヤ:1,200m\n\nいきなり山頂は不安…という人は、まず下の初級で止まる・曲がるを練習してから。ひるがのの1,200mは、最初の山頂デビューにちょうどいい長さです。\n\nコースの選び方はブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n📌 保存しておくと行き先選びに便利です\n※長さは各スキー場の公式コースガイドの数字(コース1本の長さ)です。コースの線は地図データ(OpenStreetMap)をもとにした目安\n\n#初心者スキー #スノボ初心者 #ロングコース #めいほうスキー場 #ダイナランド #高鷲スノーパーク #鷲ヶ岳スキー場 #ウイングヒルズ #ひるがの高原 #奥美濃 #郡上 #岐阜スキー場 #スキー #スノボ #名古屋スキー #東海スキー", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/map_rank.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/map_rank.jpg"}, {"key": "map_step", "name": "はじめての高鷲 1本目はここ", "cap": "はじめての高鷲スノーパーク、1本目はここ⛷\n\n1️⃣ まずパノラマクワッドで中腹へ\n2️⃣ ビギナーズ(初級・最大13度)でベースへ。慣れるまでくり返し\n3️⃣ 止まる・曲がるができたら、SPゴンドラで山頂へ\n4️⃣ バンブー(初級・3,100m)からビギナーズにつないでベースまで\n\nバンブーは急な斜面をよけて回りこむように作られた、ゆるやかなコース。初心者でも山頂からの景色を楽しめます。\n\nキッズエリア・レンタル・宿の情報はブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n📌 保存しておくと当日迷いません\n※2026年12月6日に公式サイトで確認。コースの線は地図データ(OpenStreetMap)をもとにした目安です\n\n#高鷲スノーパーク #高鷲 #スキーデビュー #初心者スキー #スノボ初心者 #スノーボード初心者 #奥美濃 #郡上 #岐阜スキー場 #スキー #スノボ #名古屋スキー #東海スキー", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/map_step.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/map_step.jpg"}, {"key": "map_park", "name": "高鷲・ダイナのパーク はじめてはどこ?", "cap": "はじめてのパーク、高鷲とダイナならここ🛹\n\n1️⃣ 高鷲:パノラマクワッドで中腹へ\n2️⃣ パノラマパーク。公式がはじめての人にすすめるパークです\n3️⃣ ダイナ:ステップアップパーク。第1ゲレンデ、第1ペアリフトのそば\n4️⃣ Re:テレインパーク。γライナーで上がって乙女コースの途中\n\nアイテムの種類や数は、時期と雪の量で変わります。行く前に公式のパーク情報をチェックしましょう。\n\nパークの情報・コースマップはブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n📌 保存しておくとゲレンデで迷いません\n※2026年12月6日に公式サイトで確認。パークの位置は公式ゲレンデマップを見た目安です\n\n#高鷲スノーパーク #ダイナランド #スノーパーク #パーク #グラトリ #スノボ初心者 #スノーボード #奥美濃 #郡上 #岐阜スキー場 #スノボ #名古屋スノボ #東海スキー", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/map_park.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/map_park.jpg"}, {"key": "map_mid", "name": "中級コースを長く滑るなら", "cap": "初級に慣れたら、次はこの中級コース⛷\n\n🔴 ウイングヒルズ白鳥:クルージング・コース(2,000m・最大23度)。ほかのコースと合流しない眺めのよいコース\n🔴 めいほう:β1000(1,000m・最大24度)。比較的空いていることが多いコース\n🔴 ひるがの高原:クイーンスロープ(800m)か、第1クワッド沿いのワイドなキングスロープ(500m)\n🔴 スノーウェーブパーク白鳥高原:クルージングルート。ゲレンデの左側を回ってベースへ\n\nどれも山頂のリフトから。まずは長めの中級で、ターンを続ける練習をしてみましょう。\n\n各スキー場のコースマップはブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n📌 保存して次のスキー場選びに\n※2026年12月6日に公式サイトで確認。コースの線は地図データ(OpenStreetMap)などをもとにした目安です\n\n#ウイングヒルズ白鳥 #めいほうスキー場 #ひるがの高原スキー場 #スノーウェーブパーク白鳥高原 #中級者 #スキー #スノボ #奥美濃 #郡上 #岐阜スキー場 #名古屋スキー #東海スキー", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/map_mid.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/map_mid.jpg"}, {"key": "map_wide", "name": "名古屋からスキー場まで車で何分?", "cap": "名古屋からスキー場まで、車で何分?🚗\n\n名古屋駅から渋滞なしの目安です。\n🟢 奥美濃(岐阜):約1時間24分〜1時間42分\n🟢 滋賀:約1時間24分〜2時間\n🟢 南信州・奥三河:約1時間23分〜1時間56分\n🟡 福井:約1時間47分〜2時間40分\n🟠 飛騨(岐阜):約2時間14分〜2時間44分\n🔴 木曽(長野):約2時間35分〜3時間\n\n1時間半で行けるスキー場がこんなにたくさん。土日の朝や雪の日は、時間に余裕をもって出かけましょう。\n\nスキー場ごとの行き方・名古屋から近い順のランキングはブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n📌 保存して行き先選びに\n※時間はGoogleマップによる名古屋駅からの目安(渋滞なし)。営業状況は各スキー場の公式サイトで確認してください\n\n#名古屋スキー #名古屋からスキー #東海スキー #スキー場 #奥美濃 #岐阜スキー場 #滋賀スキー場 #福井スキー場 #長野スキー場 #飛騨 #スキー #スノボ #日帰りスキー", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/map_wide.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/map_wide.jpg"}, {"key": "map_oku_wide", "name": "名古屋から奥美濃のスキー場まで車で何分?", "cap": "名古屋から奥美濃のスキー場まで、車で何分?🚗\n\n名古屋駅から東海北陸道で北へ。渋滞なしの目安です。\n鷲ヶ岳 約1時間24分\n高鷲スノーパーク 約1時間30分\nダイナランド 約1時間30分\nホワイトピアたかす 約1時間32分\nひるがの高原 約1時間33分\nめいほう 約1時間40分\nウイングヒルズ白鳥 約1時間40分\n白鳥高原(スノーウェーブパーク) 約1時間42分\n\n8か所とも1時間45分以内。土日の朝や雪の日は、時間に余裕をもって出かけましょう。\n\nスキー場ごとの行き方・名古屋から近い順のランキングはブログで。\n👉 プロフィールのリンクから「東海地方スキー・スノボ情報局」へ\n\n📌 保存して行き先選びに\n※時間はGoogleマップによる名古屋駅からの目安(渋滞なし)。営業状況は各スキー場の公式サイトで確認してください\n\n#奥美濃 #奥美濃スキー場 #郡上スキー場 #名古屋スキー #名古屋からスキー #東海北陸道 #岐阜スキー場 #高鷲 #ダイナランド #鷲ヶ岳 #ひるがの高原 #スキー #スノボ #日帰りスキー", "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/map_oku_wide.mp4", "cover": "https://tokai-skiski.github.io/okumino-snowmap/reel/map_oku_wide.jpg"}];
 const REPO="tokai-skiski/okumino-snowmap",API="https://api.github.com/repos/"+REPO,KEY="sns_review_token";
 const $=s=>document.querySelector(s),token=()=>localStorage.getItem(KEY)||"";
+const M=matchMedia("(pointer:coarse)").matches||/iPhone|Android/.test(navigator.userAgent);if(M)document.body.classList.add("m");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function gh(path,opt={}){const h={"Accept":"application/vnd.github+json"};if(token())h.Authorization="Bearer "+token();if(opt.body)h["Content-Type"]="application/json";
  const r=await fetch(path.startsWith("http")?path:API+path,{...opt,headers:h,cache:"no-store"});if(!r.ok)throw new Error("GitHub "+r.status+" "+(await r.text()).slice(0,120));return r.status===204?null:r.json();}
@@ -515,14 +590,31 @@ async function act(i,word){
 }
 document.querySelectorAll(".now").forEach(b=>b.onclick=()=>act(+b.dataset.i,"OK"));
 document.querySelectorAll(".res").forEach(b=>b.onclick=()=>act(+b.dataset.i,"予約"));
-document.querySelectorAll(".k").forEach(b=>b.onclick=()=>{const t=document.querySelector(`[data-c="${b.dataset.i}"]`).value;
- const done=()=>{b.textContent="コピーしました ✓";b.classList.add("ok");setTimeout(()=>{b.textContent="キャプションをコピー";b.classList.remove("ok")},2500)};
- navigator.clipboard?navigator.clipboard.writeText(t).then(done):0;});
 async function who(){if(!token()){$("#who").textContent="鍵はまだ入っていません。";return;}
  try{const u=await gh("https://api.github.com/user");$("#who").textContent=`鍵は使えます(${u.login})。`;}catch(e){$("#who").textContent="この鍵は使えません:"+e.message;}}
 $("#gear").onclick=()=>{$("#setup").hidden=!$("#setup").hidden;who();};
 $("#save").onclick=()=>{const v=$("#tok").value.trim();if(v){localStorage.setItem(KEY,v);$("#tok").value="";who();status();}};
 $("#del").onclick=()=>{localStorage.removeItem(KEY);who();};
-if(!token())$("#setup").hidden=false;
+if(!token()&&!M)$("#setup").hidden=false;
+// --- スマホ:キャプションのコピー → 動画の準備 → 共有シートでInstagramへ ---
+function copy(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).catch(()=>fb(t));fb(t);return Promise.resolve();
+ function fb(t){const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();}}
+const capOf=i=>document.querySelector(`[data-c="${i}"]`).value,FILES={};
+document.querySelectorAll(".k1").forEach(b=>b.onclick=async()=>{const i=+b.dataset.p,d=D[i],s2=document.querySelector(`[data-s="${i}"]`);
+ await copy(capOf(i));b.classList.add("ok");b.textContent="キャプションをコピーしました ✓ 動画を準備中…";
+ if(!FILES[i]){try{const r=await fetch(d.video);const tot=+r.headers.get("content-length")||0,rd=r.body.getReader(),ch=[];let got=0;
+  for(;;){const x=await rd.read();if(x.done)break;ch.push(x.value);got+=x.value.length;if(tot)b.textContent=`キャプションをコピーしました ✓ 動画を準備中… ${Math.round(got*100/tot)}%`;}
+  FILES[i]=new File(ch,d.key+".mp4",{type:"video/mp4"});}catch(e){b.textContent="動画を準備できませんでした。もう一度押してください";b.classList.remove("ok");return;}}
+ b.textContent="① キャプションをコピー済み ✓(もう一度押すと再コピー)";s2.disabled=false;s2.textContent="② Instagramへ送る";});
+document.querySelectorAll(".k2").forEach(b=>b.onclick=()=>{const i=+b.dataset.s,f=FILES[i];if(!f)return;
+ if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});
+ else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();alert("このブラウザはInstagramへ直接送れないため、動画を保存しました。Instagramアプリの「+」→「リール」で選んでください。");}});
+document.querySelectorAll(".k").forEach(b=>b.onclick=()=>copy(capOf(+b.dataset.k)).then(()=>{b.textContent="コピーしました ✓";setTimeout(()=>b.textContent="キャプションだけコピー",2500);}));
+// 「アプリで投稿した」の記録(このブラウザだけ)。投稿済みは下へ
+function order(){const w=document.querySelector(".w");D.forEach((d,i)=>{const c=document.getElementById(d.key),on=localStorage.getItem("reel_done_"+d.key)==="1";
+ c.classList.toggle("fd",on);c.querySelector(`[data-d="${i}"]`).checked=on;});
+ D.forEach(d=>{const c=document.getElementById(d.key);if(c.classList.contains("fd"))w.appendChild(c);});}
+document.querySelectorAll("[data-d]").forEach(x=>x.onchange=()=>{const k=D[+x.dataset.d].key;x.checked?localStorage.setItem("reel_done_"+k,"1"):localStorage.removeItem("reel_done_"+k);order();});
+order();
 who();status();
 </script></body></html>
