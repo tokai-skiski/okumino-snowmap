@@ -59,14 +59,15 @@ def check():
     print(f"OK: @{u.get('username')} フォロワー{u.get('followers_count')} 投稿{u.get('media_count')} / 24時間の投稿枠 {q.get('quota_usage')}/{(q.get('config') or {}).get('quota_total')}")
 
 
-def wait(cid):
-    for _ in range(30):             # Instagram側で画像の処理が終わるのを待つ
-        st = call(cid, {"fields": "status_code"}).get("status_code")
-        if st == "FINISHED":
+def wait(cid, tries=30, what="画像"):
+    for _ in range(tries):          # Instagram側で画像・動画の処理が終わるのを待つ
+        st = call(cid, {"fields": "status_code,status"})
+        if st.get("status_code") == "FINISHED":
             return
-        if st == "ERROR":
-            raise SystemExit("Instagram側で画像の処理に失敗しました")
-        time.sleep(4)
+        if st.get("status_code") == "ERROR":
+            raise SystemExit(f"Instagram側で{what}の処理に失敗しました: {st.get('status', '')}")
+        time.sleep(4 if what == "画像" else 10)
+    raise SystemExit(f"Instagram側の{what}の処理が時間内に終わりませんでした")
 
 
 def pick(url, raw):
@@ -81,6 +82,16 @@ def main():
     if sys.argv[1] == "--check":
         return check()
     meta = parse(open(sys.argv[1], encoding="utf-8").read())
+    if meta["kind"] == "reel":      # リール(動画。docs/reel/ig/ の1080x1920、無音のAAC入り)
+        params = {"media_type": "REELS", "video_url": meta["video"], "caption": meta["caption"][:2200],
+                  "share_to_feed": "true"}
+        if meta.get("cover"):
+            params["cover_url"] = meta["cover"]
+        cid = call(f"{IG_USER}/media", params, "POST")["id"]
+        wait(cid, 60, "動画")       # 最大10分
+        mid = call(f"{IG_USER}/media_publish", {"creation_id": cid}, "POST")["id"]
+        print(call(mid, {"fields": "permalink"}).get("permalink", "") or f"投稿しました(ID {mid})")
+        return
     images = meta.get("images")
     if images and len(images) > 1:  # カルーセル(複数枚の投稿。最大10枚)
         raws = meta.get("raws") or images

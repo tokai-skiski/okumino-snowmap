@@ -142,7 +142,7 @@ jobs:
               gh issue edit "$N" --remove-label sns-scheduled
               gh issue comment "$N" --body "予約を取り消しました(確認待ちに戻しました)。" ;;
             NG*)
-              gh issue close "$N" --comment "投稿しませんでした。" ;;
+              gh issue close "$N" --reason "not planned" --comment "投稿しませんでした。" ;;
           esac
 
   scheduled:
