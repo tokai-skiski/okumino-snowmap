@@ -92,6 +92,20 @@ jobs:
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
       - name: 確認用のIssueを作る
         run: python sns/issues.py
+      - name: Threadsの鍵を用意
+        env:
+          KEY: ${{ secrets.THREADS_KEY }}
+          TOKEN0: ${{ secrets.THREADS_TOKEN }}
+        run: bash sns/threads_env.sh
+      - name: ストーリーズは確認なしで投稿(2026-12-09〜 オーナー決定)
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: |
+          [ "$(TZ=Asia/Tokyo date +%Y%m%d)" -lt 20261209 ] && exit 0
+          TODAY="$(TZ=Asia/Tokyo date +%-m/%-d) ストーリーズ"
+          for N in $(gh issue list --label sns-review --state open --json number,title -q ".[] | select(.title | contains(\"$TODAY\")) | .number"); do
+            bash sns/post_issue.sh "$N" "ストーリーズは確認なしで自動投稿しています。"
+          done
 
   publish:
     if: >-
