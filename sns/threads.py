@@ -59,6 +59,7 @@ def post(path):
                 return
             if st.get("status") in ("ERROR", "EXPIRED"):
                 raise SystemExit("Threads側で画像の処理に失敗しました: " + str(st.get("error_message")))
+        raise SystemExit("Threads側の処理がまだ終わりません")
     images = meta.get("images") or []
     if len(images) > 1:   # カルーセル(最大20枚)
         kids = []
@@ -68,8 +69,19 @@ def post(path):
         for k in kids:
             wait(k)
         cid = call("v1.0/me/threads", {"media_type": "CAROUSEL", "children": ",".join(kids), "text": meta["text"][:500]}, "POST")["id"]
-    else:
+    elif meta.get("video"):   # リール(2026-12-09〜)。動画の処理は画像より長くかかる
+        cid = call("v1.0/me/threads", {"media_type": "VIDEO", "video_url": meta["video"], "text": meta["text"][:500]}, "POST")["id"]
+        for _ in range(5):
+            try:
+                wait(cid)
+                break
+            except SystemExit as e:
+                if "処理に失敗" in str(e):
+                    raise
+    elif meta.get("image"):
         cid = call("v1.0/me/threads", {"media_type": "IMAGE", "image_url": meta.get("image"), "text": meta["text"][:500]}, "POST")["id"]
+    else:                     # 文章だけ(オープン・延期の速報など。2026-12-09〜)
+        cid = call("v1.0/me/threads", {"media_type": "TEXT", "text": meta["text"][:500]}, "POST")["id"]
     wait(cid)
     mid = call("v1.0/me/threads_publish", {"creation_id": cid}, "POST")["id"]
     print(call(f"v1.0/{mid}", {"fields": "permalink"}).get("permalink") or f"投稿しました(ID {mid})")
@@ -112,5 +124,42 @@ def stats():
                                           m.get("replies"), m.get("reposts"), m.get("quotes"), m.get("shares"), head]))
 
 
+def record():
+    """毎晩、数字だけを data/threads_insights/ のCSVに追記する(本文は書かない。公開リポジトリのため)"""
+    import csv
+    from datetime import datetime, timedelta, timezone
+    now = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M")
+    out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "threads_insights")
+    os.makedirs(out, exist_ok=True)
+
+    def add(name, cols, rows):
+        f = os.path.join(out, name)
+        new = not os.path.exists(f)
+        with open(f, "a", encoding="utf-8", newline="") as fp:
+            w = csv.writer(fp)
+            if new:
+                w.writerow(cols)
+            w.writerows(rows)
+    acc = call("v1.0/me/threads_insights", {"metric": "views,likes,replies,reposts,quotes,followers_count"})
+    vals = {}
+    for d in acc.get("data", []):
+        v = d.get("total_value", {}).get("value")
+        vals[d["name"]] = v if v is not None else sum(x.get("value", 0) for x in d.get("values", []))
+    keys = ["views", "likes", "replies", "reposts", "quotes", "followers_count"]
+    add("account.csv", ["記録日時"] + keys, [[now] + [vals.get(k, "") for k in keys]])
+    posts = call("v1.0/me/threads", {"fields": "id,timestamp,media_type,permalink", "limit": 100}).get("data", [])
+    mk = ["views", "likes", "replies", "reposts", "quotes", "shares"]
+    rows = []
+    for p in posts:
+        try:
+            ins = call(f"v1.0/{p['id']}/insights", {"metric": ",".join(mk)})
+        except SystemExit:
+            continue
+        m = {d["name"]: (d.get("values") or [{}])[0].get("value", d.get("total_value", {}).get("value")) for d in ins.get("data", [])}
+        rows.append([now, p["id"], p.get("timestamp", ""), p.get("media_type", ""), p.get("permalink", "")] + [m.get(k, "") for k in mk])
+    add("media.csv", ["記録日時", "id", "投稿日時UTC", "種類", "URL"] + mk, rows)
+    print(f"記録しました(投稿{len(rows)}件)")
+
+
 if __name__ == "__main__":
-    {"post": lambda: post(sys.argv[2]), "refresh": refresh, "check": check, "stats": stats}[sys.argv[1]]()
+    {"post": lambda: post(sys.argv[2]), "refresh": refresh, "check": check, "stats": stats, "record": record}[sys.argv[1]]()

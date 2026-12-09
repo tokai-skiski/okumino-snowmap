@@ -6,10 +6,11 @@ on:
     - cron: '23 3 * * *'    # 12:23 昼のオープン・新雪の確認だけ
     - cron: '41 20 * * 1'   # 火曜5:41(日本時間) Threadsの鍵の延長(60日で切れるため週1回)
     - cron: '37 11 * * *'   # 20:37 予約した投稿を1日1本出す
+    - cron: '49 14 * * *'   # 23:49 Threadsの数字を記録(2026-12-09〜)
   workflow_dispatch:
     inputs:
       what:
-        description: 'all / story / event / check / check-reel / threads-refresh / scheduled'
+        description: 'all / story / event / check / check-reel / threads-refresh / scheduled / threads-record'
         default: 'all'
   issue_comment:
     types: [created]
@@ -76,8 +77,29 @@ jobs:
           git commit -m "Threadsの鍵を延長(暗号化済み)"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
 
+  threads-record:
+    if: github.event.schedule == '49 14 * * *' || github.event.inputs.what == 'threads-record'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Threadsの鍵を用意
+        env:
+          KEY: ${{ secrets.THREADS_KEY }}
+          TOKEN0: ${{ secrets.THREADS_TOKEN }}
+        run: bash sns/threads_env.sh
+      - name: 数字だけを記録して保存
+        run: |
+          [ -z "$TH_TOKEN" ] && exit 0
+          python sns/threads.py record
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/threads_insights
+          git diff --cached --quiet && exit 0
+          git commit -m "Threadsの数字 $(TZ=Asia/Tokyo date '+%Y-%m-%d')"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+
   make:
-    if: github.event_name != 'issue_comment' && github.event.inputs.what != 'check' && github.event.inputs.what != 'check-reel' && github.event.inputs.what != 'threads-refresh' && github.event.inputs.what != 'scheduled' && github.event.schedule != '41 20 * * 1' && github.event.schedule != '37 11 * * *'
+    if: github.event_name != 'issue_comment' && github.event.inputs.what != 'check' && github.event.inputs.what != 'check-reel' && github.event.inputs.what != 'threads-refresh' && github.event.inputs.what != 'scheduled' && github.event.schedule != '41 20 * * 1' && github.event.schedule != '37 11 * * *' && github.event.schedule != '49 14 * * *' && github.event.inputs.what != 'threads-record'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

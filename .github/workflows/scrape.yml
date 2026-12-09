@@ -46,6 +46,8 @@ jobs:
         run: |
           gh label create open-change --color D93F0B --description "オープン日・営業状況の変化" 2>/dev/null || true
           gh issue create --title "【オープン情報の変化】$(TZ=Asia/Tokyo date '+%m/%d %H:%M')" --label open-change --body-file open_change.md || true
+          # Threads用の文章だけの速報案(2026-12-09〜。オーナーが OK したときだけ投稿)
+          [ -f sns/news_queue.json ] && { python sns/issues.py sns/news_queue.json || true; rm -f sns/news_queue.json; }
       - name: 駐車場状況を記録する(失敗しても止めない)
         run: python parking.py || true
       - name: 国道156号の交通量を保存する(1日1回分。失敗しても止めない)

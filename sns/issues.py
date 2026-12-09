@@ -28,8 +28,10 @@ def main():
                 gh("issue", "close", str(it["number"]), "--comment", "新しい日のストーリーズができたので、投稿せずに閉じました。")
 
     for q in queue:
-        files = q.get("files") or [q["file"]]
-        meta = {"kind": q["kind"], "image": q.get("image") or q["images"][0], "raw": RAW + files[0]}
+        files = q.get("files") or ([q["file"]] if q.get("file") else [])
+        meta = {"kind": q["kind"]}
+        if files:
+            meta.update(image=q.get("image") or q["images"][0], raw=RAW + files[0])
         if q.get("images"):
             meta["images"] = q["images"]
             meta["raws"] = [RAW + f for f in files]
@@ -45,14 +47,16 @@ def main():
         ]
         if q.get("notes"):
             lines += ["⚠ **投稿の前に確かめること**"] + ["- " + n for n in q["notes"]] + [""]
-        if q["kind"] == "story":
+        if q["kind"] == "text":
+            lines += ["(**Threadsだけ**に、画像なしの文章で投稿します。Instagramには出ません。公式サイトで日付を確かめてから `OK` してください)"]
+        elif q["kind"] == "story":
             lines += ["(Instagramのストーリーズは24時間で消えます。本文はありません。今日のうちに確認してください)"]
         else:
             lines += ["本文を直したいときは、このページの「…」→「Edit」で下の枠の中を書き換えてから `OK` してください。", "",
                       "### 本文", "```text", q["caption"], "```"]
         if q.get("threads"):
             lines += ["", "### Threadsの本文",
-                      "(`OK` するとThreadsにも同じ画像で投稿されます。Threadsは500文字まで・リンクが押せます)",
+                      "(`OK` するとThreadsにも投稿されます。Threadsは500文字まで・リンクが押せます)",
                       "```text", q["threads"], "```"]
         lines += ["", f"<!--SNS {json.dumps(meta, ensure_ascii=False)} -->"]
         # 本文はUTF-8のファイルで渡す(Windowsの標準入力だと文字化けするため)

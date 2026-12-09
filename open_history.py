@@ -63,6 +63,42 @@ def events(old, new):
     return ev
 
 
+MAP_URL = 'https://tokai-skiski.github.io/okumino-snowmap/'
+NEWS = os.path.join(HERE, 'sns', 'news_queue.json')
+WD = '月火水木金土日'
+
+
+def mdw(iso):
+    try:
+        d = date.fromisoformat(iso)
+    except Exception:
+        return iso
+    return f'{d.month}/{d.day}({WD[d.weekday()]})'
+
+
+def news_post(x):
+    """Threads用の短い速報(文章だけ)。オーナーが公式で確かめて OK したときだけ投稿される"""
+    n, k, a, b = x['スキー場'], x['できごと'], x['変更前'], x['変更後']
+    if k == '延期':
+        head, msg = '【オープン延期】', f'{n}のオープン予定日が{mdw(a)}から{mdw(b)}に変わりました。'
+    elif k.startswith('延期'):
+        head, msg = '【オープン延期】', f'{n}のオープンは延期になりました。新しい日はまだ発表されていません。'
+    elif k == '前倒し':
+        head, msg = '【オープン前倒し】', f'{n}のオープン予定日が{mdw(a)}から{mdw(b)}に早まりました。'
+    elif k == 'オープン予定日の発表':
+        head, msg = '【オープン日の発表】', f'{n}のオープン予定日は{mdw(b)}です。'
+    elif k.startswith('オープン予定日の取り消し'):
+        head, msg = '【オープン日は未定に】', f'{n}のオープン予定日({mdw(a)})は取り消され、未定になりました。'
+    else:
+        return None   # 営業開始はオープンの投稿案(make_post.py)で出す。休止は見間違いが多いので出さない
+    t = head + chr(10) + msg
+    if x['出典']:
+        t += chr(10) * 2 + '公式のお知らせ ' + x['出典']
+    t += chr(10) * 2 + '奥美濃の積雪・営業状況まとめ ' + MAP_URL
+    return {'kind': 'text', 'title': f"Threads速報:{n} {k}", 'caption': '', 'threads': t[:500], 'threads_only': True,
+            'notes': [f"公式サイトで{n}の{k}を確かめる(自動で見つけた変化です)"]}
+
+
 def main(path):
     snow = json.load(open(path, encoding='utf-8'))
     now = snow['generated']
@@ -104,6 +140,9 @@ def main(path):
         lines += ['', '出典:'] + [f"- {x['スキー場']}:{x['出典']}" for x in rows]
         lines += ['', '記録:data/open_history.csv(理由は手で確かめて「手入力」の行で補ってください)']
         open(os.path.join(HERE, 'open_change.md'), 'w', encoding='utf-8').write('\n'.join(lines))
+        news = [q for q in map(news_post, rows) if q]
+        if news:
+            json.dump(news, open(NEWS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         if os.environ.get('GITHUB_OUTPUT'):
             open(os.environ['GITHUB_OUTPUT'], 'a').write('changed=1\n')
         print(f'{len(rows)}件を記録しました')

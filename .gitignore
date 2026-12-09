@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 yolox_s.onnx
 open_change.md
+sns/news_queue.json
