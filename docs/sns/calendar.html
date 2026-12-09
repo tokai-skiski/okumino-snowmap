@@ -28,7 +28,8 @@
   .cell.today { outline:2px solid var(--navy); }
   .cell.sel { background:#dde7f7; }
   .dn { font-size:11px; font-weight:700; padding:0 2px; }
-  .chip { display:block; font-size:9.5px; line-height:1.25; border-radius:4px; padding:1px 3px; margin-top:2px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chip { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; font-size:9px; line-height:1.2; border-radius:4px; padding:1px 2px; margin-top:2px; color:#fff; overflow:hidden; word-break:break-all; }
+  .chip.r { box-shadow:inset 3px 0 0 #183068; padding-left:5px; }
   .chip.s { background:var(--ok); } .chip.d { background:var(--done); } .chip.p { background:#fff; color:var(--plan); border:1px dashed var(--plan); }
   .chip.x { background:#c04030; }
   .detail, .agenda { background:#fff; border-radius:14px; padding:12px 14px; margin-bottom:14px; box-shadow:0 1px 6px rgba(20,40,80,.07); }
@@ -53,6 +54,8 @@
     <span><i style="background:#fff;border:1px dashed var(--plan)"></i>おすすめ日(まだ予約していない)</span>
     <span><i style="background:var(--done)"></i>投稿済み</span>
     <span><i style="background:#c04030"></i>同じ日に重なり翌日以降へ</span>
+    <span><i style="background:#fff;box-shadow:inset 3px 0 0 #183068;border:1px solid #ccd"></i>左に線=リール(なし=カルーセル)</span>
+    <span>日付をタップすると下に詳しく出ます</span>
   </div>
   <div class="tabs"><button data-v="cal" class="on">カレンダー</button><button data-v="list">日付順の一覧</button></div>
   <div id="cal"><p class="empty">読み込み中…</p></div>
@@ -152,7 +155,7 @@ function renderCal() {
       const wd = (first.getUTCDay() + d - 1) % 7;
       const ev = EV[iso] || [];
       h += `<div class="cell ${wd === 0 ? "sun" : wd === 6 ? "sat" : ""} ${iso === TODAY ? "today" : ""}" data-d="${iso}"><div class="dn">${d}</div>` +
-        ev.map((e) => `<span class="chip ${e.cls}">${e.kind === "リール" ? "🎬" : "🖼"}${esc(e.t)}</span>`).join("") + "</div>";
+        ev.map((e) => `<span class="chip ${e.cls} ${e.kind === "リール" ? "r" : ""}">${esc(e.t)}</span>`).join("") + "</div>";
     }
     h += "</div></div>";
   }
