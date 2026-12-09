@@ -37,24 +37,14 @@
  },
  "wing": {
   "open": false,
-  "open_date": "",
+  "open_date": "2026-12-18",
   "postponed": true,
-  "opened_once": false,
-  "pending": {
-   "open": false,
-   "open_date": "2026-12-18",
-   "postponed": true
-  }
+  "opened_once": false
  },
  "swp": {
   "open": false,
-  "open_date": "2026-11-28",
+  "open_date": "2026-12-12",
   "postponed": false,
-  "opened_once": true,
-  "pending": {
-   "open": false,
-   "open_date": "2026-12-12",
-   "postponed": false
-  }
+  "opened_once": true
  }
 }
