@@ -1331,7 +1331,7 @@ async function status(){   // 投稿済み・予約済みの表示(GitHubのIssu
   else if(it.state==="open"){el.textContent="確認待ち";el.classList.add("wait");}
   const b=document.querySelector(`.res[data-i="${i}"]`);if(b)b.textContent=sched&&it.state==="open"?"予約を取り消す":"予約する";});
 }
-function thText(cap){const t=cap.split("\n").filter(l=>!l.trim().startsWith("#")).join("\n").trim();const tail="\n\n奥美濃の積雪・営業状況まとめ https://tokai-skiski.github.io/okumino-snowmap/";return t.slice(0,500-tail.length).trim()+tail;}
+function thText(cap){const t=cap.split("\n").filter(l=>!l.trim().startsWith("#")).join("\n").trim();const tail="\n\n奥美濃の積雪・営業状況まとめ https://tokai-ski-snowboard.com/okumino-snow-map/";return t.slice(0,500-tail.length).trim()+tail;}
 function body(d,cap,th){return [`![表紙](${d.cover})`,"",`動画:${d.video}`,"","リール投稿用ページ( https://tokai-skiski.github.io/okumino-snowmap/reel/post.html )から作成しました。",
  "`OK` で今すぐ、`予約 12/22` のように日付を付けるとその日の20時半ごろに投稿(日付なしは空いている一番早い日)、`NG` で見送り。","","### 本文","```text",cap.trim(),"```","","### Threadsの本文","(`OK` するとThreadsにも動画で投稿されます。500文字まで)","```text",thText(cap),"```","",
  "<!--SNS "+JSON.stringify(Object.assign({kind:"reel",reel:d.key,video:d.video,cover:d.cover,image:d.cover,raw:d.cover},th?{threads_only:true}:{}))+" -->"].join("\n");}

@@ -63,7 +63,7 @@ def events(old, new):
     return ev
 
 
-MAP_URL = 'https://tokai-skiski.github.io/okumino-snowmap/'
+MAP_URL = 'https://tokai-ski-snowboard.com/okumino-snow-map/'
 NEWS = os.path.join(HERE, 'sns', 'news_queue.json')
 WD = '月火水木金土日'
 
