@@ -153,11 +153,12 @@ jobs:
             OK*)
               bash sns/post_issue.sh "$N" ;;
             予約)
-              gh label create sns-scheduled --color 1A8A5A --description "予約済み(毎日20時半ごろ1本ずつ投稿)" 2>/dev/null || true
+              gh label create sns-scheduled --color 1A8A5A --description "予約済み(予約日の20時半ごろに投稿。1日1本)" 2>/dev/null || true
               gh issue edit "$N" --add-label sns-scheduled
-              gh issue comment "$N" --body "予約しました。$(python sns/schedule.py "$N")に投稿する予定です(予約が複数あるときは番号の小さい順に1日1本)。やめるときは「取消」とコメントしてください。" ;;
+              gh issue comment "$N" --body "$(python sns/schedule.py set "$N" "$BODY")" ;;
             取消)
               gh issue edit "$N" --remove-label sns-scheduled
+              python sns/schedule.py clear "$N"
               gh issue comment "$N" --body "予約を取り消しました(確認待ちに戻しました)。" ;;
             NG*)
               gh issue close "$N" --reason "not planned" --comment "投稿しませんでした。" ;;
@@ -175,10 +176,11 @@ jobs:
           KEY: ${{ secrets.THREADS_KEY }}
           TOKEN0: ${{ secrets.THREADS_TOKEN }}
         run: bash sns/threads_env.sh
-      - name: 予約のうち一番古いものを投稿
+      - name: 今日の予約を投稿(予約日が今日以前で一番早いもの。1日1本)
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: |
-          N=$(gh issue list --label sns-scheduled --state open --json number -q 'map(.number) | sort | .[0] // empty')
-          [ -z "$N" ] && { echo "予約はありません"; exit 0; }
+          python sns/schedule.py list || true
+          N=$(python sns/schedule.py pick)
+          [ -z "$N" ] && { echo "今日の予約はありません"; exit 0; }
           bash sns/post_issue.sh "$N" "予約の時刻になったので投稿しました。"

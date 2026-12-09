@@ -25,6 +25,8 @@
   .btns button { flex:1; border:0; border-radius:12px; padding:15px 0; font-size:17px; font-weight:700; color:#fff; }
   .post { background:var(--ok); } .now { background:var(--navy); } .skip { background:var(--ng); flex:0 0 26% !important; } .cancel { background:#b07020; }
   .badge { display:inline-block; background:var(--ok); color:#fff; font-size:12px; border-radius:10px; padding:2px 10px; margin-left:6px; vertical-align:middle; }
+  .day { font-size:16px; padding:8px 10px; border:1px solid #cfd7e4; border-radius:10px; font-family:inherit; }
+  .plan { font-size:12px; color:var(--ok); margin-left:6px; }
   .note { font-size:12px; color:var(--sub); margin-top:8px; line-height:1.6; }
   button:disabled { opacity:.5; }
   .msg { margin-top:12px; font-size:14px; line-height:1.6; white-space:pre-wrap; }
@@ -74,14 +76,24 @@ function parse(body) {
   return { body, imgs, cap: cap ? cap[1] : null, th: th ? th[1] : null, meta: meta ? JSON.parse(meta[1]) : {} };
 }
 
+let PLAN = {};
+const WD = "日月火水木金土";
+const fmtDay = (iso) => { const d = new Date(iso + "T12:00:00+09:00"); return `${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]})`; };
+const todayIso = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const schedOf = (it) => ((it.body || "").match(/<!--SCHEDULE (\d{4}-\d{2}-\d{2}) -->/) || [])[1];
 async function load() {
   const list = $("#list");
   let items;
   try {
-    items = await gh("/issues?labels=sns-review&state=open&per_page=30");
+    items = await gh("/issues?labels=sns-review&state=open&per_page=60");
+    try { PLAN = await (await fetch("plan.json", { cache: "no-store" })).json(); } catch (e) { PLAN = {}; }
   } catch (e) { list.innerHTML = `<div class="empty">読み込めませんでした。<br><span class="small">${esc(e.message)}</span></div>`; return; }
   if (!items.length) { list.innerHTML = '<div class="empty">確認待ちの投稿はありません。</div>'; return; }
   list.innerHTML = "";
+  // 並び順:予約済み(日付順)→ 予定日の案があるもの(日付順)→ そのほか
+  const rank = (it) => { const sd = (it.labels || []).some((l) => l.name === "sns-scheduled") && schedOf(it);
+    return sd ? "0" + sd : PLAN[it.number] ? "1" + PLAN[it.number] : "2" + String(99999 - it.number).padStart(5, "0"); };
+  items.sort((a, b) => rank(a).localeCompare(rank(b)));
   for (const it of items) {
     const p = parse(it.body || "");
     const story = p.meta.kind === "story";
@@ -89,17 +101,18 @@ async function load() {
     const el = document.createElement("div");
     el.className = "card";
     el.innerHTML = `
-      <h2>${esc(it.title.replace("【確認】", ""))}${sched ? '<span class="badge">予約済み</span>' : ""}</h2>
+      <h2>${esc(it.title.replace("【確認】", ""))}${sched ? `<span class="badge">予約済み${schedOf(it) ? " " + fmtDay(schedOf(it)) : ""}</span>` : PLAN[it.number] ? `<span class="plan">おすすめ ${fmtDay(PLAN[it.number])}</span>` : ""}</h2>
       <div class="slides">${p.imgs.map((u) => `<img loading="lazy" src="${esc(u)}" alt="">`).join("")}</div>
       ${p.imgs.length > 1 ? `<div class="count">${p.imgs.length}枚(横にスワイプ)</div>` : ""}
       <div class="body">
         ${story ? '<p class="small">ストーリーズ(24時間で消えます。本文なし)</p>' : ""}
         ${p.cap !== null ? `<label>Instagramの本文(直してから投稿もできます)</label><textarea class="cap" rows="8">${esc(p.cap)}</textarea>` : ""}
         ${p.th !== null ? `<label>Threadsの本文(500字まで)</label><textarea class="th" rows="5">${esc(p.th)}</textarea>` : ""}
+        ${story || sched ? "" : `<label>投稿する日(20時半ごろ。1日1本)</label><input type="date" class="day" min="${todayIso()}" value="${esc(PLAN[it.number] && PLAN[it.number] >= todayIso() ? PLAN[it.number] : "")}">`}
         <div class="btns">${story ? '<button class="now">今すぐ投稿</button>'
           : sched ? '<button class="cancel">予約を取り消す</button><button class="now">今すぐ投稿</button>'
           : '<button class="post">予約する</button><button class="now">今すぐ投稿</button>'}<button class="skip">見送る</button></div>
-        ${story ? "" : '<p class="note">「予約する」は毎日20時半ごろに1本ずつ投稿されます(予約の多い日は翌日以降へ順番に)。</p>'}
+        ${story ? "" : '<p class="note">「予約する」は選んだ日の20時半ごろに投稿されます。日を空欄にすると、予約のない一番早い日になります。同じ日に2本予約すると、あとの1本は翌日以降にずれます。</p>'}
         <div class="msg"></div>
         <a class="issue" href="${esc(it.html_url)}" target="_blank" rel="noopener">GitHubで開く(#${it.number})</a>
       </div>`;
@@ -112,7 +125,8 @@ async function load() {
 
 async function act(it, p, el, word) {
   if (!token()) { $("#setup").hidden = false; alert("先に鍵を設定してください"); return; }
-  const ask = { OK: "この内容で今すぐInstagramに投稿しますか?", "予約": "この内容で予約しますか?(毎日20時半ごろに1本ずつ投稿)", "取消": "予約を取り消しますか?", NG: "この投稿を見送りますか?" };
+  const dayEl = el.querySelector(".day"), day = dayEl && dayEl.value;
+  const ask = { OK: "この内容で今すぐInstagramに投稿しますか?", "予約": day ? `${fmtDay(day)}の20時半ごろに投稿する予約をしますか?` : "予約のない一番早い日に投稿する予約をしますか?", "取消": "予約を取り消しますか?", NG: "この投稿を見送りますか?" };
   if (!confirm(ask[word])) return;
   const msg = el.querySelector(".msg");
   el.querySelectorAll("button").forEach((b) => (b.disabled = true));
@@ -125,7 +139,7 @@ async function act(it, p, el, word) {
       if (body !== p.body) await gh(`/issues/${it.number}`, { method: "PATCH", body: JSON.stringify({ body }) });
     }
     const since = new Date().toISOString();
-    await gh(`/issues/${it.number}/comments`, { method: "POST", body: JSON.stringify({ body: word }) });
+    await gh(`/issues/${it.number}/comments`, { method: "POST", body: JSON.stringify({ body: word === "予約" && day ? "予約 " + day : word }) });
     if (word === "NG") { msg.textContent = "見送りました。"; return; }
     msg.textContent = word === "OK" ? "投稿を始めました。1〜3分ほどで結果がここに出ます…" : "受け付けました。1分ほどで結果がここに出ます…";
     for (let i = 0; i < 40; i++) {      // 結果のコメントを待つ(最大約6分)
