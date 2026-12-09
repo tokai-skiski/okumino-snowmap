@@ -113,7 +113,15 @@ jobs:
         run: |
           [ "$(TZ=Asia/Tokyo date +%Y%m%d)" -lt 20261209 ] && exit 0
           TODAY="$(TZ=Asia/Tokyo date +%-m/%-d) ストーリーズ"
-          for N in $(gh issue list --label sns-review --state open --json number,title -q ".[] | select(.title | contains(\"$TODAY\")) | .number"); do
+          # 作った直後のIssueは一覧に出るまで数秒かかる(12/9に空振り)。最大60秒待つ
+          NS=""
+          for i in 1 2 3 4 5 6; do
+            NS=$(gh issue list --label sns-review --state open --json number,title -q ".[] | select(.title | contains(\"$TODAY\")) | .number")
+            [ -n "$NS" ] && break
+            sleep 10
+          done
+          [ -z "$NS" ] && { echo "今日のストーリーズのIssueが見つからない"; exit 1; }
+          for N in $NS; do
             bash sns/post_issue.sh "$N" "ストーリーズは確認なしで自動投稿しています。"
           done
 
