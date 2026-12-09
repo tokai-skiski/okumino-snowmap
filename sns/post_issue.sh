@@ -7,7 +7,7 @@ gh issue view "$N" --json body -q .body > body.md
 FAIL=0
 : > msg.txt
 [ -n "$2" ] && echo "$2" >> msg.txt
-if grep -q '"threads_only": true' body.md; then
+if grep -Eq '"threads_only": ?true' body.md; then
   :   # Threadsだけに出す投稿(Instagramには投稿済みのもの)
 elif LINK=$(python sns/publish.py body.md 2>err.txt); then
   echo "Instagramに投稿しました:$LINK" >> msg.txt
