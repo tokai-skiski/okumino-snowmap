@@ -6,6 +6,7 @@ Threadsの鍵は60日で切れるため、週1回「延長」して新しい鍵�
   python sns/threads.py post <issue本文のファイル>   … 投稿(鍵は環境変数 TH_TOKEN)
   python sns/threads.py refresh                     … 鍵を延長し、新しい鍵を標準出力へ(ログには出さない)
   python sns/threads.py check                       … 鍵が使えるかだけ確かめる
+  python sns/threads.py stats                       … 投稿ごとの閲覧・いいね等とフォロワー数(数字だけ表示)
 """
 import json
 import os
@@ -87,5 +88,29 @@ def check():
     print(f"OK: Threads @{u.get('username')}")
 
 
+def stats():
+    # 数字だけ表示する(APIの応答そのものや次ページのURLは鍵を含むので出さない)
+    def safe(path, params):
+        try:
+            return call(path, params)
+        except SystemExit as e:
+            print(f"  取得できず: {e}")
+            return {}
+    acc = safe("v1.0/me/threads_insights", {"metric": "views,likes,replies,reposts,followers_count"})
+    for d in acc.get("data", []):
+        v = d.get("total_value", {}).get("value")
+        if v is None:
+            v = sum(x.get("value", 0) for x in d.get("values", []))
+        print(f"アカウント {d.get('name')}: {v}")
+    posts = safe("v1.0/me/threads", {"fields": "id,timestamp,text,media_type,permalink", "limit": 50})
+    print("投稿日時(UTC)\t種類\t閲覧\tいいね\t返信\tリポスト\t引用\t共有\t冒頭")
+    for p in posts.get("data", []):
+        ins = safe(f"v1.0/{p['id']}/insights", {"metric": "views,likes,replies,reposts,quotes,shares"})
+        m = {d["name"]: (d.get("values") or [{}])[0].get("value", d.get("total_value", {}).get("value")) for d in ins.get("data", [])}
+        head = (p.get("text") or "").replace(chr(10), " ")[:24]
+        print("\t".join(str(x) for x in [p.get("timestamp", "")[:16], p.get("media_type"), m.get("views"), m.get("likes"),
+                                          m.get("replies"), m.get("reposts"), m.get("quotes"), m.get("shares"), head]))
+
+
 if __name__ == "__main__":
-    {"post": lambda: post(sys.argv[2]), "refresh": refresh, "check": check}[sys.argv[1]]()
+    {"post": lambda: post(sys.argv[2]), "refresh": refresh, "check": check, "stats": stats}[sys.argv[1]]()

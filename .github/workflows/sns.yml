@@ -48,6 +48,8 @@ jobs:
         run: bash sns/threads_env.sh
       - name: Threadsの鍵の点検
         run: if [ -n "$TH_TOKEN" ]; then python sns/threads.py check; else echo "Threadsの鍵はまだ入っていません"; fi
+      - name: Threadsの数字(閲覧・いいね)
+        run: if [ -n "$TH_TOKEN" ]; then python sns/threads.py stats; fi
 
   threads-refresh:
     if: github.event.schedule == '41 20 * * 1' || github.event.inputs.what == 'threads-refresh'
