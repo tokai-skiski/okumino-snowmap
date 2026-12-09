@@ -34,7 +34,7 @@ RESORTS = [
   dict(id='wing', live='https://winghills.net/snow/coursemap/#lnk1', drive=100, planned='12月18日', article='/ski-area/winghills/', hotel='/hotel/hotel-by-walk/',
        name='ウイングヒルズ白鳥リゾート', lat=35.9659079, lng=136.8028258, kind='wing',
        pages={'top': 'https://winghills.net/', 'cond': 'https://winghills.net/snow/coursemap/'}),
-  dict(id='swp', live=None, drive=102, planned='11月28日', article='/ski-area/siratori-kougen/', hotel='/hotel/hotel-by-walk/',
+  dict(id='swp', live=None, drive=102, planned='12月12日', article='/ski-area/siratori-kougen/', hotel='/hotel/hotel-by-walk/',
        name='スノーウェーブパーク白鳥高原', lat=35.957247, lng=136.805089, kind='swp',
        pages={'top': 'https://siratori-k.jp/swp/', 'cond': 'https://siratori-k.jp/swp/gelande'}),
 ]
@@ -414,11 +414,17 @@ def main():
                 item['news'] = d['news']
             od = to_iso(item['notice'] if item['notice'] and 'オープン' in item['notice'].upper().replace('OPEN', 'オープン') else None, nowdt)
             item['open_date'] = od or to_iso(r['planned'], nowdt)
-            item['open_date_src'] = '公式サイト' if od else '当ブログ調べ・11月23日時点'
+            item['open_date_src'] = '公式サイト' if od else '当ブログ調べ'
             # 公式のお知らせやトップの告知に「延期」とあれば、予定日は出さない
-            if not item['open'] and '延期' in ((item.get('news') or {}).get('title') or '') + (item['notice'] or ''):
+            ptx = ((item.get('news') or {}).get('title') or '') + ' ' + (item['notice'] or '')
+            if not item['open'] and '延期' in ptx:
                 item['open_postponed'] = True
-                item['open_date'] = None
+                # 「12/18(金)に延期」「12月18日へ延期」のように新しい日が書いてあれば、その日を予定日にする(2026-12-09)
+                m = re.search(r'(\d{1,2}(?:/\d{1,2}|月\d{1,2}日))\s*(?:[(（][^)）]*[)）])?\s*(?:に|へ)延期', ptx)
+                nd = to_iso(m.group(1), nowdt) if m else None
+                item['open_date'] = nd
+                if nd:
+                    item['open_date_src'] = '公式サイト'
             item['ok'] = True
         except Exception as e:
             item['ok'] = False
