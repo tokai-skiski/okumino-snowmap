@@ -112,6 +112,10 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: |
           [ "$(TZ=Asia/Tokyo date +%Y%m%d)" -lt 20261209 ] && exit 0
+          # ストーリーズを作るのは朝(all)と手動の story だけ。昼の実行では何もしない(12/9 昼に空振りで失敗)
+          WHAT="${{ github.event.inputs.what }}"
+          if [ -z "$WHAT" ]; then [ "$(TZ=Asia/Tokyo date +%H)" -lt 11 ] && WHAT=all || WHAT=event; fi
+          case "$WHAT" in all|story) ;; *) echo "ストーリーズを作らない実行なので飛ばす"; exit 0;; esac
           TODAY="$(TZ=Asia/Tokyo date +%-m/%-d) ストーリーズ"
           # 作った直後のIssueは一覧に出るまで数秒かかる(12/9に空振り)。最大60秒待つ
           NS=""
