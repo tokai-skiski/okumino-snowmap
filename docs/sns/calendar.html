@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>予約カレンダー</title>
+<style>
+  :root { --navy:#183068; --ok:#1a8a5a; --done:#8a93a6; --plan:#e26824; --bg:#eef3fa; --ink:#1e2430; --sub:#687080; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--navy); color:#fff; padding:12px 16px; position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  header h1 { font-size:18px; margin:0; }
+  header a { color:#fff; font-size:12px; background:rgba(255,255,255,.15); border-radius:14px; padding:5px 10px; text-decoration:none; white-space:nowrap; }
+  main { max-width:760px; margin:0 auto; padding:12px; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--sub); margin:2px 2px 10px; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-2px; margin-right:4px; }
+  .tabs { display:flex; gap:6px; margin-bottom:10px; }
+  .tabs button { flex:1; border:0; border-radius:10px; padding:9px 0; font-size:14px; background:#fff; color:var(--navy); font-weight:700; }
+  .tabs button.on { background:var(--navy); color:#fff; }
+  .month { background:#fff; border-radius:14px; padding:10px; margin-bottom:14px; box-shadow:0 1px 6px rgba(20,40,80,.07); }
+  .month h2 { font-size:16px; margin:2px 4px 8px; }
+  .grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+  .wd { font-size:11px; text-align:center; color:var(--sub); padding:2px 0; }
+  .wd.sun, .cell.sun .dn { color:#c03838; } .wd.sat, .cell.sat .dn { color:#2850b0; }
+  .cell { min-height:64px; border-radius:6px; background:#f6f8fc; padding:2px; cursor:pointer; overflow:hidden; }
+  .cell.out { background:transparent; cursor:default; }
+  .cell.today { outline:2px solid var(--navy); }
+  .cell.sel { background:#dde7f7; }
+  .dn { font-size:11px; font-weight:700; padding:0 2px; }
+  .chip { display:block; font-size:9.5px; line-height:1.25; border-radius:4px; padding:1px 3px; margin-top:2px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chip.s { background:var(--ok); } .chip.d { background:var(--done); } .chip.p { background:#fff; color:var(--plan); border:1px dashed var(--plan); }
+  .chip.x { background:#c04030; }
+  .detail, .agenda { background:#fff; border-radius:14px; padding:12px 14px; margin-bottom:14px; box-shadow:0 1px 6px rgba(20,40,80,.07); }
+  .detail h3, .agenda h3 { font-size:15px; margin:0 0 8px; }
+  .item { display:flex; gap:8px; align-items:flex-start; padding:8px 0; border-top:1px solid #edf0f5; font-size:14px; line-height:1.45; }
+  .item:first-of-type { border-top:0; }
+  .tag { flex:0 0 auto; font-size:11px; border-radius:6px; padding:2px 6px; color:#fff; margin-top:1px; }
+  .tag.s { background:var(--ok); } .tag.d { background:var(--done); } .tag.p { background:#fff; color:var(--plan); border:1px dashed var(--plan); } .tag.x { background:#c04030; }
+  .item a { color:var(--navy); }
+  .item small { display:block; color:var(--sub); font-size:12px; }
+  .day { font-size:13px; font-weight:700; color:var(--navy); margin:12px 0 2px; }
+  .day:first-of-type { margin-top:0; }
+  .empty { color:var(--sub); font-size:14px; }
+  .note { font-size:12px; color:var(--sub); line-height:1.6; }
+</style>
+</head>
+<body>
+<header><h1>予約カレンダー</h1><span><a href="review.html">カルーセル</a> <a href="../reel/post.html">リール</a></span></header>
+<main>
+  <div class="legend">
+    <span><i style="background:var(--ok)"></i>予約済み</span>
+    <span><i style="background:#fff;border:1px dashed var(--plan)"></i>おすすめ日(まだ予約していない)</span>
+    <span><i style="background:var(--done)"></i>投稿済み</span>
+    <span><i style="background:#c04030"></i>同じ日に重なり翌日以降へ</span>
+  </div>
+  <div class="tabs"><button data-v="cal" class="on">カレンダー</button><button data-v="list">日付順の一覧</button></div>
+  <div id="cal"><p class="empty">読み込み中…</p></div>
+  <div id="detail" class="detail" hidden></div>
+  <div id="list" class="agenda" hidden></div>
+  <p class="note">予約は1日1本、その日の20時半ごろに自動で投稿されます(GitHubの混み具合で1時間ほど遅れることがあります)。毎朝のストーリーズはここには出しません。おすすめ日の投稿を予約するときは、「カルーセル」「リール」のページで「予約する」を押してください。</p>
+</main>
+<script>
+const API = "https://api.github.com/repos/tokai-skiski/okumino-snowmap";
+const token = () => localStorage.getItem("sns_review_token") || "";
+const WD = "日月火水木金土";
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const jst = (d) => new Date(new Date(d).getTime() + 9 * 3600e3).toISOString().slice(0, 10);
+const addDay = (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const fmt = (iso) => { const d = new Date(iso + "T12:00:00Z"); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${WD[d.getUTCDay()]})`; };
+const now = new Date(Date.now() + 9 * 3600e3);
+const TODAY = now.toISOString().slice(0, 10);
+// 今日の20:27を過ぎていたら、予約が実際に出るのは明日から
+const FIRST = now.getUTCHours() * 60 + now.getUTCMinutes() >= 20 * 60 + 27 ? addDay(TODAY, 1) : TODAY;
+const short = (t) => t.replace(/^【確認】/, "").replace(/^(カルーセル|リール):/, "").replace(/[((](奥美濃・奥伊吹|奥美濃|名古屋から)[))]/g, "").trim();
+const kindOf = (it) => /リール/.test(it.title) || (it.labels || []).some((l) => l.name === "reel") ? "リール" : "カルーセル";
+
+async function gh(path) {
+  const h = { Accept: "application/vnd.github+json" };
+  if (token()) h.Authorization = "Bearer " + token();
+  const r = await fetch(API + path, { headers: h, cache: "no-store" });
+  if (!r.ok) throw new Error("GitHub " + r.status);
+  return r.json();
+}
+async function json(u) { try { return await (await fetch(u, { cache: "no-store" })).json(); } catch (e) { return null; } }
+
+let EV = {};   // 日付 → [{t, kind, cls, sub, href}]
+function add(date, e) { (EV[date] = EV[date] || []).push(e); }
+
+async function build() {
+  const since = addDay(TODAY, -45) + "T00:00:00Z";
+  const [open, closed, cplan, rplan] = await Promise.all([
+    gh("/issues?labels=sns-review&state=open&per_page=100"),
+    gh(`/issues?labels=sns-review&state=closed&since=${since}&per_page=100`),
+    json("plan.json"), json("../reel/plan.json"),
+  ]);
+  const reelKey = (it) => ((it.body || "").match(/"reel":\s*"([^"]+)"/) || [])[1];
+  const used = new Set();   // 予約済み・投稿済みのリール
+  // 投稿済み(ストーリーズは除く)
+  for (const it of closed) {
+    if (/ストーリーズ/.test(it.title) || it.state_reason === "not_planned" || /テスト/.test(it.title)) continue;
+    if (reelKey(it)) used.add(reelKey(it));
+    add(jst(it.closed_at), { t: short(it.title), kind: kindOf(it), cls: "d", sub: "投稿済み", href: it.html_url });
+  }
+  // 予約済み:実際に出る日を、1日1本の決まりで割り当てる
+  const sch = open.filter((it) => (it.labels || []).some((l) => l.name === "sns-scheduled")).map((it) => {
+    const m = (it.body || "").match(/<!--SCHEDULE (\d{4}-\d{2}-\d{2}) -->/);
+    if (reelKey(it)) used.add(reelKey(it));
+    return { it, want: m ? m[1] : null };
+  }).sort((a, b) => (a.want || "9") .localeCompare(b.want || "9") || a.it.number - b.it.number);
+  const taken = new Set();
+  for (const s of sch) {
+    let d = s.want && s.want > FIRST ? s.want : FIRST;
+    while (taken.has(d)) d = addDay(d, 1);
+    taken.add(d);
+    const moved = s.want && d !== s.want;
+    add(d, { t: short(s.it.title), kind: kindOf(s.it), cls: moved ? "x" : "s",
+             sub: moved ? `予約済み(${fmt(s.want)}の予約。重なったのでこの日に)` : "予約済み・20時半ごろ", href: s.it.html_url });
+  }
+  // おすすめ日(まだ予約していないもの)
+  for (const it of open) {
+    if ((it.labels || []).some((l) => l.name === "sns-scheduled") || /ストーリーズ/.test(it.title) || reelKey(it)) continue;
+    const d = cplan && cplan[it.number];
+    if (d && d >= TODAY) add(d, { t: short(it.title), kind: "カルーセル", cls: "p", sub: "おすすめ日(未予約)", href: "review.html" });
+  }
+  for (const r of rplan || []) {
+    if (used.has(r.key) || !r.date || r.date < TODAY) continue;
+    add(r.date, { t: r.name, kind: "リール", cls: "p", sub: "おすすめ日(未予約)" + (r.note ? `・${r.note}に` : ""), href: "../reel/post.html#" + r.key });
+  }
+}
+
+function months() {
+  const ds = Object.keys(EV).sort();
+  const last = ds.length ? ds[ds.length - 1] : TODAY;
+  const out = [];
+  let y = +TODAY.slice(0, 4), m = +TODAY.slice(5, 7);
+  while (`${y}-${String(m).padStart(2, "0")}` <= last.slice(0, 7) || out.length < 2) {
+    out.push([y, m]); m++; if (m > 12) { m = 1; y++; }
+    if (out.length > 6) break;
+  }
+  return out;
+}
+
+function renderCal() {
+  let h = "";
+  for (const [y, m] of months()) {
+    const first = new Date(Date.UTC(y, m - 1, 1)), days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    h += `<div class="month"><h2>${y}年${m}月</h2><div class="grid">` + [...WD].map((w, i) => `<div class="wd ${i === 0 ? "sun" : i === 6 ? "sat" : ""}">${w}</div>`).join("");
+    for (let i = 0; i < first.getUTCDay(); i++) h += '<div class="cell out"></div>';
+    for (let d = 1; d <= days; d++) {
+      const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const wd = (first.getUTCDay() + d - 1) % 7;
+      const ev = EV[iso] || [];
+      h += `<div class="cell ${wd === 0 ? "sun" : wd === 6 ? "sat" : ""} ${iso === TODAY ? "today" : ""}" data-d="${iso}"><div class="dn">${d}</div>` +
+        ev.map((e) => `<span class="chip ${e.cls}">${e.kind === "リール" ? "🎬" : "🖼"}${esc(e.t)}</span>`).join("") + "</div>";
+    }
+    h += "</div></div>";
+  }
+  document.getElementById("cal").innerHTML = h;
+  document.querySelectorAll(".cell[data-d]").forEach((c) => (c.onclick = () => showDay(c.dataset.d, c)));
+}
+
+function itemHtml(e) {
+  return `<div class="item"><span class="tag ${e.cls}">${e.kind}</span><div><a href="${esc(e.href)}" target="_blank" rel="noopener">${esc(e.t)}</a><small>${esc(e.sub)}</small></div></div>`;
+}
+function showDay(iso, cell) {
+  document.querySelectorAll(".cell.sel").forEach((c) => c.classList.remove("sel"));
+  cell.classList.add("sel");
+  const ev = EV[iso] || [], el = document.getElementById("detail");
+  el.hidden = false;
+  el.innerHTML = `<h3>${fmt(iso)}</h3>` + (ev.length ? ev.map(itemHtml).join("") : '<p class="empty">この日の投稿はありません。</p>');
+  el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function renderList() {
+  const ds = Object.keys(EV).filter((d) => d >= TODAY).sort();
+  document.getElementById("list").innerHTML = "<h3>今日からの予定</h3>" + (ds.length ? ds.map((d) => `<div class="day">${fmt(d)}</div>` + EV[d].map(itemHtml).join("")).join("") : '<p class="empty">予定はありません。</p>');
+}
+document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  const cal = b.dataset.v === "cal";
+  document.getElementById("cal").hidden = !cal;
+  document.getElementById("detail").hidden = true;
+  document.getElementById("list").hidden = cal;
+}));
+build().then(() => { renderCal(); renderList(); }).catch((e) => {
+  document.getElementById("cal").innerHTML = `<p class="empty">読み込めませんでした(${esc(e.message)})。少し時間をおいて開き直してください。</p>`;
+});
+</script>
+</body>
+</html>
