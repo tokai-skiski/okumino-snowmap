@@ -33,7 +33,7 @@ FADE = 0.3
 ZOOM = 0.035                  # 1枚のあいだに寄る割合
 # 投稿済み(カレンダー・リール化の対象外)
 POSTED = {"snowdata", "liftticket", "hayawari", "night", "kids", "furusato"}
-OLD = {"newyear"}             # make_carousel.py のテーマ
+OLD = {"newyear", "hayawari", "furusato", "liftticket", "night", "kids"}   # make_carousel.py のテーマ
 
 
 def slides_of(name, work):
