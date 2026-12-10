@@ -23,17 +23,26 @@ def call(path, params, method="GET"):
     params = dict(params, access_token=os.environ["TH_TOKEN"])
     data = urllib.parse.urlencode(params).encode()
     url = API + path + ("" if method == "POST" else "?" + data.decode())
-    req = urllib.request.Request(url, data=data if method == "POST" else None, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", "replace")
+    # 「unknown error」などの一時的なエラーは、少し待って2回まで出し直す(2026-12-10、朝のストーリーズで発生)。
+    # ただし公開(threads_publish)は、実は成功していて二重投稿になるおそれがあるので出し直さない
+    tries = 1 if "publish" in path else 3
+    for n in range(tries):
+        req = urllib.request.Request(url, data=data if method == "POST" else None, method=method)
         try:
-            msg = json.loads(body)["error"]["message"]
-        except Exception:
-            msg = body[:300]
-        raise SystemExit(f"ThreadsのAPIがエラーを返しました: {msg}")
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", "replace")
+            try:
+                err = json.loads(body)["error"]
+                msg, temp = err.get("message", ""), bool(err.get("is_transient")) or "unknown error" in err.get("message", "").lower()
+            except Exception:
+                msg, temp = body[:300], e.code >= 500
+            if temp and n < tries - 1:
+                print(f"Threadsの一時的なエラー({msg})。20秒後に出し直します")
+                time.sleep(20)
+                continue
+            raise SystemExit(f"ThreadsのAPIがエラーを返しました: {msg}")
 
 
 def parse(body):
