@@ -34,7 +34,7 @@ RESORTS = [
   dict(id='wing', live='https://winghills.net/snow/coursemap/#lnk1', drive=100, planned='12月18日', article='/ski-area/winghills/', hotel='/hotel/hotel-by-walk/',
        name='ウイングヒルズ白鳥リゾート', lat=35.9659079, lng=136.8028258, kind='wing',
        pages={'top': 'https://winghills.net/', 'cond': 'https://winghills.net/snow/coursemap/'}),
-  dict(id='swp', live=None, drive=102, planned='12月12日', article='/ski-area/siratori-kougen/', hotel='/hotel/hotel-by-walk/',
+  dict(id='swp', live=None, drive=102, planned='12月18日', article='/ski-area/siratori-kougen/', hotel='/hotel/hotel-by-walk/',
        name='スノーウェーブパーク白鳥高原', lat=35.957247, lng=136.805089, kind='swp',
        pages={'top': 'https://siratori-k.jp/swp/', 'cond': 'https://siratori-k.jp/swp/gelande'}),
 ]
