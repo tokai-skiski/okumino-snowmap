@@ -9,7 +9,12 @@
   "open": true,
   "open_date": "2026-12-12",
   "postponed": false,
-  "opened_once": true
+  "opened_once": true,
+  "pending": {
+   "open": true,
+   "open_date": "2026-12-05",
+   "postponed": false
+  }
  },
  "washi": {
   "open": true,
