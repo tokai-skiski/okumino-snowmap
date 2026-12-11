@@ -56,6 +56,21 @@ def parse(body):
     return meta
 
 
+def pick(url, raw):
+    """GitHub Pagesへの反映が間に合っていなければ raw.githubusercontent.com の画像を使う
+    (12/10・12/11の朝、Instagramは raw に切り替えて成功、Threadsは反映前のURLで unknown error になった)"""
+    def ok(u):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, method="HEAD"), timeout=20) as r:
+                return r.status == 200 and "image" in r.headers.get("Content-Type", "")
+        except Exception:
+            return False
+    if ok(url) or not raw:
+        return url
+    time.sleep(60)
+    return url if ok(url) else raw
+
+
 def post(path):
     meta = parse(open(path, encoding="utf-8").read())
     if not meta["text"]:
@@ -88,7 +103,7 @@ def post(path):
                 if "処理に失敗" in str(e):
                     raise
     elif meta.get("image"):
-        cid = call("v1.0/me/threads", {"media_type": "IMAGE", "image_url": meta.get("image"), "text": meta["text"][:500]}, "POST")["id"]
+        cid = call("v1.0/me/threads", {"media_type": "IMAGE", "image_url": pick(meta["image"], meta.get("raw")), "text": meta["text"][:500]}, "POST")["id"]
     else:                     # 文章だけ(オープン・延期の速報など。2026-12-09〜)
         cid = call("v1.0/me/threads", {"media_type": "TEXT", "text": meta["text"][:500]}, "POST")["id"]
     wait(cid)
