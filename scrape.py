@@ -420,7 +420,7 @@ def main():
             if not item['open'] and '延期' in ptx:
                 item['open_postponed'] = True
                 # 「12/18(金)に延期」「12月18日へ延期」のように新しい日が書いてあれば、その日を予定日にする(2026-12-09)
-                m = re.search(r'(\d{1,2}(?:/\d{1,2}|月\d{1,2}日))\s*(?:[(（][^)）]*[)）])?\s*(?:に|へ)延期', ptx)
+                m = re.search(r'(\d{1,2}(?:/\d{1,2}|月\d{1,2}日))\s*(?:[(（][^)）]*[)）])?\s*(?:に|へ|まで)延期', ptx)
                 nd = to_iso(m.group(1), nowdt) if m else None
                 item['open_date'] = nd
                 if nd:
