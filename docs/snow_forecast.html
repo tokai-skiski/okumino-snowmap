@@ -43,7 +43,7 @@ a{color:#1f5fbf}
 <thead><tr><th>スキー場</th><th>この先6時間の降雪</th><th>24時間の降雪</th><th>72時間の降雪</th><th>積雪(推定)</th></tr></thead>
 <tbody id="rows"></tbody>
 </table></div>
-<p class="note">ふもとと山頂で違うときは「少ない所〜多い所」で表示。1km四方ごとの値なので、ゲレンデの実際の量とは違います。</p>
+<p class="note">リフトの乗り場と降り場で量が違うときは、少ない所から多い所までの幅で表示。1km四方ごとの値なので、ゲレンデの実際の量とは違います。</p>
 </div>
 
 <div class="card note">
@@ -56,7 +56,8 @@ a{color:#1f5fbf}
 </main>
 <script>
 const ORDER=["takasu","dyna","washi","whitepia","hirugano","meiho","wing","swp","okuibuki"];
-const fmt=v=>!v?"—":(v.min===v.max?v.min:`${v.min}〜${v.max}`);
+const fmt=v=>{if(!v)return"—";if(v.min===v.max)return v.min;const r=v.raw;if(!r)return`${v.min}〜${v.max}`;
+  const lo=r[0][0],hi=r[1][1];return hi==null?`${lo}〜${r[1][0]}cm以上`:`${lo}〜${hi}cm`;};
 const hi=v=>v&&v.raw&&v.raw[1]?v.raw[1][0]:0;
 fetch("jma_snow.json?"+Date.now()).then(r=>r.json()).then(d=>{
   document.getElementById("time").textContent=`気象庁の解析 ${d.analysis_time}/予報は ${d.forecast_until||"—"} まで`;
