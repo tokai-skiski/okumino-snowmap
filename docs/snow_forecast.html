@@ -4,83 +4,201 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>雪の予報(気象庁)をスキー場ごとに|試作</title>
+<title>奥美濃の雪の予報(気象庁)|試作</title>
 <style>
-body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:#f4f6fa;color:#1e2430}
-main{max-width:760px;margin:0 auto;padding:16px}
-h1{font-size:20px;margin:8px 0 4px}
-.sub{color:#5a6475;font-size:13px;margin:0 0 14px}
-.card{background:#fff;border-radius:12px;padding:14px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+:root{--ink:#1d2a3a;--sub:#5d6b7e;--line:#e3e8ef;--bg:#eef3f9;--card:#fff}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
+.demo{background:#fff3cd;border:1px solid #f0d27a;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:10px;display:none}
+.hero{border-radius:18px;padding:18px 16px 16px;color:#fff;position:relative;overflow:hidden;margin-bottom:14px;min-height:140px}
+.hero.calm{background:linear-gradient(160deg,#3a6fb8,#6fa7e0 60%,#b9d8f5)}
+.hero.snow{background:linear-gradient(160deg,#1c3f7d,#3e6fbf 60%,#8fb6e6)}
+.hero.big{background:linear-gradient(160deg,#3b1f6e,#5b3fa8 55%,#8f7fd6)}
+.hero .ttl{font-size:13px;opacity:.9;position:relative}
+.hero .head{font-size:21px;font-weight:800;line-height:1.4;margin:6px 0 6px;max-width:64%;position:relative}
+.hero .meta{font-size:11.5px;opacity:.9;position:relative;max-width:64%}
+.hero svg.art{position:absolute;right:-4px;bottom:0;width:160px;height:140px}
+.flake{animation:fall 3.2s linear infinite}
+@keyframes fall{0%{transform:translateY(-8px);opacity:0}15%{opacity:1}100%{transform:translateY(55px);opacity:0}}
 h2{font-size:16px;margin:0 0 10px}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
-th,td{padding:8px 6px;border-bottom:1px solid #e6e9ef;text-align:left;white-space:nowrap}
-th{font-size:12px;color:#5a6475;font-weight:600}
-td.n{font-weight:600;white-space:normal}
-.hit{background:#e8f1ff;font-weight:700}
-.big{background:#ffe8e8;font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid #d6dbe4;border-radius:8px;padding:4px 8px;font-size:12px}
-.chip.h{background:#ffe3e3;border-color:#e46a6a}
-.chip.m{background:#fff4d6;border-color:#e0b23a}
-.note{font-size:12px;color:#5a6475;line-height:1.7}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,40,80,.08)}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.day{border-radius:12px;padding:8px 2px 6px;text-align:center;background:#f3f6fa;border:1px solid var(--line)}
+.day .d{font-size:13px;font-weight:800}
+.day .w{font-size:11px;color:var(--sub)}
+.day svg{width:40px;height:34px;display:block;margin:3px auto 1px}
+.day .lv{font-size:12px;font-weight:800;color:#8a97a8}
+.day.m{background:#fff7dc;border-color:#f4b400} .day.m .lv{color:#9a6b00}
+.day.h{background:#ffe6e4;border-color:#e5483f} .day.h .lv{color:#b3261e}
+.area{margin-bottom:12px}
+.area .nm{font-size:13px;font-weight:700;margin-bottom:6px}
+.area .tx{font-size:12px;color:var(--sub);margin-top:6px}
+#map{width:100%;height:auto;display:block;border-radius:12px;background:linear-gradient(180deg,#f7fbff,#e6eff9)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.rs{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.rs svg{flex:0 0 64px;width:64px;height:54px}
+.rs .nm{font-size:14px;font-weight:800;margin-bottom:4px}
+.bar{display:flex;align-items:center;gap:6px;font-size:12px;margin:3px 0}
+.bar .k{width:50px;color:var(--sub)}
+.bar .t{flex:1;height:8px;background:#edf1f6;border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:6px}
+.bar .v{min-width:64px;text-align:right;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--sub);margin-top:8px;align-items:center}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.1)}
+.note{font-size:12px;color:var(--sub);line-height:1.7}
 a{color:#1f5fbf}
+.oku{font-size:12.5px;margin-top:8px;padding:8px 10px;background:#f3f6fa;border-radius:10px}
 </style>
 </head>
 <body>
 <main>
-<h1>雪の予報(気象庁)をスキー場ごとに</h1>
-<p class="sub" id="time">読み込み中…</p>
+<div class="demo" id="demo">見本の数字で表示しています(実際の予報ではありません)。<a href="snow_forecast.html">実際の値に戻す</a></div>
 
-<div class="card">
-<h2>大雪の「警報級の可能性」(早期注意情報)</h2>
-<div id="prob"></div>
-</div>
+<section class="hero calm" id="hero">
+  <div class="ttl">奥美濃・奥伊吹の雪の予報(気象庁)</div>
+  <div class="head" id="headline">読み込み中…</div>
+  <div class="meta" id="meta"></div>
+  <svg class="art" id="art" viewBox="0 0 160 140"></svg>
+</section>
 
-<div class="card">
-<h2>スキー場ごとの雪(リフトの位置で読み取り)</h2>
-<div class="scroll"><table>
-<thead><tr><th>スキー場</th><th>この先6時間の降雪</th><th>24時間の降雪</th><th>72時間の降雪</th><th>積雪(推定)</th></tr></thead>
-<tbody id="rows"></tbody>
-</table></div>
-<p class="note">リフトの乗り場と降り場で量が違うときは、少ない所から多い所までの幅で表示。1km四方ごとの値なので、ゲレンデの実際の量とは違います。</p>
-</div>
+<section class="card">
+  <h2>❄️ 大雪になりそうな日は?</h2>
+  <div id="prob"></div>
+  <div class="legend"><span><span class="sw" style="background:#f3f6fa"></span>なし</span><span><span class="sw" style="background:#fff7dc;border-color:#f4b400"></span>中:大雪の可能性あり</span><span><span class="sw" style="background:#ffe6e4;border-color:#e5483f"></span>高:大雪の可能性が高い</span></div>
+  <p class="note" style="margin:6px 0 0">気象庁の「早期注意情報(警報級の可能性)」。大雪警報が出るほどの雪になる可能性です。</p>
+</section>
 
-<div class="card note">
-<b>この表について</b><br>
-・気象庁「<a href="https://www.jma.go.jp/bosai/snow/" target="_blank" rel="noopener">今後の雪</a>」(解析積雪深・解析降雪量・降雪短時間予報)と「<a href="https://www.jma.go.jp/bosai/probability/" target="_blank" rel="noopener">早期注意情報</a>」を、各スキー場のリフトの乗り場・降り場の位置で読み取ったものです。私たちの独自の予想ではありません。<br>
-・積雪(推定)は、気象庁が天然の雪を計算で推定した値です。人工の雪や圧雪は入らないので、スキー場の発表(ゲレンデの積雪)より少なく出ます。<br>
+<section class="card">
+  <h2>🗺️ この先6時間、どこに降る?</h2>
+  <svg id="map" viewBox="0 0 360 250"></svg>
+  <div class="legend" id="mapLegend"></div>
+  <div class="oku" id="okuLine"></div>
+</section>
+
+<section class="card">
+  <h2>⛰️ スキー場ごとの雪</h2>
+  <div class="grid" id="cards"></div>
+  <p class="note">山のイラストの白い部分は、気象庁が推定した天然の雪の深さ(100cmで山頂まで真っ白)。人工の雪は入らないので、スキー場の発表より少なく出ます。数字はリフトの乗り場と降り場の位置で読み取った値で、量が違うときは幅で示しています。</p>
+</section>
+
+<section class="card note">
+<b>この表示について</b><br>
+・気象庁「<a href="https://www.jma.go.jp/bosai/snow/" target="_blank" rel="noopener">今後の雪</a>」(解析積雪深・解析降雪量・降雪短時間予報)と「<a href="https://www.jma.go.jp/bosai/probability/" target="_blank" rel="noopener">早期注意情報</a>」を、各スキー場の位置で読み取ったものです。私たちの独自の予想ではありません。<br>
+・1km四方ごとの値なので、ゲレンデの実際の量とは違います。地図の位置は目安です。<br>
 ・営業やコースの状況は、必ず各スキー場の公式サイトで確かめてください。<br>
-出典:気象庁ホームページ(加工して作成)
-</div>
+出典:気象庁ホームページ(加工して作成)/<a href="snow_forecast.html?demo=1">見本の数字で見る</a>
+</section>
 </main>
 <script>
-const ORDER=["takasu","dyna","washi","whitepia","hirugano","meiho","wing","swp","okuibuki"];
-const fmt=v=>{if(!v)return"—";if(v.min===v.max)return v.min;const r=v.raw;if(!r)return`${v.min}〜${v.max}`;
-  const lo=r[0][0],hi=r[1][1];return hi==null?`${lo}〜${r[1][0]}cm以上`:`${lo}〜${hi}cm`;};
-const hi=v=>v&&v.raw&&v.raw[1]?v.raw[1][0]:0;
-fetch("jma_snow.json?"+Date.now()).then(r=>r.json()).then(d=>{
-  document.getElementById("time").textContent=`気象庁の解析 ${d.analysis_time}/予報は ${d.forecast_until||"—"} まで`;
-  const tb=document.getElementById("rows");
-  for(const k of ORDER){const r=d.resorts[k]; if(!r) continue;
-    const tr=document.createElement("tr");
-    const cell=(v,big)=>{const td=document.createElement("td");td.textContent=fmt(v);const h=hi(v);if(h>=big)td.className="big";else if(h>0)td.className="hit";return td;};
-    const n=document.createElement("td");n.className="n";n.textContent=r.name;tr.append(n);
-    tr.append(cell(r.next6h,10),cell(r.fall24h,20),cell(r.fall72h,40),cell(r.depth,9999));
-    tb.append(tr);}
-  const pb=document.getElementById("prob");
+const ORDER=["hirugano","takasu","dyna","wing","swp","whitepia","washi","meiho","okuibuki"];
+const SHORT={takasu:"高鷲",dyna:"ダイナ",washi:"鷲ヶ岳",whitepia:"ホワイトピア",hirugano:"ひるがの",meiho:"めいほう",wing:"ウイング",swp:"白鳥高原",okuibuki:"奥伊吹"};
+// 地図の位置(緯度・経度。スキー場の中心の目安)と、名札の向き
+const POS={hirugano:[36.0055,136.9086,"r"],takasu:[35.9982,136.8773,"l"],dyna:[35.9902,136.8705,"l"],wing:[35.9733,136.8112,"r"],
+  swp:[35.9537,136.8018,"r"],whitepia:[35.9558,136.9349,"r"],washi:[35.9432,136.9197,"b"],meiho:[35.9418,137.0430,"l"]};
+const X=lon=>28+(lon-136.77)/(137.07-136.77)*305, Y=lat=>30+(36.03-lat)/(36.03-35.915)*185;
+const DEMO=new URLSearchParams(location.search).get("demo");
+
+const hiV=v=>v&&v.raw?(v.raw[1][1]==null?v.raw[1][0]+10:v.raw[1][1]):0;     // 多い所の上限(「以上」は+10)
+const fmt=v=>{if(!v)return"—";const r=v.raw;if(!r)return v.min===v.max?v.min:`${v.min}〜${v.max}`;
+  const lo=r[0][0],hi=r[1][1];if(hi===0)return"なし";if(hi==null)return`${lo}〜${r[1][0]}cm以上`;
+  if(r[0][0]===r[1][0]&&r[0][1]===r[1][1])return lo===0?`${hi}cm未満`:`${lo}〜${hi}cm`;return`${lo}〜${hi}cm`;};
+const fallColor=h=>h<=0?"#c3cedb":h<=5?"#9ccaff":h<=10?"#5c9ef7":h<=20?"#2563d9":"#6a2fc0";
+
+function flakes(n,x0,x1,y0){let s="";for(let i=0;i<n;i++){const x=x0+(x1-x0)*((i*37)%100)/100,d=((i*0.53)%3).toFixed(2);
+  s+=`<g class="flake" style="animation-delay:${d}s"><text x="${x}" y="${y0}" font-size="${11+(i%3)*3}" fill="#fff">❄</text></g>`;}return s;}
+function heroArt(kind){
+  const mtn=`<path d="M0 140 L48 82 L72 104 L108 62 L160 140Z" fill="#eef5fc"/><path d="M48 82 L60 96 L54 94 L48 102 L42 94Z" fill="#fff"/><path d="M108 62 L122 80 L114 77 L108 88 L100 80Z" fill="#fff"/>`;
+  if(kind==="calm")return `<circle cx="112" cy="36" r="18" fill="#ffd54a"/><g stroke="#ffd54a" stroke-width="3" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return`<line x1="${112+Math.cos(r)*25}" y1="${36+Math.sin(r)*25}" x2="${112+Math.cos(r)*32}" y2="${36+Math.sin(r)*32}"/>`}).join("")}</g>`+mtn;
+  const cloud=`<g fill="#fff" opacity=".96"><circle cx="70" cy="34" r="20"/><circle cx="98" cy="28" r="25"/><circle cx="124" cy="40" r="17"/><rect x="52" y="38" width="88" height="20" rx="10"/></g>`;
+  return cloud+flakes(kind==="big"?14:7,55,138,64)+mtn;
+}
+function dayIcon(lv){
+  const c=lv==="高"?"#e5483f":lv==="中"?"#e2a400":"#b8c4d2";
+  return `<svg viewBox="0 0 40 34"><path d="M9 21a6 6 0 0 1 2-11.6A8.5 8.5 0 0 1 27 8a6 6 0 0 1 4.5 13z" fill="${lv?"#fff":"#eef2f7"}" stroke="${c}" stroke-width="1.6"/>`+
+    (lv?`<g fill="${c}" font-size="10"><text x="8" y="32">❄</text><text x="17" y="33">❄</text><text x="26" y="32">❄</text></g>`:`<text x="20" y="32" font-size="9" fill="#b8c4d2" text-anchor="middle">−</text>`)+`</svg>`;
+}
+function mtnIcon(depthHi,fallHi){
+  const cap=Math.max(0,Math.min(1,depthHi/100));
+  const bottom=((54-(12+cap*40))/54*100).toFixed(0);
+  const P="M2 52 L24 16 L34 30 L44 12 L62 52 Z";
+  return `<svg viewBox="0 0 64 54"><path d="${P}" fill="#8ea6bf"/>`+
+    (cap>0?`<path d="${P}" fill="#fff" style="clip-path:inset(0 0 ${bottom}% 0)"/>`:"")+
+    `<path d="${P}" fill="none" stroke="#6b84a0" stroke-width="1.2"/>`+
+    (fallHi>0?`<g fill="${fallColor(fallHi)}" font-size="10"><text x="4" y="11">❄</text><text x="27" y="9">❄</text><text x="51" y="11">❄</text></g>`:"")+`</svg>`;
+}
+
+function render(d){
+  const R=d.resorts;
+  const mx=Math.max(...ORDER.map(k=>hiV(R[k]&&R[k].next6h)));
+  const probs=(d.probability||[]).flatMap(a=>(a.snow||[]).filter(s=>s.level).map(s=>({...s,area:a.area})));
+  const snowy=ORDER.filter(k=>R[k]&&hiV(R[k].next6h)>0).sort((a,b)=>hiV(R[b].next6h)-hiV(R[a].next6h));
+  let head,kind;
+  if(mx>=20){kind="big";head=`この6時間、${SHORT[snowy[0]]}で最大${fmt(R[snowy[0]].next6h).split("〜").pop()}の雪`;}
+  else if(mx>0){kind="snow";head=`この6時間、${snowy.slice(0,3).map(k=>SHORT[k]).join("・")}などで雪`;}
+  else if(probs.length){kind="snow";const p=probs.sort((a,b)=>(b.level==="高")-(a.level==="高")||a.time.localeCompare(b.time))[0];
+    head=`${+p.time.slice(5,7)}/${+p.time.slice(8,10)}ごろ、大雪の可能性「${p.level}」`;}
+  else{kind="calm";head="この6時間、雪の予報はありません";}
+  document.getElementById("hero").className="hero "+kind;
+  document.getElementById("headline").textContent=head;
+  document.getElementById("meta").textContent=`気象庁の解析 ${d.analysis_time.slice(5).replace("-","/")}/降雪の予報は ${(d.forecast_until||"—").slice(5).replace("-","/")} まで`;
+  document.getElementById("art").innerHTML=heroArt(kind);
+
+  // 大雪の可能性:日ごとに一番高いもの(5日分)
+  const pb=document.getElementById("prob");pb.innerHTML="";const W="日月火水木金土";const rank={"":0,"中":1,"高":2};
   for(const a of d.probability||[]){
-    const div=document.createElement("div");div.style.marginBottom="10px";
-    const t=document.createElement("div");t.innerHTML=`<b>${a.area}</b> <span class="note">(${a.report||""} 発表)</span>`;div.append(t);
-    const ch=document.createElement("div");ch.className="chips";
-    const seen=new Set();
-    for(const s of a.snow||[]){const key=s.time+s.duration; if(seen.has(key))continue; seen.add(key);
-      const c=document.createElement("span");c.className="chip"+(s.level==="高"?" h":s.level==="中"?" m":"");
-      const tm=s.time.slice(5).replace("-","/");c.textContent=`${tm}${s.duration==="P1D"?"(日)":""} ${s.level||"―"}`;ch.append(c);}
-    div.append(ch);
-    if(a.text){const p=document.createElement("p");p.className="note";p.textContent=a.text;div.append(p);}
-    pb.append(div);}
-});
+    const byDay={};
+    for(const s of a.snow||[]){const k=s.time.slice(0,10);if(!(k in byDay)||rank[s.level]>rank[byDay[k]])byDay[k]=s.level;}
+    const days=Object.keys(byDay).sort().slice(0,5);
+    const box=document.createElement("div");box.className="area";
+    box.innerHTML=`<div class="nm">${a.area}</div><div class="days">`+days.map(k=>{const dt=new Date(k+"T00:00:00+09:00");const lv=byDay[k];
+      return `<div class="day ${lv==="高"?"h":lv==="中"?"m":""}"><div class="d">${dt.getMonth()+1}/${dt.getDate()}</div><div class="w">(${W[dt.getDay()]})</div>${dayIcon(lv)}<div class="lv">${lv||"なし"}</div></div>`}).join("")+`</div>`+
+      (a.text&&!DEMO?`<div class="tx">${a.text.replace(/［/g,"「").replace(/］/g,"」")}</div>`:"");
+    pb.append(box);
+  }
+
+  // 地図(山並みは飾り。位置は緯度・経度から)
+  const m=document.getElementById("map");
+  let s=`<path d="M0 250 L40 170 L75 195 L120 120 L160 170 L200 105 L245 160 L290 125 L360 220 L360 250Z" fill="#dbe7f3"/>`+
+        `<path d="M40 170 L52 184 L46 182 L40 190 L34 182Z M120 120 L134 138 L126 135 L120 146 L112 137Z M200 105 L214 124 L206 121 L200 132 L192 123Z M290 125 L302 140 L296 138 L290 146 L284 138Z" fill="#fff"/>`+
+        `<g transform="translate(336,22)"><circle r="11" fill="#fff" stroke="#c9d7e6"/><path d="M0 -8 L4 4 L0 1 L-4 4Z" fill="#5d6b7e"/><text y="20" font-size="9" text-anchor="middle" fill="#8796a8">北</text></g>`+
+        `<text x="180" y="240" font-size="11" fill="#7a889a" text-anchor="middle">岐阜県郡上市(奥美濃)</text>`;
+  const pts=ORDER.filter(k=>POS[k]&&R[k]).sort((a,b)=>hiV(R[a].next6h)-hiV(R[b].next6h));
+  for(const k of pts){const [la,lo]=POS[k];const x=X(lo),y=Y(la),h=hiV(R[k].next6h),c=fallColor(h),rr=h>0?12+Math.min(10,h*0.45):9;
+    s+=(h>0?`<circle cx="${x}" cy="${y}" r="${rr+7}" fill="${c}" opacity=".2"/>`:"")+
+       `<circle cx="${x}" cy="${y}" r="${rr}" fill="${c}" stroke="#fff" stroke-width="2"/>`+
+       (h>0?`<text x="${x}" y="${y+4.5}" font-size="12" text-anchor="middle" fill="#fff">❄</text>`:"");}
+  for(const k of pts){const [la,lo,side]=POS[k];const x=X(lo),y=Y(la),h=hiV(R[k].next6h),rr=h>0?12+Math.min(10,h*0.45):9;
+    const tx=side==="r"?x+rr+5:side==="l"?x-rr-5:x, ty=side==="b"?y+rr+13:y+2, an=side==="r"?"start":side==="l"?"end":"middle";
+    s+=`<text x="${tx}" y="${ty-5}" font-size="12" font-weight="800" text-anchor="${an}" fill="#1d2a3a" stroke="#fff" stroke-width="3" paint-order="stroke">${SHORT[k]}</text>`+
+       `<text x="${tx}" y="${ty+9}" font-size="11" font-weight="700" text-anchor="${an}" fill="${h>0?"#1d4fbf":"#7a889a"}" stroke="#fff" stroke-width="3" paint-order="stroke">${fmt(R[k].next6h)}</text>`;}
+  m.innerHTML=s;
+  document.getElementById("mapLegend").innerHTML=[["なし",0],["5cm未満",3],["5〜10cm",8],["10〜20cm",15],["20cm以上",25]].map(([t,v])=>`<span><span class="sw" style="background:${fallColor(v)}"></span>${t}</span>`).join("");
+  if(R.okuibuki){const h=hiV(R.okuibuki.next6h);document.getElementById("okuLine").innerHTML=`<span class="sw" style="background:${fallColor(h)}"></span><b>奥伊吹</b>(滋賀県米原市・地図の外):この先6時間 <b>${fmt(R.okuibuki.next6h)}</b>`;}
+
+  // スキー場ごと
+  const cs=document.getElementById("cards");cs.innerHTML="";
+  const bar=(k,v,max)=>{const h=hiV(v);return `<div class="bar"><span class="k">${k}</span><span class="t"><i style="width:${Math.min(100,h/max*100)}%;background:${fallColor(h*30/max)}"></i></span><span class="v">${fmt(v)}</span></div>`};
+  for(const k of ORDER){const r=R[k];if(!r)continue;
+    const el=document.createElement("div");el.className="rs";
+    el.innerHTML=mtnIcon(hiV(r.depth),hiV(r.next6h))+`<div style="flex:1;min-width:0"><div class="nm">${r.name}</div>`+
+      bar("この6時間",r.next6h,30)+bar("24時間",r.fall24h,60)+bar("72時間",r.fall72h,100)+
+      `<div class="bar"><span class="k">積雪推定</span><span class="v" style="text-align:left">${fmt(r.depth)}</span></div></div>`;
+    cs.append(el);}
+}
+
+function demo(d){       // 見本の数字(見た目の確認用)
+  const set={hirugano:[[15,20],[20,25]],takasu:[[10,15],[20,25]],dyna:[[10,15],[15,20]],wing:[[5,10],[10,15]],swp:[[5,10],[10,15]],
+             whitepia:[[10,15],[15,20]],washi:[[5,10],[15,20]],meiho:[[0,5],[5,10]],okuibuki:[[0,0],[0,5]]};
+  for(const k in set){const r=d.resorts[k];if(!r)continue;const [a,b]=set[k];
+    r.next6h={raw:[a,b]};r.fall24h={raw:[[a[0]+10,a[1]+10],[b[0]+10,b[1]+20]]};r.fall72h={raw:[[a[0]+20,a[1]+20],[b[0]+20,b[1]+30]]};
+    r.depth={raw:[[20,50],[50,100]]};}
+  r=d.resorts.meiho;if(r)r.depth={raw:[[5,20],[20,50]]};
+  for(const a of d.probability||[])for(const s of a.snow||[]){const dd=+s.time.slice(8,10),base=+d.analysis_time.slice(8,10);s.level=dd===base+2?"中":dd===base+3?"高":"";}
+  document.getElementById("demo").style.display="block";return d;
+}
+let r;
+fetch("jma_snow.json?"+Date.now()).then(x=>x.json()).then(d=>render(DEMO?demo(d):d));
 </script>
 </body>
 </html>
