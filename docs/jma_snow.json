@@ -1,8 +1,8 @@
 {
  "source": "気象庁「今後の雪」(解析積雪深・解析降雪量・降雪短時間予報)を各スキー場のリフトの位置で読み取り",
  "source_url": "https://www.jma.go.jp/bosai/snow/",
- "analysis_time": "2026-12-14 06:00",
- "forecast_until": "2026-12-14 12:00",
+ "analysis_time": "2026-12-14 07:00",
+ "forecast_until": "2026-12-14 13:00",
  "resorts": {
   "takasu": {
    "name": "高鷲スノーパーク",
@@ -421,15 +421,15 @@
    "name": "スノーウェーブパーク白鳥高原",
    "depth": {
     "min": "5cm未満",
-    "max": "5〜20cm",
+    "max": "5cm未満",
     "raw": [
      [
       0,
       5
      ],
      [
-      5,
-      20
+      0,
+      5
      ]
     ]
    },
