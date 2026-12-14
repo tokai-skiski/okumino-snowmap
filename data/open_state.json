@@ -46,5 +46,11 @@
   "open_date": "2026-12-18",
   "postponed": true,
   "opened_once": true
+ },
+ "okuibuki": {
+  "open": true,
+  "open_date": "2026-11-13",
+  "postponed": false,
+  "opened_once": true
  }
 }
