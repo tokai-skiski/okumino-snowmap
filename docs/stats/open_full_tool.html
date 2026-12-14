@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>奥美濃のスキー場 オープンと全面滑走の時期(過去10シーズン)</title>
+<style>
+:root{--navy:#283c6e;--blue:#145fc8;--orange:#ff5a3c;--temp:#8c64d2;--gray:#6e788c;--sub:#96a0b4;--line:#dee4ee;--band:#f2f5fa;--now:#fff6e8}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;color:var(--navy);background:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 10px 8px}
+h1{font-size:18px;margin:0 0 4px;font-weight:900}
+.lead{font-size:13px;color:var(--gray);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{display:flex;align-items:center;gap:5px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px 4px 4px;font-size:14px;font-weight:800;color:var(--navy);cursor:pointer;font-family:inherit;line-height:1.2}
+.chip .ini{width:24px;height:24px;border-radius:50%;background:var(--sub);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
+.chip[aria-pressed="true"]{border-color:var(--navy);background:#eef3fb}
+.chip[aria-pressed="true"] .ini{background:var(--navy)}
+.chip.all{padding:4px 14px;background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip.all[aria-pressed="true"]{opacity:.45;cursor:default}
+.hint{font-size:12px;color:var(--gray);margin:0 0 8px}
+.sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;margin-bottom:10px}
+.sum div{background:var(--band);border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.6}
+.sum b{font-size:14px}
+.sum .o{color:var(--blue);font-weight:800}.sum .f{color:var(--orange);font-weight:800}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;font-weight:700;margin:0 0 6px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+svg{display:block;width:100%;height:auto;touch-action:manipulation}
+svg text{font-family:inherit}
+.tip{position:fixed;pointer-events:none;background:var(--navy);color:#fff;font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px;line-height:1.5;opacity:0;transition:opacity .1s;z-index:9;white-space:nowrap}
+.foot{font-size:11.5px;color:var(--gray);line-height:1.6;margin-top:8px}
+</style></head><body>
+<div class="wrap">
+<h1>オープンと全面滑走の時期(奥美濃8か所+奥伊吹)</h1>
+<p class="lead">スキー場を選ぶと、そのスキー場だけを表示します(複数選べます)。丸にふれると日付が出ます。</p>
+<div class="chips" id="chips"></div>
+<div class="sum" id="sum"></div>
+<div class="legend">
+<span><i class="dot" style="background:var(--blue)"></i>オープン</span>
+<span><i class="dot" style="background:#fff;border:2.5px solid var(--blue)"></i>オープン予定</span>
+<span><i class="dot" style="background:var(--orange)"></i>全面滑走(ほぼ全面を含む)・山頂連結</span>
+<span><i style="width:22px;height:3px;background:var(--temp);display:inline-block;border-radius:2px"></i>六厩アメダスの平均気温(7日平均。点線が0℃)</span>
+</div>
+<div id="chart"></div>
+<p class="foot">鷲ヶ岳・ホワイトピアの全面滑走はワシトピア(山頂で行き来)が始まった日、高鷲・ダイナランドは山頂で行き来できるようになった日です。オープンはゲレンデの一部でも滑れるようになった日。例年=過去10シーズン(2016-17〜2025-26)の中央値。<br>
+出典:各スキー場の公式SNS・公式サイト・運営会社の発表(東海地方スキー・スノボ情報局まとめ)/気温は気象庁 六厩アメダスの日別値を加工して作成。更新:<span id="upd"></span></p>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+const P={"res":[{"k":"washi","c":"鷲","n":"鷲ヶ岳","fn":"ワシトピア連結"},{"k":"whitepia","c":"ピ","n":"ホワイトピア","fn":"ワシトピア連結"},{"k":"swp","c":"白","n":"白鳥高原","fn":""},{"k":"dyna","c":"ダ","n":"ダイナランド","fn":"高鷲と山頂連結"},{"k":"takasu","c":"高","n":"高鷲","fn":"ダイナと山頂連結"},{"k":"wing","c":"ウ","n":"ウイングヒルズ","fn":""},{"k":"meiho","c":"め","n":"めいほう","fn":""},{"k":"hirugano","c":"ひ","n":"ひるがの高原","fn":""},{"k":"okuibuki","c":"伊","n":"奥伊吹","fn":""}],"seasons":[{"s":"2016-17","t":[null,4.4,4.4,4.5,4.7,3.8,3.6,4.1,4.0,4.1,4.4,4.7,5.1,5.0,4.5,5.3,5.9,6.1,6.4,6.1,5.7,5.0,4.0,3.6,2.6,1.2,1.4,2.5,2.8,2.6,2.2,2.6,2.6,2.1,1.0,0.9,0.3,-0.7,-1.9,-2.0,-1.9,-2.3,-3.1,-3.1,-2.8,-2.3,-2.3,-2.2,-0.2,1.0,1.2,1.0,1.1,1.4,0.4,-1.4,-2.7,-3.3,-3.2,-3.4,-4.0,-3.5,-3.5,-3.3,-3.3,-3.2,-2.9,-2.9,-3.0,-3.0,-2.8,-3.2,-3.9,-4.9,-5.5,-5.9,-6.2,-6.5,-6.2,-5.8,-6.0,-6.5,-7.1,-8.0,-7.8,-7.8,-7.4,-6.1,-5.8,-5.3,-4.4,-4.5,-4.5,-4.5,-4.9,-4.8,-4.5,-4.2,-4.3,-4.6,-5.5,-6.7,-7.0,-7.4,-7.7,-7.0,-6.2],"i":[{"r":"washi","o":59,"od":"2016-12-30","f":80,"fd":"2017-01-20"},{"r":"whitepia","o":10,"od":"2016-11-11","f":80,"fd":"2017-01-20"},{"r":"swp","o":18,"od":"2016-11-19","f":73,"fd":"2017-01-13"},{"r":"dyna","o":39,"od":"2016-12-10","f":75,"fd":"2017-01-15"},{"r":"takasu","o":45,"od":"2016-12-16","f":75,"fd":"2017-01-15"},{"r":"wing","f":73,"fd":"2017-01-13"},{"r":"meiho","o":41,"od":"2016-12-12"},{"r":"hirugano","o":60,"od":"2016-12-31","f":74,"fd":"2017-01-14"},{"r":"okuibuki","o":47,"od":"2016-12-18"}]},{"s":"2017-18","t":[null,5.1,5.0,5.3,6.0,5.7,5.3,5.3,5.0,4.8,4.5,3.6,3.0,2.5,2.1,1.7,0.9,-0.2,-0.5,-0.2,-0.4,-1.0,-1.0,-0.7,-0.2,-0.2,-0.0,0.1,-0.1,-0.0,-0.2,-0.3,-0.9,-1.6,-1.9,-2.3,-2.2,-2.3,-2.8,-3.2,-3.8,-4.6,-3.9,-4.6,-5.2,-5.0,-5.4,-5.6,-5.6,-5.9,-5.3,-4.6,-4.5,-4.2,-3.9,-3.3,-3.5,-3.8,-4.3,-4.3,-4.2,-4.3,-4.9,-5.1,-5.2,-4.8,-4.5,-4.3,-4.5,-4.9,-5.4,-6.0,-6.4,-6.4,-5.4,-4.3,-3.0,-2.3,-1.5,-1.5,-2.1,-3.6,-5.3,-6.5,-7.1,-7.9,-7.9,-8.4,-8.0,-7.1,-6.2,-5.7,-5.6,-6.3,-6.4,-7.1,-8.3,-9.3,-9.2,-8.6,-8.4,-8.1,-7.5,-5.8,-4.8,-4.9,-5.6],"i":[{"r":"washi","o":21,"od":"2017-11-22","f":45,"fd":"2017-12-16"},{"r":"whitepia","o":16,"od":"2017-11-17","f":45,"fd":"2017-12-16"},{"r":"swp","o":24,"od":"2017-11-25","f":25,"fd":"2017-11-26"},{"r":"dyna","o":38,"od":"2017-12-09","f":45,"fd":"2017-12-16"},{"r":"takasu","o":36,"od":"2017-12-07","f":45,"fd":"2017-12-16"},{"r":"wing","o":9,"od":"2017-11-10"},{"r":"meiho","o":38,"od":"2017-12-09","f":45,"fd":"2017-12-16"},{"r":"hirugano","o":50,"od":"2017-12-21","f":50,"fd":"2017-12-21"},{"r":"okuibuki","o":41,"od":"2017-12-12"}]},{"s":"2018-19","t":[null,5.8,6.6,6.9,7.9,9.2,9.7,9.1,8.7,8.2,7.5,6.3,4.9,4.2,4.3,4.0,3.0,2.7,2.7,2.3,1.9,1.6,1.5,2.0,2.4,2.5,2.9,3.3,3.2,3.6,4.7,4.9,5.4,5.5,4.8,4.1,2.5,0.7,0.2,-0.9,-1.8,-2.4,-2.5,-1.8,-1.7,-2.2,-2.3,-1.9,-0.7,0.1,-0.5,-1.0,-0.8,-0.8,-1.6,-2.9,-4.0,-4.3,-4.3,-4.8,-5.5,-5.4,-4.5,-4.3,-4.3,-3.9,-4.5,-4.9,-4.7,-5.1,-5.1,-5.5,-5.8,-5.2,-4.7,-4.8,-5.1,-4.5,-4.2,-4.4,-4.5,-4.5,-4.3,-4.5,-5.4,-5.6,-5.7,-6.1,-5.9,-6.2,-6.0,-5.5,-4.5,-4.0,-3.3,-2.9,-2.7,-2.6,-3.0,-3.7,-4.0,-4.3,-5.1,-5.3,-4.9,-4.7,-4.6],"i":[{"r":"washi","o":44,"od":"2018-12-15","f":72,"fd":"2019-01-12"},{"r":"whitepia","o":22,"od":"2018-11-23","f":72,"fd":"2019-01-12"},{"r":"swp","o":22,"od":"2018-11-23","f":44,"fd":"2018-12-15"},{"r":"dyna","o":44,"od":"2018-12-15","f":71,"fd":"2019-01-11"},{"r":"takasu","o":44,"od":"2018-12-15","f":65,"fd":"2019-01-05"},{"r":"wing","o":8,"od":"2018-11-09","f":72,"fd":"2019-01-12"},{"r":"meiho","o":44,"od":"2018-12-15","f":72,"fd":"2019-01-12"},{"r":"hirugano","o":58,"od":"2018-12-29","f":82,"fd":"2019-01-22"},{"r":"okuibuki","o":57,"od":"2018-12-28"}]},{"s":"2019-20","t":[null,5.8,5.3,5.4,4.9,4.2,3.9,4.2,4.6,5.1,4.9,4.5,4.6,4.4,4.8,4.6,3.7,3.0,3.5,4.0,4.6,4.2,4.3,5.3,5.4,4.6,3.5,2.5,2.6,2.0,1.0,0.8,0.5,0.5,0.1,-0.9,-0.7,-0.4,-0.0,0.2,0.3,0.1,-0.1,0.3,0.8,0.8,1.2,1.4,1.6,1.9,1.0,-0.0,-0.3,-0.5,-1.3,-1.7,-1.7,-1.6,-1.8,-2.0,-2.1,-1.6,-1.5,-2.1,-2.3,-1.3,-1.0,-1.1,-1.3,-1.0,-0.5,-0.3,-1.1,-1.8,-1.9,-1.8,-1.8,-1.9,-2.2,-2.4,-1.7,-1.2,-1.1,-0.9,-0.8,0.1,1.0,0.9,0.4,0.2,-0.4,-0.7,-1.5,-2.4,-3.7,-4.4,-4.4,-5.1,-5.9,-6.3,-6.1,-4.3,-3.0,-2.5,-0.8,0.2,0.3],"i":[{"r":"washi","o":35,"od":"2019-12-06","f":100,"fd":"2020-02-09"},{"r":"whitepia","o":21,"od":"2019-11-22","f":100,"fd":"2020-02-09"},{"r":"swp","o":22,"od":"2019-11-23","f":65,"fd":"2020-01-05"},{"r":"dyna","o":43,"od":"2019-12-14","f":78,"fd":"2020-01-18"},{"r":"takasu","o":37,"od":"2019-12-08","f":78,"fd":"2020-01-18"},{"r":"wing","o":7,"od":"2019-11-08"},{"r":"meiho","o":38,"od":"2019-12-09"},{"r":"hirugano","o":60,"od":"2019-12-31"},{"r":"okuibuki","o":66,"od":"2020-01-06"}]},{"s":"2020-21","t":[null,4.9,5.1,5.7,6.1,5.2,4.5,4.3,4.3,4.3,3.6,3.1,3.7,4.2,5.3,6.8,7.8,7.7,8.1,7.8,7.4,6.7,5.3,4.3,4.1,3.2,2.6,2.3,2.0,1.8,0.8,0.5,0.1,0.3,0.5,0.3,-0.1,-0.1,0.3,0.6,0.1,-0.8,-1.6,-2.4,-3.1,-3.9,-4.8,-5.5,-5.2,-4.8,-4.2,-3.7,-3.8,-3.3,-2.3,-1.9,-1.8,-2.5,-2.9,-2.9,-3.2,-4.2,-4.8,-5.0,-4.9,-5.4,-6.0,-6.4,-6.4,-6.3,-6.5,-6.1,-5.4,-4.3,-3.8,-4.1,-4.5,-4.9,-5.4,-4.8,-4.4,-3.6,-2.5,-1.4,0.0,1.0,0.1,-0.9,-1.8,-2.5,-2.8,-3.7,-4.5,-4.4,-3.8,-3.3,-3.4,-4.3,-4.5,-4.1,-3.6,-3.2,-2.5,-1.5,-0.9,-0.9,-1.7],"i":[{"r":"washi","o":46,"od":"2020-12-17","f":59,"fd":"2020-12-30"},{"r":"whitepia","o":19,"od":"2020-11-20","f":59,"fd":"2020-12-30"},{"r":"swp","o":20,"od":"2020-11-21","f":45,"fd":"2020-12-16"},{"r":"dyna","o":41,"od":"2020-12-12","f":54,"fd":"2020-12-25"},{"r":"takasu","o":47,"od":"2020-12-18","f":54,"fd":"2020-12-25"},{"r":"wing","o":5,"od":"2020-11-06"},{"r":"meiho","o":47,"od":"2020-12-18","f":60,"fd":"2020-12-31"},{"r":"hirugano","o":53,"od":"2020-12-24","f":53,"fd":"2020-12-24"},{"r":"okuibuki","o":45,"od":"2020-12-16","f":47,"fd":"2020-12-18"}]},{"s":"2021-22","t":[null,5.3,5.0,5.1,5.0,5.3,5.3,5.4,5.2,4.8,4.5,4.0,3.2,2.7,2.3,2.3,2.8,3.3,4.0,3.7,3.5,3.4,3.3,2.4,1.2,-0.4,-0.3,0.0,-0.6,-0.8,-0.4,-0.1,1.0,1.5,1.7,2.5,2.6,2.6,3.1,2.3,1.0,0.3,0.1,-0.0,-1.1,-2.3,-2.4,-1.9,-2.0,-2.7,-2.7,-1.8,-2.3,-2.9,-3.9,-4.3,-4.0,-5.1,-6.1,-6.2,-5.7,-5.3,-5.8,-6.4,-6.3,-6.4,-5.5,-5.4,-5.1,-4.9,-4.8,-4.8,-4.6,-5.3,-5.4,-6.2,-6.5,-6.5,-6.8,-7.2,-6.8,-6.9,-6.3,-5.2,-5.0,-4.7,-4.1,-4.2,-4.4,-5.0,-5.4,-5.4,-5.3,-5.4,-5.7,-6.0,-5.7,-5.7,-5.6,-5.5,-5.6,-5.3,-4.5,-4.0,-4.1,-4.7,-5.1],"i":[{"r":"washi","o":39,"od":"2021-12-10","f":58,"fd":"2021-12-29"},{"r":"whitepia","o":19,"od":"2021-11-20","f":58,"fd":"2021-12-29"},{"r":"swp","o":20,"od":"2021-11-21","f":27,"fd":"2021-11-28"},{"r":"dyna","o":39,"od":"2021-12-10","f":58,"fd":"2021-12-29"},{"r":"takasu","o":33,"od":"2021-12-04","f":58,"fd":"2021-12-29"},{"r":"wing","o":11,"od":"2021-11-12","f":61,"fd":"2022-01-01"},{"r":"meiho","o":48,"od":"2021-12-19","f":62,"fd":"2022-01-02"},{"r":"hirugano","o":53,"od":"2021-12-24","f":61,"fd":"2022-01-01"},{"r":"okuibuki","o":47,"od":"2021-12-18","f":47,"fd":"2021-12-18"}]},{"s":"2022-23","t":[null,6.7,6.0,5.6,4.7,3.7,3.0,2.8,3.1,4.4,4.7,5.2,5.2,5.1,4.8,4.6,3.8,4.2,4.1,4.6,5.2,5.5,6.1,5.8,5.6,6.8,6.8,6.0,5.3,4.0,3.6,2.7,1.1,0.1,0.0,0.1,0.3,0.3,0.3,0.4,0.1,-0.4,-0.6,-1.1,-2.0,-3.0,-4.1,-4.6,-4.2,-5.0,-5.2,-4.9,-4.5,-4.3,-4.1,-4.4,-3.9,-3.9,-3.7,-3.6,-4.0,-4.1,-4.4,-4.5,-4.1,-4.6,-4.7,-4.4,-4.9,-5.3,-4.9,-4.3,-3.4,-3.0,-2.8,-2.1,-1.9,-2.2,-3.4,-4.9,-5.1,-5.6,-6.7,-7.1,-7.2,-7.2,-7.2,-7.6,-7.8,-6.9,-6.7,-6.9,-6.7,-6.5,-6.5,-5.2,-4.5,-4.4,-3.5,-2.5,-1.2,-0.3,-1.2,-2.2,-2.4,-3.0,-3.3],"i":[{"r":"washi","o":39,"od":"2022-12-10","f":58,"fd":"2022-12-29"},{"r":"whitepia","o":18,"od":"2022-11-19","f":58,"fd":"2022-12-29"},{"r":"swp","o":18,"od":"2022-11-19","f":46,"fd":"2022-12-17"},{"r":"dyna","o":39,"od":"2022-12-10","f":53,"fd":"2022-12-24"},{"r":"takasu","o":46,"od":"2022-12-17","f":53,"fd":"2022-12-24"},{"r":"wing","o":2,"od":"2022-11-03","f":58,"fd":"2022-12-29"},{"r":"meiho","o":45,"od":"2022-12-16","f":54,"fd":"2022-12-25"},{"r":"hirugano","o":52,"od":"2022-12-23","f":56,"fd":"2022-12-27"},{"r":"okuibuki","o":45,"od":"2022-12-16","f":46,"fd":"2022-12-17"}]},{"s":"2023-24","t":[null,8.5,9.6,9.7,9.9,10.1,10.3,9.3,8.1,6.1,4.7,3.8,3.1,2.4,2.0,1.7,1.9,2.0,2.2,2.6,2.6,2.5,2.6,2.9,3.2,2.9,1.9,0.9,0.8,0.5,-0.4,-1.2,-1.2,-1.0,-0.7,-0.4,0.2,1.4,2.7,2.7,2.8,3.9,5.0,4.1,2.7,1.5,1.4,0.5,-1.7,-3.9,-4.3,-4.2,-4.7,-5.0,-5.0,-4.2,-3.8,-2.8,-2.7,-2.1,-2.0,-1.4,-1.6,-0.8,-1.4,-2.1,-3.0,-3.3,-4.1,-4.0,-4.7,-5.4,-4.8,-4.6,-4.8,-3.8,-3.4,-2.8,-1.4,-0.7,-0.3,-0.7,-1.7,-2.5,-3.1,-4.3,-5.2,-5.6,-4.8,-4.0,-4.0,-3.8,-3.4,-3.2,-2.9,-3.3,-3.9,-3.8,-3.6,-3.7,-3.8,-3.9,-3.2,-2.2,-1.8,-1.3,-0.2],"i":[{"r":"washi","o":31,"od":"2023-12-02","f":73,"fd":"2024-01-13"},{"r":"whitepia","o":17,"od":"2023-11-18","f":73,"fd":"2024-01-13"},{"r":"swp","o":31,"od":"2023-12-02","f":31,"fd":"2023-12-02"},{"r":"dyna","o":37,"od":"2023-12-08","f":56,"fd":"2023-12-27"},{"r":"takasu","o":37,"od":"2023-12-08","f":56,"fd":"2023-12-27"},{"r":"wing","o":44,"od":"2023-12-15","f":52,"fd":"2023-12-23"},{"r":"meiho","o":48,"od":"2023-12-19","f":77,"fd":"2024-01-17"},{"r":"hirugano","o":52,"od":"2023-12-23","f":78,"fd":"2024-01-18"},{"r":"okuibuki","o":47,"od":"2023-12-18","f":48,"fd":"2023-12-19"}]},{"s":"2024-25","t":[null,10.5,10.1,9.0,7.5,6.0,5.8,5.9,5.6,5.7,6.5,7.8,8.9,9.6,8.6,7.4,6.9,6.4,5.4,3.9,2.2,1.7,2.6,2.8,2.2,1.8,1.7,2.0,2.2,1.7,1.0,0.9,0.8,0.7,0.2,-0.4,-1.3,-1.7,-2.5,-3.1,-3.5,-3.7,-3.6,-3.1,-3.1,-2.9,-3.1,-2.9,-3.0,-3.3,-3.7,-4.1,-3.6,-3.2,-3.4,-3.4,-3.7,-3.4,-3.1,-3.5,-3.4,-3.5,-3.7,-3.3,-3.5,-3.6,-4.0,-4.7,-5.3,-5.6,-6.2,-6.2,-5.9,-5.8,-5.7,-5.8,-5.2,-4.4,-4.4,-4.8,-4.5,-3.7,-2.9,-2.9,-3.2,-3.1,-3.0,-3.3,-3.9,-3.7,-3.2,-2.8,-3.4,-3.9,-4.3,-4.6,-5.2,-6.1,-6.9,-7.1,-7.0,-6.4,-6.1,-5.4,-4.3,-4.1,-4.0],"i":[{"r":"washi","o":22,"od":"2024-11-23","f":49,"fd":"2024-12-20"},{"r":"whitepia","o":8,"od":"2024-11-09","f":49,"fd":"2024-12-20"},{"r":"swp","o":36,"od":"2024-12-07","f":36,"fd":"2024-12-07"},{"r":"dyna","o":36,"od":"2024-12-07","f":47,"fd":"2024-12-18"},{"r":"takasu","o":39,"od":"2024-12-10","f":47,"fd":"2024-12-18"},{"r":"wing","o":36,"od":"2024-12-07"},{"r":"meiho","o":42,"od":"2024-12-13","f":50,"fd":"2024-12-21"},{"r":"hirugano","o":49,"od":"2024-12-20","f":49,"fd":"2024-12-20"},{"r":"okuibuki","o":21,"od":"2024-11-22","f":51,"fd":"2024-12-22"}]},{"s":"2025-26","t":[null,5.4,5.6,5.7,5.6,5.8,6.0,5.9,5.6,5.4,4.9,4.3,3.5,3.6,3.4,2.7,1.8,1.7,1.6,1.3,0.8,0.8,1.4,2.1,2.3,2.3,2.3,2.5,2.6,2.1,0.9,-0.1,-1.3,-1.6,-2.2,-2.8,-3.0,-2.4,-2.5,-1.9,-1.3,-1.4,-1.7,-1.2,-1.5,-1.1,-0.5,-0.2,-0.1,0.3,0.7,1.5,1.1,0.0,-1.1,-1.3,-1.3,-2.2,-3.4,-3.6,-3.6,-3.6,-3.6,-4.4,-5.0,-4.8,-5.1,-5.0,-5.0,-5.5,-5.0,-4.8,-5.0,-4.0,-3.9,-3.6,-3.0,-3.3,-3.5,-4.0,-4.8,-5.2,-5.8,-6.8,-6.9,-6.8,-6.7,-6.7,-6.9,-6.6,-6.1,-6.3,-6.4,-5.9,-5.2,-5.0,-5.5,-6.0,-5.8,-4.8,-4.7,-4.9,-4.5,-3.0,-2.1,-1.7,-2.3],"i":[{"r":"washi","o":20,"od":"2025-11-21","f":77,"fd":"2026-01-17"},{"r":"whitepia","o":20,"od":"2025-11-21","f":77,"fd":"2026-01-17"},{"r":"swp","o":35,"od":"2025-12-06"},{"r":"dyna","o":35,"od":"2025-12-06","f":68,"fd":"2026-01-08"},{"r":"takasu","o":36,"od":"2025-12-07","f":68,"fd":"2026-01-08"},{"r":"wing","o":34,"od":"2025-12-05","f":68,"fd":"2026-01-08"},{"r":"meiho","o":42,"od":"2025-12-13","f":72,"fd":"2026-01-12"},{"r":"hirugano","o":55,"od":"2025-12-26","f":76,"fd":"2026-01-16"},{"r":"okuibuki","o":13,"od":"2025-11-14","f":63,"fd":"2026-01-03"}]},{"s":"2026-27","t":[null,8.6,8.8,8.1,7.7,7.4,6.9,6.1,4.6,3.9,4.3,5.1,5.0,5.5,6.6,6.4,5.5,4.2,2.7,1.3,0.3,-1.1,-1.3,-0.9,-0.2,-0.1,0.0,0.2,0.4,0.6,0.7,0.4,1.3,2.7,3.9,4.5,4.9,5.6,5.9,5.7,5.5,4.6,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"i":[{"r":"washi","o":20,"od":"2026-11-21"},{"r":"whitepia","o":34,"od":"2026-12-05"},{"r":"swp","o":27,"od":"2026-11-28","f":27,"fd":"2026-11-28"},{"r":"dyna","o":34,"od":"2026-12-05"},{"r":"takasu","o":48,"od":"2026-12-19","plan":1},{"r":"wing","o":47,"od":"2026-12-18","plan":1},{"r":"meiho","o":48,"od":"2026-12-19","plan":1},{"r":"hirugano","o":52,"od":"2026-12-23","plan":1},{"r":"okuibuki","o":12,"od":"2026-11-13"}]}],"med":{"washi":{"o":"12/8","on":10,"f":"1/6","fn":10,"fmin":"12/16","fmax":"2/9"},"whitepia":{"o":"11/19","on":10,"f":"1/6","fn":10,"fmin":"12/16","fmax":"2/9"},"swp":{"o":"11/23","on":10,"f":"12/15","fn":9,"fmin":"11/26","fmax":"1/13"},"dyna":{"o":"12/10","on":10,"f":"12/28","fn":10,"fmin":"12/16","fmax":"1/18"},"takasu":{"o":"12/9","on":10,"f":"12/28","fn":10,"fmin":"12/16","fmax":"1/18"},"wing":{"o":"11/10","on":9,"f":"1/4","fn":6,"fmin":"12/23","fmax":"1/13"},"meiho":{"o":"12/14","on":10,"f":"1/1","fn":8,"fmin":"12/16","fmax":"1/17"},"hirugano":{"o":"12/24","on":10,"f":"1/1","fn":9,"fmin":"12/20","fmax":"1/22"},"okuibuki":{"o":"12/17","on":10,"f":"12/19","fn":6,"fmin":"12/17","fmax":"1/3"}},"today":"2026-12-14","d1":106};
+const RES=P.res, byK=Object.fromEntries(RES.map(r=>[r.k,r]));
+let sel=new Set(); // 空=すべて
+const chips=document.getElementById('chips');
+const allBtn=document.createElement('button');allBtn.className='chip all';allBtn.textContent='すべて表示';
+allBtn.onclick=()=>{sel.clear();render();};
+chips.appendChild(allBtn);
+const btn={};
+RES.forEach(r=>{const b=document.createElement('button');b.className='chip';b.innerHTML=`<span class="ini">${r.c}</span>${r.n}`;
+ b.onclick=()=>{sel.has(r.k)?sel.delete(r.k):sel.add(r.k);render();};btn[r.k]=b;chips.appendChild(b);});
+document.getElementById('upd').textContent=P.today.replace(/-/g,'/');
+const tip=document.getElementById('tip');
+const MONTHS=[[11,0,30],[12,30,61],[1,61,92],[2,92,106]];
+const NS='http://www.w3.org/2000/svg';
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function fmt(d){const t=new Date(d+'T00:00:00');return (t.getMonth()+1)+'/'+t.getDate()+'('+'日月火水木金土'[t.getDay()]+')';}
+function place(items,base,step,RD){const lanes=[],out=[];items.sort((a,b)=>a.x-b.x);
+ for(const it of items){let done=false;for(let li=0;li<2;li++){if(li>=lanes.length)lanes.push(-1e9);
+  if(it.x-lanes[li]>=2*RD+1){lanes[li]=it.x;out.push({...it,y:base+li*step});done=true;break;}}
+  if(!done){const li=lanes[0]<=lanes[1]?0:1;const nx=lanes[li]+2*RD+1;lanes[li]=nx;out.push({...it,x:nx,y:base+li*step});}}
+ return out;}
+function render(){
+ const show=sel.size?[...sel]:RES.map(r=>r.k);
+ allBtn.setAttribute('aria-pressed',sel.size?'false':'true');
+ RES.forEach(r=>btn[r.k].setAttribute('aria-pressed',sel.has(r.k)?'true':'false'));
+ // 例年のまとめ(選んだときだけ)
+ const sum=document.getElementById('sum');sum.innerHTML='';
+ if(sel.size){show.forEach(k=>{const m=P.med[k],r=byK[k];const d=document.createElement('div');
+  d.innerHTML=`<b>${r.n}</b>　例年のオープン <span class="o">${m.o}ごろ</span>　例年の全面滑走${r.fn?'('+r.fn+')':''} <span class="f">${m.f?m.f+'ごろ':'—'}</span><br><small>全面滑走が早かった年 ${m.fmin||'—'}/遅かった年 ${m.fmax||'—'}(${m.fn}年分)</small>`;sum.appendChild(d);});}
+ // グラフ
+ const box=document.getElementById('chart');box.innerHTML='';
+ const Wd=Math.max(320,box.clientWidth||360), mob=Wd<640;
+ const LW=mob?50:84, RW=mob?30:44, TOP=44, RD=mob?10:12;
+ const few=show.length<=2;
+ const RH=few?(mob?52:60):(mob?78:88);
+ const H=TOP+RH*P.seasons.length+6;
+ const svg=el('svg',{viewBox:`0 0 ${Wd} ${H}`,role:'img','aria-label':'オープン日と全面滑走日の図'},box);
+ const X=k=>LW+(Wd-LW-RW)*k/P.d1;
+ // 行の背景
+ P.seasons.forEach((s,i)=>{const y0=TOP+i*RH;const now=i===P.seasons.length-1;
+  if(now)el('rect',{x:2,y:y0+1,width:Wd-4,height:RH-2,rx:10,fill:'var(--now)'},svg);
+  else if(i%2===0)el('rect',{x:2,y:y0,width:Wd-4,height:RH,fill:'var(--band)'},svg);});
+ // 目盛り
+ MONTHS.forEach(([mn,m0,m1])=>{[0,7,14,21].forEach((o,wi)=>{const k=m0+o;if(k>P.d1)return;
+   if(wi)el('line',{x1:X(k),x2:X(k),y1:TOP,y2:H-6,stroke:'#e3e8f0','stroke-width':1.5},svg);
+   const t=el('text',{x:X(k)+(wi?0:6),y:TOP-6,'font-size':mob?10.5:12,'font-weight':700,fill:'var(--gray)','text-anchor':'middle'},svg);t.textContent=o+1;});
+  const t=el('text',{x:(X(m0)+X(Math.min(m1,P.d1)))/2,y:TOP-24,'font-size':mob?13:15,'font-weight':900,fill:'var(--navy)','text-anchor':'middle'},svg);t.textContent=mn+'月';
+  el('line',{x1:X(m0),x2:X(m0),y1:TOP-36,y2:H-6,stroke:'#aab8cc','stroke-width':1.5},svg);});
+ P.seasons.forEach((S,i)=>{const y0=TOP+i*RH, yc=y0+RH/2, now=i===P.seasons.length-1, amp=RH/2-5;
+  if(i>0)el('line',{x1:4,x2:Wd-4,y1:y0,y2:y0,stroke:'#c4cedc','stroke-width':1.5},svg);
+  const lab=el('text',{x:4,y:yc+(now?-3:4),'font-size':mob?12:16,'font-weight':900,fill:now?'var(--orange)':'var(--navy)'},svg);
+  lab.textContent=mob?S.s.slice(2):S.s;
+  if(now){const t=el('text',{x:4,y:yc+12,'font-size':mob?9.5:11,'font-weight':800,fill:'var(--orange)'},svg);t.textContent='今シーズン';}
+  el('line',{x1:LW,x2:Wd-RW,y1:yc,y2:yc,stroke:'#cdc0ec','stroke-width':1.3,'stroke-dasharray':'4 5'},svg);
+  const z=el('text',{x:Wd-RW+3,y:yc+4,'font-size':mob?9:11,'font-weight':900,fill:'var(--temp)'},svg);z.textContent='0℃';
+  // 気温
+  let d='';S.t.forEach((v,k)=>{if(v===null){d+=' ';return;}const vv=Math.max(-10,Math.min(10,v));
+   const p=X(k).toFixed(1)+','+(yc-vv/10*amp).toFixed(1);d+=(d===''||d.endsWith(' ')?'M':'L')+p;});
+  el('path',{d:d.trim(),fill:'none',stroke:'var(--temp)','stroke-width':2,'stroke-linejoin':'round',opacity:.9},svg);
+  // 丸
+  const op=[],fu=[];S.i.forEach(it=>{if(!show.includes(it.r))return;const r=byK[it.r];
+   if(it.o!==undefined)op.push({x:X(it.o),c:r.c,kind:it.plan?'plan':'open',tx:`${r.n} ${S.s}<br>${it.plan?'オープン予定':'オープン'} ${fmt(it.od)}`});
+   if(it.f!==undefined)fu.push({x:X(it.f),c:r.c,kind:'full',tx:`${r.n} ${S.s}<br>${r.fn||'全面滑走'} ${fmt(it.fd)}`});});
+  const pts=place(op,yc-RD-2,-(2*RD+2),RD).concat(place(fu,yc+RD+2,2*RD+2,RD));
+  pts.forEach(p=>{const g=el('g',{style:'cursor:pointer'},svg);
+   if(p.kind==='plan'){el('circle',{cx:p.x,cy:p.y,r:RD,fill:'#fff',stroke:'var(--blue)','stroke-width':2.5},g);}
+   else{el('circle',{cx:p.x+1.5,cy:p.y+1.5,r:RD,fill:'#1e3c78',opacity:.35},g);
+    el('circle',{cx:p.x,cy:p.y,r:RD,fill:p.kind==='open'?'var(--blue)':'var(--orange)',stroke:'#fff','stroke-width':1.5},g);}
+   const t=el('text',{x:p.x,y:p.y+RD*0.38,'font-size':RD*1.05,'font-weight':900,'text-anchor':'middle',fill:p.kind==='plan'?'var(--blue)':'#fff'},g);t.textContent=p.c;
+   el('circle',{cx:p.x,cy:p.y,r:RD+6,fill:'transparent'},g);
+   const showTip=e=>{tip.innerHTML=p.tx;tip.style.opacity=1;const r=g.getBoundingClientRect();
+    let L=r.left+r.width/2-tip.offsetWidth/2;L=Math.max(4,Math.min(L,innerWidth-tip.offsetWidth-4));
+    tip.style.left=L+'px';tip.style.top=(r.top-tip.offsetHeight-6<0?r.bottom+6:r.top-tip.offsetHeight-6)+'px';};
+   g.addEventListener('mouseenter',showTip);g.addEventListener('click',e=>{showTip(e);e.stopPropagation();});
+   g.addEventListener('mouseleave',()=>tip.style.opacity=0);});
+ });
+ post();
+}
+document.addEventListener('click',()=>tip.style.opacity=0);
+addEventListener('scroll',()=>tip.style.opacity=0,{passive:true});
+function post(){try{parent.postMessage({tsof:document.documentElement.scrollHeight},'*');}catch(e){}}
+let rw;addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(render,150);});
+render();setTimeout(post,300);
+</script>
+</body></html>
