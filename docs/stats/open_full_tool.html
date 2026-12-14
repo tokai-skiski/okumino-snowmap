@@ -46,6 +46,7 @@ svg text{font-family:inherit}
 <span><i class="dot" style="background:var(--orange)"></i>全面滑走(ほぼ全面を含む)・山頂連結</span>
 <span><i style="width:22px;height:3px;background:var(--temp);display:inline-block;border-radius:2px"></i>六厩アメダスの平均気温(7日平均。点線が0℃)</span>
 </div>
+<p class="hint">六厩(むまや)アメダス:高山市荘川町にある気象庁の観測所(標高1,015m)。ひるがの高原の北東にあり、ゲレンデに近い標高で気温を測っています。</p>
 <div id="chart"></div>
 <div class="medwrap"><table class="med" id="med"></table></div>
 <p class="foot">鷲ヶ岳・ホワイトピアの全面滑走はワシトピア(山頂で行き来)が始まった日、高鷲・ダイナランドは山頂で行き来できるようになった日です。オープンはゲレンデの一部でも滑れるようになった日。例年=過去10シーズン(2016-17〜2025-26)の中央値(真ん中の値)。<br>
@@ -89,7 +90,7 @@ function render(){
  const LW=mob?50:84, RW=mob?30:44, TOP=44, RD=mob?9:11;
  // 行の高さ:丸は上下それぞれ最大2段。必要な段数から決めて、隣の行にはみ出さないようにする
  const X=k=>LW+(Wd-LW-RW)*k/P.d1;
- const lanesNeed=Math.max(1,...P.seasons.map(S=>{let mx=1;['o','f'].forEach(t=>{const its=S.i.filter(it=>show.includes(it.r)&&it[t]!==undefined).map(it=>({x:X(it[t])}));place(its,0,1,RD).forEach(q=>{if(q.y)mx=2;});});return mx;}));
+ const lanesNeed=2; // 選ぶスキー場の数で行の高さが変わらないよう、いつも2段分の高さにする
  const RH=2*((RD+2)+(lanesNeed-1)*(2*RD+2)+RD+4);
  const H=TOP+RH*P.seasons.length+6;
  const svg=el('svg',{viewBox:`0 0 ${Wd} ${H}`,role:'img','aria-label':'オープン日と全面滑走日の図'},box);
