@@ -104,7 +104,7 @@ def main(path):
     now = snow['generated']
     state = json.load(open(STATE, encoding='utf-8')) if os.path.exists(STATE) else {}
     rows, first = [], not state
-    for r in snow['resorts']:
+    for r in snow['resorts'] + snow.get('extra', []):
         if not r.get('ok'):
             continue
         rid, cur = r['id'], snap(r)

@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>奥美濃のスキー場 いまの営業状況とオープン予定日</title>
+<title>奥美濃・奥伊吹のスキー場 いまの営業状況とオープン予定日</title>
 <style>
 :root{--navy:#283c6e;--blue:#145fc8;--orange:#ff5a3c;--gray:#6e788c;--sub:#96a0b4;--line:#dee4ee;--band:#f2f5fa;--today:#e0245e}
 *{box-sizing:border-box}
@@ -25,7 +25,7 @@ svg text{font-family:inherit}
 .err{padding:20px;color:var(--gray);font-size:14px}
 </style></head><body>
 <div class="wrap">
-<h1>奥美濃スキー場 いまの営業状況とオープン予定日</h1>
+<h1>奥美濃・奥伊吹 いまの営業状況とオープン予定日</h1>
 <p class="upd" id="upd">読み込み中…</p>
 <div class="sum" id="sum"></div>
 <div class="legend">
@@ -35,11 +35,11 @@ svg text{font-family:inherit}
 <span><i style="width:3px;height:14px;background:var(--today);display:inline-block"></i>今日</span>
 </div>
 <div id="chart"></div>
-<p class="foot">各スキー場の公式サイトの表示を30分おきに自動で読み取って作っています(朝〜夕方)。予定日は天候で変わることがあるので、お出かけ前に公式サイトで確認してください。飛騨のスキー場は下の一覧表を見てください。<br>作成:東海地方スキー・スノボ情報局(<a href="https://tokai-skiski.github.io/okumino-snowmap/" target="_blank" rel="noopener">積雪・営業状況マップ</a>)</p>
+<p class="foot">奥美濃8か所とグランスノー奥伊吹(滋賀)の公式サイトの表示を30分おきに自動で読み取って作っています(朝〜夕方)。予定日は天候で変わることがあるので、お出かけ前に公式サイトで確認してください。飛騨のスキー場は下の一覧表を見てください。<br>作成:東海地方スキー・スノボ情報局(<a href="https://tokai-skiski.github.io/okumino-snowmap/" target="_blank" rel="noopener">積雪・営業状況マップ</a>)</p>
 </div>
 <script>
-const SHORT={takasu:'高鷲',dyna:'ダイナランド',washi:'鷲ヶ岳',hirugano:'ひるがの高原',whitepia:'ホワイトピア',meiho:'めいほう',wing:'ウイングヒルズ',swp:'白鳥高原'};
-const ORDER=['washi','whitepia','dyna','swp','wing','takasu','meiho','hirugano'];
+const SHORT={takasu:'高鷲',dyna:'ダイナランド',washi:'鷲ヶ岳',hirugano:'ひるがの高原',whitepia:'ホワイトピア',meiho:'めいほう',wing:'ウイングヒルズ',swp:'白鳥高原',okuibuki:'奥伊吹'};
+const ORDER=['washi','whitepia','dyna','swp','wing','takasu','meiho','hirugano','okuibuki'];
 const WD='日月火水木金土';
 const ymd=s=>{const m=String(s||'').match(/(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):null;};
 const md=d=>(d.getMonth()+1)+'/'+d.getDate();
@@ -56,7 +56,8 @@ async function load(){
   fetch('https://raw.githubusercontent.com/tokai-skiski/okumino-snowmap/main/data/open_history.csv'+nc).then(r=>r.text()).catch(()=> '')]);
  const H=csv(hc.replace(/^﻿/,'')).slice(1).filter(r=>r.length>=6);
  const today=new Date();today.setHours(0,0,0,0);
- const res=ORDER.map(id=>sj.resorts.find(x=>x.id===id)).filter(Boolean).map(x=>{
+ const ALL=sj.resorts.concat(sj.extra||[]);
+ const res=ORDER.map(id=>ALL.find(x=>x.id===id)).filter(Boolean).map(x=>{
   const h=H.filter(r=>r[1]===x.id);
   const opens=h.filter(r=>r[3]==='営業開始').map(r=>ymd(r[5])).filter(Boolean);
   const pre=[];h.filter(r=>/プレオープン|限定営業/.test(r[3])).forEach(r=>{const m=r[3].match(/(\d+)\/(\d+)(?:・(\d+))?/);if(m){const y=today.getFullYear()-(+m[1]>today.getMonth()+1+1?1:0);pre.push(new Date(y,+m[1]-1,+m[2]));if(m[3])pre.push(new Date(y,+m[1]-1,+m[3]));}});
@@ -73,7 +74,7 @@ async function load(){
   const cur=st==='open'?null:(target&&target>=today?target:null);
   // 前の予定日:今の予定日より前で、オープンしていない日
   const old=plans.filter(p=>!(cur&&+p===+cur)&&!(st==='open'&&firstOpen&&+p===+firstOpen)&&(cur?p<cur:(firstOpen?p<firstOpen:true)));
-  return {id:x.id,name:x.name,short:SHORT[x.id]||x.name,st,open:firstOpen||(x.open?target:null),pre,pause:lastPause,cur,old,
+  return {id:x.id,region:x.region||'',name:x.name,short:SHORT[x.id]||x.name,st,open:firstOpen||(x.open?target:null),pre,pause:lastPause,cur,old,
    lifts:[x.lifts_open,x.lifts_total],courses:[x.courses_open,x.courses_total],src:x.source,fetched:x.fetched};
  });
  DATA={res,today,gen:sj.generated};
@@ -87,17 +88,21 @@ function render(){
  document.getElementById('sum').innerHTML=`<span class="s-open">営業中 ${n.open}か所</span>`+(n.closed?`<span class="s-close">一時クローズ ${n.closed}か所</span>`:'')+(n.plan?`<span class="s-plan">オープン前 ${n.plan}か所</span>`:'');
  const box=document.getElementById('chart');box.innerHTML='';
  const W=Math.max(320,Math.min(1080,box.clientWidth||document.body.clientWidth-20));const mob=W<640;
- // 期間:11/15〜(今日+21日 と 予定日+5日 の遅いほう、最低12/31)
+ // 期間:11/10〜(今日+21日 と 予定日+5日 の遅いほう、最低12/31)
  const y0=today.getMonth()>=6?today.getFullYear():today.getFullYear()-1;
- const D0=new Date(y0,10,15);let D1=new Date(y0,11,31);
+ const D0=new Date(y0,10,10);let D1=new Date(y0,11,31);
  const far=new Date(+today+21*864e5);if(far>D1)D1=far;
  res.forEach(r=>{if(r.cur){const t=new Date(+r.cur+5*864e5);if(t>D1)D1=t;}});
  const days=(D1-D0)/864e5;
  const LW=mob?84:110, RW=mob?118:200, TOP=38, RH=mob?42:46;
- const H=TOP+RH*res.length+8;
+ const GAP=18, ex=res.findIndex(r=>r.region); // 奥美濃の外(奥伊吹)の前に区切り
+ const RY=i=>TOP+i*RH+(ex>=0&&i>=ex?GAP:0);
+ const H=RY(res.length-1)+RH+8;
  const X=d=>LW+(W-LW-RW)*((d-D0)/864e5)/days;
  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'奥美濃スキー場の営業状況とオープン予定日の図'},box);
- res.forEach((r,i)=>{if(i%2==0)el('rect',{x:0,y:TOP+i*RH,width:W,height:RH,fill:'#f5f7fb'},svg);});
+ res.forEach((r,i)=>{if(i%2==0)el('rect',{x:0,y:RY(i),width:W,height:RH,fill:'#f5f7fb'},svg);});
+ if(ex>=0){const yy=RY(ex)-GAP/2;el('line',{x1:0,x2:W,y1:yy,y2:yy,stroke:'#aab8cc','stroke-width':1.5,'stroke-dasharray':'5 4'},svg);
+  const t=el('text',{x:W-4,y:yy-3,'font-size':11,'text-anchor':'end',fill:'#6e788c'},svg);t.textContent=mob?'▼ 滋賀':'▼ 滋賀(名古屋から車で約1時間半)';}
  // 目盛:月の線と 1・8・15・22日
  for(let d=new Date(D0);d<=D1;d=new Date(+d+864e5)){
   const x=X(d),dd=d.getDate();
@@ -111,8 +116,9 @@ function render(){
  const xt=X(new Date(+today+0.5*864e5));
  el('line',{x1:xt,x2:xt,y1:TOP-2,y2:H-4,stroke:'var(--today)','stroke-width':2},svg);
  res.forEach((r,i)=>{
-  const yc=TOP+i*RH+RH/2;
-  const nm=el('text',{x:8,y:yc+5,'font-size':mob?13:14,'font-weight':800,fill:'#283c6e'},svg);nm.textContent=r.short;
+  const yc=RY(i)+RH/2;
+  const nm=el('text',{x:8,y:r.region?yc-1:yc+5,'font-size':mob?13:14,'font-weight':800,fill:'#283c6e'},svg);nm.textContent=r.short;
+  if(r.region){const t=el('text',{x:8,y:yc+14,'font-size':11,fill:'#6e788c'},svg);t.textContent=r.region;}
   // プレオープン・限定営業
   r.pre.forEach(d=>{el('rect',{x:X(d),y:yc-5,width:Math.max(3,X(new Date(+d+864e5))-X(d)-1),height:10,rx:2,fill:'#145fc8',opacity:.45},svg);});
   // 営業期間

@@ -38,6 +38,13 @@ RESORTS = [
        name='スノーウェーブパーク白鳥高原', lat=35.957247, lng=136.805089, kind='swp',
        pages={'top': 'https://siratori-k.jp/swp/', 'cond': 'https://siratori-k.jp/swp/gelande'}),
 ]
+# 奥美濃の外のスキー場。地図(固定ページ1307に貼った snowmap_snippet)の表示範囲が変わらないよう、
+# snow.json では resorts とは別の extra に入れる(2026-12-15 「奥美濃・奥伊吹」を基本のセットにするとオーナー決定)
+EXTRA = [
+  dict(id='okuibuki', live='https://www.okuibuki.co.jp/live_camera/', drive=90, planned='11月13日', article='/ski-area/okuibuki/', hotel='/hotel/okuibuki-hotel/',
+       name='グランスノー奥伊吹', region='滋賀', lat=35.52147, lng=136.38652, kind='okuibuki',
+       pages={'top': 'https://www.okuibuki.co.jp/', 'cond': 'https://www.okuibuki.co.jp/gelande/'}),
+]
 # 保存済みHTMLで試すときのファイル名
 RAW_NAMES = {('whitepia', 'top'): 'whitepia', ('whitepia', 'cond'): 'whitepia_op', ('meiho', 'top'): 'meiho',
              ('meiho', 'cond'): 'meiho_g', ('wing', 'top'): 'wing', ('wing', 'cond'): 'wing_c',
@@ -286,6 +293,39 @@ def parse_swp(r, B):
     return d
 
 
+def parse_okuibuki(r, B):
+    """グランスノー奥伊吹。トップに気温・積雪・本日の営業、ゲレンデ情報に翌日(夕方以降)/当日のリフト・コースの運行予定。
+    運行するものだけに span.lcl-course__mark が付く(2026-12-15確認)。"""
+    d = {}
+    s = soup(B['top'])
+    op = s.select_one('.lcl-open')
+    if op:
+        mo, dy = T(op.select_one('.lcl-open-date__month')), T(op.select_one('.lcl-open-date__day'))
+        up = T(op.select_one('.lcl-open-day__update'))
+        d['site_updated'] = (f'{mo}/{dy} ' if mo and dy else '') + up.replace('更新', '').strip() or None
+        d['weather'] = T(op.select_one('.lcl-open-weather__txt')) or None
+        for dl in op.select('dl.lcl-open-item'):
+            k = T(dl.find('dt'))
+            if '気温' in k:
+                d['temp_c'] = num(T(dl.select_one('.lcl-open-item__num')))
+            elif '積雪' in k:
+                d['snow_cm'] = num(T(dl.select_one('.lcl-open-item__num')))
+            elif '営業' in k:
+                d['status_text'] = T(dl.select_one('.lcl-open-item__status')) or None
+    g = soup(B['cond'])
+    def cnt(sec, keep):
+        items = [(T(i.select_one('.lcl-course__ttl')), bool(i.select_one('.lcl-course__mark'))) for i in (sec.select('.lcl-course') if sec else [])]
+        items = [x for x in items if keep(x[0])]
+        return (sum(1 for _, o in items if o), len(items)) if items else (None, None)
+    d['lifts_open'], d['lifts_total'] = cnt(g.select_one('.lcl-lift'), lambda n: '歩道' not in n)
+    d['courses_open'], d['courses_total'] = cnt(g.select_one('.lcl-open-course'), lambda n: 'キッズ' not in n and 'パーク' not in n)
+    up = [T(u) for u in g.select('.lcl-course-update')]
+    if up:
+        d['plan_note'] = up[0][:60]   # 例「2026/12/15 のオープンコース予定 (2026/12/14 17:00 更新)」
+    d['notice'] = None
+    return d
+
+
 def section_rows(sec):
     """section内の表の各行を [セル文字列...] で返す(見出し行は除く)。"""
     out = []
@@ -370,7 +410,7 @@ def jma():
     return d
 
 
-PARSERS = dict(template=parse_template, whitepia=parse_whitepia, meiho=parse_meiho, wing=parse_wing, swp=parse_swp)
+PARSERS = dict(okuibuki=parse_okuibuki, template=parse_template, whitepia=parse_whitepia, meiho=parse_meiho, wing=parse_wing, swp=parse_swp)
 FIELDS = ('weather', 'status_text', 'snow_cm', 'temp_c', 'lifts_open', 'lifts_total',
           'courses_open', 'courses_total', 'site_updated', 'notice')
 
@@ -385,9 +425,11 @@ def main():
     out = args[0] if args else 'snow.json'
     nowdt = datetime.datetime.now(JST)
     now = nowdt.strftime('%Y-%m-%d %H:%M')
-    res = []
-    for r in RESORTS:
+    res, extra = [], []
+    for r in RESORTS + EXTRA:
         item = {k: r[k] for k in ('id', 'name', 'lat', 'lng', 'drive', 'planned', 'article', 'hotel', 'live')}
+        if r.get('region'):
+            item['region'] = r['region']
         item['source'] = r['pages']['cond']
         item['fetched'] = now
         try:
@@ -395,7 +437,7 @@ def main():
             d = PARSERS[r['kind']](r, B)
             for k in FIELDS:
                 item[k] = d.get(k)
-            for k in ('snow_where', 'temp_where'):
+            for k in ('snow_where', 'temp_where', 'plan_note'):
                 if d.get(k):
                     item[k] = d[k]
             try:
@@ -429,11 +471,11 @@ def main():
         except Exception as e:
             item['ok'] = False
             item['error'] = f'{type(e).__name__}: {e}'[:200]
-        res.append(item)
+        (extra if r in EXTRA else res).append(item)
     if not any(x['ok'] for x in res):
         sys.exit('すべてのスキー場の読み取りに失敗したため、前回のデータを残します')
     with open(out, 'w', encoding='utf-8') as f:
-        json.dump({'generated': now, 'jma': jma(), 'resorts': res}, f, ensure_ascii=False, indent=1)
+        json.dump({'generated': now, 'jma': jma(), 'resorts': res, 'extra': extra}, f, ensure_ascii=False, indent=1)
     print('wrote', out)
 
 
