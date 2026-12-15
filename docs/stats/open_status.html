@@ -74,7 +74,7 @@ async function load(){
   const cur=st==='open'?null:(target&&target>=today?target:null);
   // 前の予定日:今の予定日より前で、オープンしていない日
   const old=plans.filter(p=>!(cur&&+p===+cur)&&!(st==='open'&&firstOpen&&+p===+firstOpen)&&(cur?p<cur:(firstOpen?p<firstOpen:true)));
-  return {id:x.id,region:x.region||'',name:x.name,short:SHORT[x.id]||x.name,st,open:firstOpen||(x.open?target:null),pre,pause:lastPause,cur,old,
+  return {id:x.id,after:/以降|頃|ごろ/.test(x.notice||'')&&!x.open,region:x.region||'',name:x.name,short:SHORT[x.id]||x.name,st,open:firstOpen||(x.open?target:null),pre,pause:lastPause,cur,old,
    lifts:[x.lifts_open,x.lifts_total],courses:[x.courses_open,x.courses_total],src:x.source,fetched:x.fetched};
  });
  DATA={res,today,gen:sj.generated};
@@ -131,13 +131,13 @@ function render(){
   if(lastOld&&to){el('line',{x1:X(r.old[0])+6,x2:X(to)-9,y1:yc,y2:yc,stroke:'#96a0b4','stroke-width':1.4,'stroke-dasharray':'3 3'},svg);
    el('path',{d:`M${X(to)-9} ${yc-4} L${X(to)-4} ${yc} L${X(to)-9} ${yc+4}`,fill:'none',stroke:'#96a0b4','stroke-width':1.4},svg);}
   if(r.cur){el('circle',{cx:X(r.cur),cy:yc,r:7,fill:'#fff',stroke:'#ff5a3c','stroke-width':3},svg);
-   if(!mob){const t=el('text',{x:X(r.cur)+11,y:yc+4,'font-size':12,'font-weight':800,fill:'#d23c1e'},svg);t.textContent=md(r.cur);}}
+   if(!mob){const t=el('text',{x:X(r.cur)+11,y:yc+4,'font-size':12,'font-weight':800,fill:'#d23c1e'},svg);t.textContent=md(r.cur)+(r.after?'〜':'');}}
   // 右の説明
   const rx=W-RW+10;let a,b,col;
   if(r.st==='open'){a='営業中';col='#145fc8';b=(r.lifts[1]?`リフト${r.lifts[0]}/${r.lifts[1]}`:'')+(r.courses[1]&&!mob?` コース${r.courses[0]}/${r.courses[1]}`:'');}
   else if(r.st==='closed'){a='一時クローズ';col='#6e788c';b=r.cur?`${mdw(r.cur)}${mob?'再開':'再開予定'}`:'再開日は未定';}
-  else if(mob){a=r.cur?`${mdw(r.cur)}予定`:'オープン日未定';col='#d23c1e';b=r.old.length?`延期${r.old.length}回(当初${md(r.old[0])})`:'オープン予定';}
-  else{a=r.cur?`${mdw(r.cur)}オープン予定`:'オープン日未定';col='#d23c1e';b=r.old.length?`延期${r.old.length}回(当初${md(r.old[0])})`:'';}
+  else if(mob){a=r.cur?`${mdw(r.cur)}${r.after?'以降':''}予定`:'オープン日未定';col='#d23c1e';b=r.old.length?`延期${r.old.length}回(当初${md(r.old[0])})`:'オープン予定';}
+  else{a=r.cur?`${mdw(r.cur)}${r.after?'以降':''}オープン予定`:'オープン日未定';col='#d23c1e';b=r.old.length?`延期${r.old.length}回(当初${md(r.old[0])})`:'';}
   const fs1=mob?12:13.5, fs2=mob?11:12;
   const t1=el('text',{x:rx-(mob?4:0),y:b?yc-3:yc+5,'font-size':fs1,'font-weight':900,fill:col},svg);t1.textContent=a;
   if(b){const t2=el('text',{x:rx-(mob?4:0),y:yc+13,'font-size':fs2,fill:'#6e788c'},svg);t2.textContent=b;}
