@@ -9,7 +9,7 @@
 使い方: python sns/make_post.py  → 作ったものの一覧を sns/queue.json に書く
 """
 import csv
-import json
+import json, re
 import math
 import os
 import random
@@ -29,9 +29,9 @@ JST = timezone(timedelta(hours=9))
 S = 2
 HANDLE = "@tokai_ski_snowboard"
 SHORT = {"takasu": "高鷲", "dyna": "ダイナ", "washi": "鷲ヶ岳", "hirugano": "ひるがの", "whitepia": "ホワイトピア",
-         "meiho": "めいほう", "wing": "ウイング", "swp": "白鳥高原"}
+         "meiho": "めいほう", "wing": "ウイング", "swp": "白鳥高原", "okuibuki": "奥伊吹"}
 TAG = {"takasu": "高鷲スノーパーク", "dyna": "ダイナランド", "washi": "鷲ヶ岳スキー場", "hirugano": "ひるがの高原スキー場",
-       "whitepia": "ホワイトピアたかす", "meiho": "めいほうスキー場", "wing": "ウイングヒルズ白鳥リゾート", "swp": "スノーウェーブパーク白鳥高原"}
+       "whitepia": "ホワイトピアたかす", "meiho": "めいほうスキー場", "wing": "ウイングヒルズ白鳥リゾート", "swp": "スノーウェーブパーク白鳥高原", "okuibuki": "グランスノー奥伊吹"}
 HOLIDAYS = {"2027-01-01", "2027-01-11", "2027-02-11", "2027-02-23", "2027-03-21", "2027-03-22"}
 WD = "月火水木金土日"
 INK, SUB = (30, 36, 48), (104, 112, 128)
@@ -194,10 +194,11 @@ def val(x):
 # ---------------------------------------------------------------- ストーリーズ
 def make_story(data, today, path):
     R = data["resorts"]
+    X = data.get("extra") or []   # 奥伊吹(滋賀)。2026-12-15 「奥美濃・奥伊吹」を基本のセットに(オーナー決定)
     c = Canvas(1080, 1920, "story")
     c.chip(56, 60, "毎朝の定期便")
     c.date_block(56, 300, today)
-    c.text((60, 310), "今日の奥美濃", jp(92, "Black"), (255, 255, 255))
+    c.text((60, 310), "今日の奥美濃・奥伊吹" if X else "今日の奥美濃", jp(84 if X else 92, "Black"), (255, 255, 255))
     fc = data["jma"]["forecast"]["days"]
     day = next((x for x in fc if x["date"] == today.strftime("%Y-%m-%d")), fc[0])
     c.card((40, 480, 1040, 650))
@@ -212,12 +213,20 @@ def make_story(data, today, path):
     for x, lab in ((80, "スキー場"), (440, "積雪"), (630, "リフト"), (830, "コース")):
         c.text((x, 730), lab, jp(26, "Medium"), SUB, "lm")
     y = 770
-    order = sorted(R, key=lambda r: (not r["open"], r.get("open_date") or "9999"))
+    try:  # 一度営業を始めたスキー場(白鳥高原など)は「再開予定」と書く
+        import csv as _csv
+        begun = {row[1] for row in _csv.reader(open(os.path.join(ROOT, "data", "open_history.csv"), encoding="utf-8-sig")) if len(row) > 3 and row[3] == "営業開始"}
+    except Exception:
+        begun = set()
+    order = sorted(R, key=lambda r: (not r["open"], r.get("open_date") or "9999")) + [r for r in X if r.get("ok")]
+    RH = 116 if len(order) <= 8 else 103
     for i, r in enumerate(order):
         if i:
             c.d.line(c.p(80, y, 1000, y), fill=(225, 230, 238), width=2 * S)
-        cy = y + 58
-        c.text((80, cy), SHORT[r["id"]], jp(44, "Black"), INK, "lm")
+        cy = y + RH // 2
+        c.text((80, cy), SHORT.get(r["id"], r["name"]), jp(44, "Black"), INK, "lm")
+        if r.get("region"):
+            c.text((80 + c.tw(SHORT.get(r["id"], r["name"]), jp(44, "Black")) + 10, cy + 6), f"({r['region']})", jp(26, "Bold"), SUB, "lm")
         if r["open"]:
             sn = val(r.get("snow_cm"))
             if sn:
@@ -241,9 +250,10 @@ def make_story(data, today, path):
             if od and od < today.strftime("%Y-%m-%d"):   # 予定日を過ぎても営業していない=一時休止など(12/7 白鳥高原は12/10まで一時クローズ)
                 lab = "休止中(再開日は公式で)"
             else:
-                lab = f"オープン予定 {jdate(od)}" if od else "オープン日 未発表"
+                later = "〜" if re.search(r"以降|頃|ごろ", r.get("notice") or "") else ""
+                lab = (f"{'再開予定' if r['id'] in begun else 'オープン予定'} {jdate(od)}{later}") if od else "オープン日 未発表"
             c.text((720, cy), lab, jp(30, "Bold"), SUB, "mm")
-        y += 116
+        y += RH
     upd = max((r.get("fetched") or "") for r in R)
     c.text((540, 1732), "リフト・コースは「動いている数 / 全体の数」", jp(22, "Medium"), (70, 80, 100), "mm")
     c.text((540, 1766), f"積雪・リフト・コースは各スキー場の公式サイトの発表({upd[5:].replace('-', '/')}に取得)", jp(23, "Medium"), (70, 80, 100), "mm")
@@ -352,15 +362,16 @@ MAP_URL = "https://tokai-ski-snowboard.com/okumino-snow-map/"
 
 def threads_story_text(data, today):
     """Threads用の文章(ストーリーズの代わりに、毎朝の画像を普通の投稿として出す)。500文字以内"""
-    lines = [f"今日の奥美濃({today.month}/{today.day})"]
-    opened = [r for r in data["resorts"] if r["open"]]
+    X = data.get("extra") or []
+    lines = [f"今日の奥美濃{'・奥伊吹' if X else ''}({today.month}/{today.day})"]
+    opened = [r for r in data["resorts"] + [x for x in X if x.get("ok")] if r["open"]]
     for r in opened:
         snow = f"積雪{r['snow_cm']:g}cm" if r.get("snow_cm") is not None else "積雪—"
         lift = f"リフト{r['lifts_open']}/{r['lifts_total']}" if r.get("lifts_open") is not None and r.get("lifts_total") else ""
         lines.append("・" + TAG[r["id"]] + " " + " ".join(x for x in (snow, lift) if x))
     if not opened:
         lines.append("営業中のスキー場はまだありません")
-    lines += ["", "数字は各スキー場の公式サイトから。8か所の積雪とオープン予定は積雪マップで", MAP_URL]
+    lines += ["", "数字は各スキー場の公式サイトから。奥美濃8か所の積雪とオープン予定は積雪マップで", MAP_URL]
     return chr(10).join(lines)[:500]
 
 
