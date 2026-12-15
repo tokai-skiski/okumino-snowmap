@@ -144,8 +144,9 @@ function render(){
  });
  post();
 }
-function post(){try{parent.postMessage({tsos:document.documentElement.scrollHeight},'*');}catch(e){}}
-let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(DATA)render();},150);});
+// 高さは中身(.wrap)で測る。scrollHeight だと枠の高さに引っぱられて伸び続ける(2026-12-15)
+function post(){try{parent.postMessage({tsos:Math.ceil(document.querySelector('.wrap').getBoundingClientRect().height)+8},'*');}catch(e){}}
+let rt,lastW=0;window.addEventListener('resize',()=>{const w=document.body.clientWidth;if(w===lastW)return;lastW=w;clearTimeout(rt);rt=setTimeout(()=>{if(DATA)render();},150);});
 load().catch(e=>{document.getElementById('chart').innerHTML='<div class="err">データを読み込めませんでした。時間をおいて開き直してください。</div>';document.getElementById('upd').textContent='';post();});
 </script>
 </body></html>
