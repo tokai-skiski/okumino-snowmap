@@ -149,6 +149,8 @@ jobs:
             sleep 10
           done
           [ -z "$NS" ] && { echo "今日のストーリーズのIssueが見つからない"; exit 1; }
+          # 1枚目(今日の奥美濃・奥伊吹)→2枚目(オープン状況)の順に出す。一覧は新しい順なので番号の小さい順に並べ直す
+          NS=$(echo "$NS" | sort -n)
           for N in $NS; do
             bash sns/post_issue.sh "$N" "ストーリーズは確認なしで自動投稿しています。"
           done

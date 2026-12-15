@@ -396,7 +396,16 @@ def main():
     if only in ("all", "story"):
         fn = f"{ds}_story.jpg"
         make_story(data, today, os.path.join(OUT_DIR, fn))
-        queue.append({"kind": "story", "title": f"{today.month}/{today.day} ストーリーズ「今日の奥美濃」", "image": PAGES + fn, "file": "docs/sns/" + fn, "caption": "", "threads": threads_story_text(data, today)})
+        queue.append({"kind": "story", "title": f"{today.month}/{today.day} ストーリーズ「今日の奥美濃・奥伊吹」", "image": PAGES + fn, "file": "docs/sns/" + fn, "caption": "", "threads": threads_story_text(data, today)})
+        # 2枚目「オープン状況」。9か所すべてが営業中になるまで(2026-12-15 オーナー了承)。Threadsには出さない
+        try:
+            from make_status_story import make_status_story, needed
+            if needed(data, today):
+                fn2 = f"{ds}_story2.jpg"
+                make_status_story(data, today, os.path.join(OUT_DIR, fn2))
+                queue.append({"kind": "story", "title": f"{today.month}/{today.day} ストーリーズ2「オープン状況」", "image": PAGES + fn2, "file": "docs/sns/" + fn2, "caption": ""})
+        except Exception as e:
+            print("オープン状況のストーリーズを作れませんでした:", e)
 
     if only in ("all", "event"):
         announced = set(state.get("announced_open", []))
