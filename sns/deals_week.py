@@ -189,6 +189,8 @@ def render(days, rows, wx, checked, page, pages):
             while M.tw(d, s, ff) + (M.tw(d, note, fnn) + 10 if note else 0) > room:
                 if ff.size > 25: ff = M.jp(ff.size - 1)
                 elif note and fnn.size > 17: fnn = M.jp(fnn.size - 1)
+                elif ff.size > 22: ff = M.jp(ff.size - 1)  # まだはみ出すときは本文をもう少し小さく
+                elif note and fnn.size > 15: fnn = M.jp(fnn.size - 1)
                 else: break
             d.text((x, yy + 34), s, font=ff, fill=M.INK, anchor="lm")
             x += M.tw(d, s, ff) + 10
