@@ -94,6 +94,8 @@ def main():
                   "share_to_feed": "true"}
         if meta.get("cover"):
             params["cover_url"] = meta["cover"]
+        if meta.get("location_id"):   # 位置情報(FacebookページのID。2026-12-16 Muse改善案。ストーリーズには付けられない)
+            params["location_id"] = meta["location_id"]
         cid = call(f"{IG_USER}/media", params, "POST")["id"]
         wait(cid, 60, "動画")       # 最大10分
         mid = call(f"{IG_USER}/media_publish", {"creation_id": cid}, "POST")["id"]
@@ -115,6 +117,8 @@ def main():
             params["media_type"] = "STORIES"
         else:
             params["caption"] = meta["caption"][:2200]
+            if meta.get("location_id"):
+                params["location_id"] = meta["location_id"]
         cid = call(f"{IG_USER}/media", params, "POST")["id"]
     wait(cid)
     mid = call(f"{IG_USER}/media_publish", {"creation_id": cid}, "POST")["id"]
