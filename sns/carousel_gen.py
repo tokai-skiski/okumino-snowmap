@@ -213,8 +213,26 @@ def s_cta(c, th, d, page, total):
     c.footer()
 
 
+def s_chart(c, th, d, page, total):
+    """図(PNG)をカードに貼る。d: img(パス), big(下の大きい一言), small(補足)"""
+    from PIL import Image
+    head(c, page, total, d.get("title", "結論"), d.get("sub", ""))
+    im = Image.open(d["img"]).convert("RGB")
+    w = W - 140
+    h = int(im.height * w / im.width)
+    c.card((40, 236, W - 40, 236 + h + 30), 30)
+    c.im.paste(im.resize((w * mp.S, h * mp.S), Image.LANCZOS), c.p(70, 251))
+    y = 236 + h + 30 + 20
+    if d.get("big"):
+        c.card((40, y, W - 40, y + 150), 30)
+        fit(c, (80, y + 52), d["big"], 44, "Black", W - 160, ACC, "lm")
+        if d.get("small"):
+            fit(c, (82, y + 110), d["small"], 28, "Medium", W - 164, SUB, "lm")
+    foot(c, d.get("note"))
+
+
 TYPES = {"cover": s_cover, "verdict": s_verdict, "rank": s_rank, "list": s_list, "cards": s_cards,
-         "tips": s_tips, "cta": s_cta}
+         "tips": s_tips, "cta": s_cta, "chart": s_chart}
 
 
 def build(spec, out):
