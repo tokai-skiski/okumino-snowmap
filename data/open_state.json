@@ -44,13 +44,8 @@
  "swp": {
   "open": false,
   "open_date": "2026-12-18",
-  "postponed": true,
-  "opened_once": true,
-  "pending": {
-   "open": false,
-   "open_date": "2026-12-18",
-   "postponed": false
-  }
+  "postponed": false,
+  "opened_once": true
  },
  "okuibuki": {
   "open": true,
