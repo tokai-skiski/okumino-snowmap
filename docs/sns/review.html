@@ -126,7 +126,8 @@ async function load() {
 async function act(it, p, el, word) {
   if (!token()) { $("#setup").hidden = false; alert("先に鍵を設定してください"); return; }
   const dayEl = el.querySelector(".day"), day = dayEl && dayEl.value;
-  const ask = { OK: "この内容で今すぐInstagramに投稿しますか?", "予約": day ? `${fmtDay(day)}の20時半ごろに投稿する予約をしますか?` : "予約のない一番早い日に投稿する予約をしますか?", "取消": "予約を取り消しますか?", NG: "この投稿を見送りますか?" };
+  const thOnly = /"threads_only": ?true/.test(p.body || "");
+  const ask = { OK: thOnly ? "この内容で今すぐThreadsに投稿しますか?(Instagramには出ません)" : "この内容で今すぐInstagramに投稿しますか?", "予約": day ? `${fmtDay(day)}の20時半ごろに投稿する予約をしますか?` : "予約のない一番早い日に投稿する予約をしますか?", "取消": "予約を取り消しますか?", NG: "この投稿を見送りますか?" };
   if (!confirm(ask[word])) return;
   const msg = el.querySelector(".msg");
   el.querySelectorAll("button").forEach((b) => (b.disabled = true));
