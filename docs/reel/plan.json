@@ -72,10 +72,10 @@
 "note": ""
 },
 {
-"key": "map_open_history",
-"name": "オープン予定と変更の記録 2026-27",
-"date": "",
-"note": "投稿前に新しい発表を場面に足して作り直す(open_timeline.py)"
+"key": "car_delay",
+"name": "スキー場のオープンはなぜ延期?",
+"date": "2026-12-17",
+"note": ""
 },
 {
 "key": "map_hotel_hiru",
@@ -328,6 +328,12 @@
 "name": "ダイナランド",
 "date": "",
 "note": ""
+},
+{
+"key": "map_open_history",
+"name": "オープン予定と変更の記録 2026-27",
+"date": "",
+"note": "投稿前に新しい発表を場面に足して作り直す(open_timeline.py)"
 },
 {
 "key": "takasu",
