@@ -16,6 +16,7 @@ RESORTS = [  # 表示順と色(地図の並びに合わせる)
     ('hirugano', 'ひるがの高原', '#e07a10'), ('meiho', 'めいほう', '#5a8f1f'),
     ('wing', 'ウイングヒルズ', '#c0392b'), ('swp', '白鳥高原', '#2c7fb8'),
     ('okuibuki', '奥伊吹', '#8a6d1f'),
+    ('shop', '名古屋のショップ・展示会', '#55606e'),  # 2026-12-17〜 スキー場とは別の欄に出す
 ]
 # 2026-27シーズンの祝日(内閣府)。1/11成人の日、3/22は春分の日の振替休日
 HOLIDAYS = {'2027-01-01', '2027-01-11', '2027-02-11', '2027-02-23', '2027-03-21', '2027-03-22'}
@@ -105,7 +106,10 @@ h2{font-size:18px;margin:0 0 4px;color:var(--navy)}
 .it{font-size:13px;line-height:1.45;border-left:4px solid #999;padding:2px 0 2px 7px}
 .it b{font-weight:700}.it .rs{font-size:11.5px;color:var(--gray);margin-right:4px}
 .it .tag{display:inline-block;font-size:10.5px;border-radius:3px;padding:0 4px;margin-right:4px;color:#fff;vertical-align:1px}
-.tag.割引{background:#e07a10}.tag.イベント{background:#7b4fd6}.tag.営業{background:#2c7fb8}
+.tag.割引{background:#e07a10}.tag.イベント{background:#7b4fd6}.tag.営業{background:#2c7fb8}.tag.ショップ{background:#55606e}
+.shops{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0 0}
+.shops h3{margin:0;padding:8px 10px;font-size:14px;background:var(--band);color:var(--navy)}
+.shops .sl{padding:6px 8px;display:flex;flex-direction:column;gap:6px}
 .it .dt{display:block;font-size:12px;color:#4a5468}
 .it a{color:inherit;font-size:11px;color:var(--sub)}
 .month{font-size:15px;font-weight:700;color:var(--navy);padding:14px 2px 6px}
@@ -121,6 +125,7 @@ h2{font-size:18px;margin:0 0 4px;color:var(--navy)}
 <div class="weekly"><h3>毎週のお得(曜日で決まっているもの)</h3><div id="weekly"></div></div>
 <div id="list"></div>
 <button class="chip more" id="more">もっと先の日を表示</button>
+<div class="shops" id="shopbox"><h3>名古屋のショップ・展示会(セール・早割リフト券の販売など)</h3><div class="sl" id="shops"></div></div>
 <p class="foot">「休」は祝日。毎週のお得は、日ごとの一覧では説明を省いています。数日続くものは初日に「〜終わりの日」で表示しています。除外日(年末年始など)はカレンダーに表示していません。タイトル横の「公式」から元のページを開けます。<br>作成:東海地方スキー・スノボ情報局</p>
 </div>
 <script>
@@ -132,10 +137,12 @@ const today=(()=>{const n=new Date(Date.now()+9*3600e3);return n.toISOString().s
 document.getElementById('chk').textContent=D.checked.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1年$2月$3日');
 function chip(label,on,click,color){const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',on);b.innerHTML=(color?'<span class="dot" style="background:'+color+'"></span>':'')+label;b.onclick=click;return b}
 function bars(){const rb=document.getElementById('rbar');rb.innerHTML='';rb.append(chip('すべてのスキー場',selR.size==0,()=>{selR.clear();render()}));
- D.resorts.forEach(([id,n,c])=>{if(!D.items.some(i=>i.r==id))return;rb.append(chip(n,selR.has(id),()=>{selR.has(id)?selR.delete(id):selR.add(id);render()},c))});
+ D.resorts.forEach(([id,n,c])=>{if(id=='shop'||!D.items.some(i=>i.r==id))return;rb.append(chip(n,selR.has(id),()=>{selR.has(id)?selR.delete(id):selR.add(id);render()},c))});
  const cb=document.getElementById('cbar');cb.innerHTML='';cb.append(chip('すべての種類',selC.size==0,()=>{selC.clear();render()}));
  ['割引','イベント','営業'].forEach(c=>cb.append(chip(c=='営業'?'営業時間の延長':c,selC.has(c),()=>{selC.has(c)?selC.delete(c):selC.add(c);render()})))}
-function ok(i){return (selR.size==0||selR.has(i.r))&&(selC.size==0||selC.has(i.c))}
+function ok(i){if(i.r=='shop')return selR.has('shop');return (selR.size==0||selR.has(i.r))&&(selC.size==0||selC.has(i.c))}
+function shops(){const el=document.getElementById('shops');const its=D.items.filter(i=>i.r=='shop').map(i=>{const ds=i.days.concat(...i.runs.map(r=>r)).sort();return {i,a:ds[0],b:ds[ds.length-1]}}).filter(x=>x.b>=today).sort((x,y)=>x.a<y.a?-1:1);
+ el.innerHTML=its.length?its.map(x=>'<div class="it" style="border-left-color:#55606e"><span class="rs">'+md(x.a)+(x.b!=x.a?'〜'+md(x.b):'')+'</span><b>'+x.i.t+'</b> <a href="'+x.i.u+'" target="_blank" rel="noopener">公式</a>'+(x.i.d?'<span class="dt">'+x.i.d+'</span>':'')+'</div>').join(''):'<div class="empty">これから先の予定は、まだ登録していません。</div>'}
 function md(d){return (+d.slice(5,7))+'/'+(+d.slice(8))}
 function itemHTML(i,compact,until){const r=RS[i.r]||{n:i.r,c:'#999'};
  return '<div class="it" style="border-left-color:'+r.c+'"><span class="tag '+i.c+'">'+(i.c=='営業'?'営業':i.c)+'</span><span class="rs">'+r.n+'</span><b>'+i.t+'</b>'+(until?' <span class="rs">〜'+md(until)+'</span>':'')+' <a href="'+i.u+'" target="_blank" rel="noopener">公式</a>'+(i.d&&!compact?'<span class="dt">'+i.d+'</span>':'')+'</div>'}
@@ -155,7 +162,7 @@ function list(){const el=document.getElementById('list');el.innerHTML='';
   const its=byDay[d].sort((a,b)=>(!!a.i.w-!!b.i.w)||(D.resorts.findIndex(x=>x[0]==a.i.r)-D.resorts.findIndex(x=>x[0]==b.i.r)));
   row.innerHTML='<div class="dd">'+(+d.slice(5,7))+'/'+(+d.slice(8))+'<small>('+WD[wd]+(HOL.has(d)?'・休':'')+')</small></div><div class="dl">'+its.map(x=>itemHTML(x.i,!!x.i.w,x.until)).join('')+'</div>';box.append(row)});
  document.getElementById('more').style.display=days.length>limit?'block':'none'}
-function render(){bars();weekly();list();post()}
+function render(){bars();weekly();list();shops();post()}
 document.getElementById('more').onclick=()=>{limit+=30;render()};
 function post(){try{parent.postMessage({tsdc:Math.ceil(document.querySelector('.wrap').getBoundingClientRect().height)+8},'*')}catch(e){}}
 window.addEventListener('resize',post);render();

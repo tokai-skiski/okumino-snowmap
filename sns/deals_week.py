@@ -30,9 +30,9 @@ OUTDIR = os.path.join(ROOT, "動画", "deals_week")
 MD = os.path.join(ROOT, "動画", "reel", "2026-12-07_リールのキャプション.md")
 CAL = "https://tokai-ski-snowboard.com/okumino-deals-calendar/"
 SHORT = {"takasu": "高鷲", "dyna": "ダイナ", "washi": "鷲ヶ岳", "whitepia": "ホワイトピア", "hirugano": "ひるがの",
-         "meiho": "めいほう", "wing": "ウイング", "swp": "白鳥高原", "okuibuki": "奥伊吹"}
+         "meiho": "めいほう", "wing": "ウイング", "swp": "白鳥高原", "okuibuki": "奥伊吹", "shop": "名古屋"}
 FULL = {"takasu": "高鷲スノーパーク", "dyna": "ダイナランド", "washi": "鷲ヶ岳", "whitepia": "ホワイトピアたかす",
-        "hirugano": "ひるがの高原", "meiho": "めいほう", "wing": "ウイングヒルズ", "swp": "白鳥高原", "okuibuki": "奥伊吹"}
+        "hirugano": "ひるがの高原", "meiho": "めいほう", "wing": "ウイングヒルズ", "swp": "白鳥高原", "okuibuki": "奥伊吹", "shop": "名古屋"}
 WD = "月火水木金土日"
 W, H = M.W, M.H
 TOP, BOTTOM = 400, H - 200
@@ -86,6 +86,9 @@ def collect(start):
         soon = od.get(r["resort"])
         items.append(dict(open=soon if soon and soon in days else None, r=r["resort"], short=r["short"] or r["title"], title=r["title"], detail=r["detail"],
                           kind=kind, note=note, days=inweek, src=r["src"], checked=r["checked"], wd=r["weekdays"]))
+    # 名古屋のショップ・展示会は週に1つだけ(早く始まるもの)。2026-12-17 オーナー了承
+    shop = sorted((it for it in items if it['r'] == 'shop'), key=lambda x: x['days'][0])[:1]
+    items = [it for it in items if it['r'] != 'shop'] + shop
     return days, items
 
 
