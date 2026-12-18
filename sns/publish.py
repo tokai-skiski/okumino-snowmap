@@ -99,9 +99,12 @@ def main():
     if sys.argv[1] == "--check-audio":
         return check_audio(sys.argv[2:])
     if sys.argv[1] == "--check-reel":   # 動画を受け付けるかだけ試す(公開はしない。作った下書きは24時間で消える)
-        cid = call(f"{IG_USER}/media", {"media_type": "REELS", "video_url": sys.argv[2], "caption": "test"}, "POST")["id"]
+        p = {"media_type": "REELS", "video_url": sys.argv[2], "caption": "test"}
+        if len(sys.argv) > 3:       # 曲を付けたときも受け付けるか
+            p["audio_configuration"] = json.dumps({"audio_id": sys.argv[3], "audio_volume": 80, "video_volume": 1})
+        cid = call(f"{IG_USER}/media", p, "POST")["id"]
         wait(cid, 60, "動画")
-        return print("OK: この動画はリールとして受け付けられました(公開はしていません)")
+        return print("OK: この動画はリールとして受け付けられました(公開はしていません)" + (" 曲つき" if len(sys.argv) > 3 else ""))
     meta = parse(open(sys.argv[1], encoding="utf-8").read())
     if meta["kind"] == "reel":      # リール(動画。docs/reel/ig/ の1080x1920、無音のAAC入り)
         params = {"media_type": "REELS", "video_url": meta["video"], "caption": meta["caption"][:2200],
