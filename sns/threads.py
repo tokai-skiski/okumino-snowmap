@@ -52,8 +52,22 @@ def parse(body):
         raise SystemExit("投稿の情報が見つかりません")
     meta = json.loads(m.group(1))
     c = re.search(r"### Threadsの本文.*?```text\n(.*?)\n```", body, re.S)
-    meta["text"] = c.group(1).strip() if c else ""
+    meta["text"] = tag_links(c.group(1).strip() if c else "")
     return meta
+
+
+UTM = "utm_source=threads&utm_medium=social"
+
+
+def tag_links(text):
+    """ブログへのリンクに目印(UTM)を付ける。GA4でThreadsから来た人を数えるため。500字を超えるなら付けない"""
+    def add(m):
+        u = m.group(0)
+        if "utm_" in u:
+            return u
+        return u + ("&" if "?" in u else "?") + UTM
+    out = re.sub(r"https://tokai-ski-snowboard\.com/[^\s)」』、。]*", add, text)
+    return out if len(out) <= 500 else text
 
 
 def pick(url, raw):
