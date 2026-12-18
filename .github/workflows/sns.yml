@@ -41,9 +41,7 @@ jobs:
       - name: Instagramの曲を検索できるかの点検(投稿しない)
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-        run: |
-          python sns/publish.py --check-audio "" winter snow upbeat
-          python sns/publish.py --check-reel https://tokai-skiski.github.io/okumino-snowmap/reel/ig/deals_20261218.mp4 1520664276584158
+        run: python sns/publish.py --check-online
 
   check:
     if: github.event.inputs.what == 'check'

@@ -93,7 +93,24 @@ def check_audio(words):
             print(f"  {a.get('audio_id')} | {a.get('title')} / {a.get('display_artist')} | {int(a.get('duration_in_ms') or 0) // 1000}秒")
 
 
+def check_online():
+    """フォロワーがInstagramを開いている時間帯(online_followers、直近の日ごと・1時間ごとの人数)。数字だけ出す"""
+    try:
+        d = call(f"{IG_USER}/insights", {"metric": "online_followers", "period": "lifetime"})
+    except SystemExit as e:
+        return print("online_followers は取れませんでした:", e)
+    tot = [0] * 24
+    for v in (d.get("data") or [{}])[0].get("values", []):
+        for h, n in (v.get("value") or {}).items():   # 時刻は太平洋時間(UTC-8)
+            tot[(int(h) + 17) % 24] += n or 0
+        print(v.get("end_time", "")[:10], sum((v.get("value") or {}).values()))
+    for h in range(24):
+        print(f"日本時間 {h:02d}時: {tot[h]}")
+
+
 def main():
+    if sys.argv[1] == "--check-online":
+        return check_online()
     if sys.argv[1] == "--check":
         return check()
     if sys.argv[1] == "--check-audio":
