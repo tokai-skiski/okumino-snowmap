@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'all / story / event / check / check-reel / threads-refresh / scheduled / threads-record'
+        description: 'all / story / event / check / check-reel / check-audio / threads-refresh / scheduled / threads-record'
         default: 'all'
   issue_comment:
     types: [created]
@@ -32,6 +32,16 @@ jobs:
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: python sns/publish.py --check-reel https://tokai-skiski.github.io/okumino-snowmap/reel/ig/map_oku_wide.mp4
+
+  check-audio:
+    if: github.event.inputs.what == 'check-audio'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instagramの曲を検索できるかの点検(投稿しない)
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python sns/publish.py --check-audio "" winter snow upbeat
 
   check:
     if: github.event.inputs.what == 'check'

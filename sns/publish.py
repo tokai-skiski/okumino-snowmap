@@ -81,9 +81,23 @@ def pick(url, raw):
     return url
 
 
+def check_audio(words):
+    """Instagramの曲(Audio API。第三者利用が許可された曲だけ)を検索できるかだけ確かめる。投稿はしない"""
+    for q in words or [""]:
+        p = {"audio_type": "music", "user_id": IG_USER}
+        if q:
+            p["search_query"] = q
+        items = call("ig_audio", p).get("audio") or []
+        print(f"検索「{q or '(人気の曲)'}」: {len(items)}曲")
+        for a in items[:8]:
+            print(f"  {a.get('audio_id')} | {a.get('title')} / {a.get('display_artist')} | {int(a.get('duration_in_ms') or 0) // 1000}秒")
+
+
 def main():
     if sys.argv[1] == "--check":
         return check()
+    if sys.argv[1] == "--check-audio":
+        return check_audio(sys.argv[2:])
     if sys.argv[1] == "--check-reel":   # 動画を受け付けるかだけ試す(公開はしない。作った下書きは24時間で消える)
         cid = call(f"{IG_USER}/media", {"media_type": "REELS", "video_url": sys.argv[2], "caption": "test"}, "POST")["id"]
         wait(cid, 60, "動画")
@@ -96,6 +110,10 @@ def main():
             params["cover_url"] = meta["cover"]
         if meta.get("location_id"):   # 位置情報(FacebookページのID。2026-12-16 Muse改善案。ストーリーズには付けられない)
             params["location_id"] = meta["location_id"]
+        if meta.get("audio_id"):      # Instagramの曲(Audio API。2026-12-19 オーナー承認「B」)
+            params["audio_configuration"] = json.dumps({"audio_id": str(meta["audio_id"]),
+                                                        "audio_volume": int(meta.get("audio_volume", 80)),
+                                                        "video_volume": 1})
         cid = call(f"{IG_USER}/media", params, "POST")["id"]
         wait(cid, 60, "動画")       # 最大10分
         mid = call(f"{IG_USER}/media_publish", {"creation_id": cid}, "POST")["id"]
