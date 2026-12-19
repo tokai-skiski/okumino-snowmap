@@ -386,24 +386,23 @@ def threads_text(caption):
 def fill_unread(data, today):
     """公式サイトが読めなかった回(ok=False)は数字がない。営業中かどうかだけ記録(open_history.csv)から補い、積雪・リフトは「—」のまま出す(2026-12-19)"""
     import csv as _csv
-    last = {}
+    last, plan = {}, {}
     try:
         for row in _csv.reader(open(os.path.join(ROOT, "data", "open_history.csv"), encoding="utf-8-sig")):
             if len(row) > 3 and row[3] in ("営業開始", "営業再開", "一時休止"):
                 d = row[0][:10]
                 if d >= last.get(row[1], ("",))[0]:
                     last[row[1]] = (d, row[3] != "一時休止")
+            if len(row) > 5 and re.match(r"\d{4}-\d\d-\d\d", row[5]) and row[0][:10] >= plan.get(row[1], ("",))[0]:
+                plan[row[1]] = (row[0][:10], row[5][:10])     # いちばん新しい予定日(snow.json の planned は延期前のまま)
     except OSError:
         pass
     for r in data["resorts"] + list(data.get("extra") or []):
         if "open" in r:
             continue
         r["open"] = last.get(r["id"], ("", False))[1]
-        m = re.search(r"(\d+)月(\d+)日", r.get("planned") or "")
-        if m and not r.get("open_date"):
-            mo, dd = int(m.group(1)), int(m.group(2))
-            y0 = today.year if today.month >= 8 else today.year - 1   # シーズンは8月区切り
-            r["open_date"] = f"{y0 if mo >= 8 else y0 + 1}-{mo:02d}-{dd:02d}"
+        if not r.get("open_date") and r["id"] in plan:
+            r["open_date"] = plan[r["id"]][1]
         print("公式サイトを読めなかったので記録から補いました:", r["id"], "営業中" if r["open"] else "営業前・休止")
 
 
