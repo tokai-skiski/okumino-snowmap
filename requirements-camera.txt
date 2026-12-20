@@ -1,4 +1,3 @@
 numpy
 pillow
 onnxruntime
-imageio-ffmpeg==0.6.0
