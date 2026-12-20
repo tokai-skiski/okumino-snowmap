@@ -279,7 +279,8 @@ def parse_swp(r, B):
     d['site_updated'] = m.group(1) if m else None
     m = re.search(r'気温\s*/\s*(-?\d+(?:\.\d+)?)', tx)
     d['temp_c'] = float(m.group(1)) if m else None
-    m = re.search(r'積雪\s*/\s*(\d+)', tx)
+    # 「積雪 / 70cm」のほか「積雪 / ICS 30～50㎝」のような幅の表示もある(2026-12-20確認)。少ないほうの数字を使う
+    m = re.search(r'積雪\s*/\s*\D{0,12}?(\d+)\s*(?:[～〜~\-－ー]\s*\d+\s*)?(?:cm|㎝|センチ)', tx, re.I) or re.search(r'積雪\s*/\s*(\d+)(?!\d*m)', tx)
     d['snow_cm'] = float(m.group(1)) if m else None
     w = info.select_one('.weather') if info else None
     d['weather'] = T(w) or None
