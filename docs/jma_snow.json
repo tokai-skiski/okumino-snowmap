@@ -1,8 +1,8 @@
 {
  "source": "気象庁「今後の雪」(解析積雪深・解析降雪量・降雪短時間予報)を各スキー場のリフトの位置で読み取り",
  "source_url": "https://www.jma.go.jp/bosai/snow/",
- "analysis_time": "2026-12-20 13:00",
- "forecast_until": "2026-12-20 19:00",
+ "analysis_time": "2026-12-20 14:00",
+ "forecast_until": "2026-12-20 20:00",
  "resorts": {
   "takasu": {
    "name": "高鷲スノーパーク",
@@ -243,44 +243,44 @@
   "hirugano": {
    "name": "ひるがの高原スキー場",
    "depth": {
-    "min": "0",
-    "max": "0",
+    "min": "5cm未満",
+    "max": "5cm未満",
     "raw": [
      [
       0,
-      0
+      5
      ],
      [
       0,
-      0
+      5
      ]
     ]
    },
    "fall24h": {
-    "min": "0",
-    "max": "0",
+    "min": "10cm未満",
+    "max": "10cm未満",
     "raw": [
      [
       0,
-      0
+      10
      ],
      [
       0,
-      0
+      10
      ]
     ]
    },
    "fall72h": {
-    "min": "0",
-    "max": "0",
+    "min": "10cm未満",
+    "max": "10cm未満",
     "raw": [
      [
       0,
-      0
+      10
      ],
      [
       0,
-      0
+      10
      ]
     ]
    },
