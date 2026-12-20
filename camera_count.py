@@ -46,7 +46,21 @@ SLOPE = [
     ("ひるがの高原", "YouTube", "https://i.ytimg.com/vi/zu7fZKpTtt4/maxresdefault.jpg"),
     ("ウイングヒルズ白鳥", "カメラ1", "https://camesan02.from.tv/icb0501/secure/data-live/live.jpg"),
     ("ウイングヒルズ白鳥", "カメラ2", "https://camesan08.from.tv/omb4511/secure/data-live/live.jpg"),
+    ("めいほう", "トップ", "https://www.meihoski.co.jp/livecamera/base.php"),
+    ("グランスノー奥伊吹", "カメラ1", "https://host02.media-gather.jp/_media__mg00070kv8n_live/_definst_/1542759288_1131/playlist.m3u8"),
+    ("グランスノー奥伊吹", "カメラ2", "https://host02.media-gather.jp/_media__mg00070kv8n_live/_definst_/1542759303_4762/playlist.m3u8"),
 ]
+
+
+def frame(url):
+    """動画配信から今の1枚を取り出す(奥伊吹)"""
+    import subprocess, imageio_ffmpeg
+    r = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-user_agent", "Mozilla/5.0", "-headers", "Referer: https://www.okuibuki.co.jp/\r\n",
+                        "-i", url, "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"], capture_output=True, timeout=60)
+    if not r.stdout:
+        raise RuntimeError("映像なし")
+    return r.stdout
+
 SLOPE_OUT = os.path.join("data", "slope_counts.csv")
 SLOPE_HEADER = ["取得時刻", "スキー場", "カメラ", "幅", "高さ", "person", "car", "明るさ", "コントラスト", "状態"]
 
@@ -160,7 +174,7 @@ def count_slopes(sess, now, state):
     rows = []
     for resort, cam, url in SLOPE:
         try:
-            data = get(url, timeout=30, tries=2)
+            data = frame(url) if url.endswith(".m3u8") else get(url, timeout=30, tries=2)
         except Exception as e:
             print("取得失敗", resort, cam, e, file=sys.stderr)
             continue
