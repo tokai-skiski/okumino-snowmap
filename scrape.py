@@ -22,7 +22,7 @@ RESORTS = [
        # (https://ski.washigatake.jp/gelande/ 2026-12-06確認:リフト4=オーロラ第3Q・レインボー第2Q・第1Q・第2ペア、
        #  コース14=コースガイド13本+アイスクラッシャー。ムービングベルト・パーク・キッズは数えない)
        lifts_total_fixed=4, courses_total_fixed=14),
-  dict(id='hirugano', live='https://www.youtube.com/@hirugamo/live', drive=93, planned='12月23日', article='/ski-area/hirugano/', hotel='/hotel/hotel-by-walk/',
+  dict(id='hirugano', live='https://www.youtube.com/@hirugamo/live', drive=93, planned='12月29日', article='/ski-area/hirugano/', hotel='/hotel/hotel-by-walk/',
        name='ひるがの高原スキー場', lat=36.0055472, lng=136.9085684, kind='template',
        pages={'cond': 'https://www.hiruganokogen.com/condition/'}),
   dict(id='whitepia', live=None, drive=92, planned='12月5日', article='/ski-area/washitopia/', hotel='/hotel/washigatake-hotel/',
