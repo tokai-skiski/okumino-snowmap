@@ -186,7 +186,7 @@ def render(days, rows, wx, checked, page, pages):
             if len(grp) == 2 and it["kind"] != "期間限定":
                 inn = [dd for dd in grp if dd in it["days"]]
                 if len(inn) == 1:
-                    note = (WD[inn[0].weekday()] + "曜だけ " + note).strip()
+                    note = (WD[inn[0].weekday()] + ("曜から " if "開始" in it["short"] else "曜だけ ") + note).strip()
             room = W - 66 - x
             ff, fnn = f, fn
             while M.tw(d, s, ff) + (M.tw(d, note, fnn) + 10 if note else 0) > room:
