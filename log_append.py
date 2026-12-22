@@ -49,7 +49,9 @@ def append(path, cols, rows):
 
 def rows_from(d):
     g = d.get('generated')
-    snow = [{**{k: r.get(k) for k in SNOW_COLS}, 'generated': g} for r in d.get('resorts', []) + d.get('extra', [])]
+    # 前回の値を使い回した回(stale)は、記録では「読めなかった」として残す
+    snow = [{**{k: r.get(k) for k in (('id', 'name') if r.get('stale') else SNOW_COLS)}, 'generated': g,
+             'ok': bool(r.get('ok')) and not r.get('stale')} for r in d.get('resorts', []) + d.get('extra', [])]
     j = d.get('jma') or {}
     a = j.get('amedas') or {}
     days = (j.get('forecast') or {}).get('days') or []
