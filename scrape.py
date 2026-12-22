@@ -427,6 +427,15 @@ def main():
     nowdt = datetime.datetime.now(JST)
     now = nowdt.strftime('%Y-%m-%d %H:%M')
     res, extra = [], []
+    # つながらなかったときに使う、前回読めた値(2026-12-22)。12時間より古いものは使わない
+    prev = {}
+    try:
+        old = json.load(open(out, encoding='utf-8'))
+        for x in old.get('resorts', []) + old.get('extra', []):
+            if x.get('ok') and nowdt.replace(tzinfo=None) - datetime.datetime.strptime(x['fetched'], '%Y-%m-%d %H:%M') < datetime.timedelta(hours=12):
+                prev[x['id']] = x
+    except Exception as e:
+        print('前回の値なし', type(e).__name__)
     for r in RESORTS + EXTRA:
         item = {k: r[k] for k in ('id', 'name', 'lat', 'lng', 'drive', 'planned', 'article', 'hotel', 'live')}
         if r.get('region'):
@@ -472,8 +481,10 @@ def main():
         except Exception as e:
             item['ok'] = False
             item['error'] = f'{type(e).__name__}: {e}'[:200]
+            if isinstance(e, OSError) and r['id'] in prev:  # 通信の失敗だけ。作りが変わった場合は隠さない
+                item = {**prev[r['id']], 'stale': True, 'error': item['error']}
         (extra if r in EXTRA else res).append(item)
-    if not any(x['ok'] for x in res):
+    if not any(x['ok'] and not x.get('stale') for x in res):
         sys.exit('すべてのスキー場の読み取りに失敗したため、前回のデータを残します')
     with open(out, 'w', encoding='utf-8') as f:
         json.dump({'generated': now, 'jma': jma(), 'resorts': res, 'extra': extra}, f, ensure_ascii=False, indent=1)

@@ -84,7 +84,7 @@ def add_changes(d):
     last_road = {r['id']: r['road'] for r in read(ROAD)}
     prow, rrow = [], []
     for res in d.get('resorts', []) + d.get('extra', []):
-        if not res.get('ok'):
+        if not res.get('ok') or res.get('stale'):
             continue
         now = {p['park']: (p['status'], p['info']) for p in res.get('parks') or []}
         old = last_park.get(res['id'], {})
