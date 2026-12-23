@@ -9,7 +9,7 @@ UA = {'User-Agent': 'Mozilla/5.0 (compatible; tokai-ski-snowmap/0.1; +https://to
 OPEN_MARKS = ('◯', '○', '〇', '△', 'OPEN', '運行中', '滑走可')
 
 RESORTS = [
-  dict(id='takasu', live='https://www.youtube.com/@TV-ue2uo/live', drive=90, planned='12月26日', article='/ski-area/takasu_dyna/', hotel='/hotel/takasu-dyna-hotel/',
+  dict(id='takasu', live='https://www.youtube.com/@TV-ue2uo/live', drive=90, planned='12月29日', article='/ski-area/takasu_dyna/', hotel='/hotel/takasu-dyna-hotel/',
        name='高鷲スノーパーク', lat=35.9982091, lng=136.8773292, kind='template',
        pages={'cond': 'https://www.takasu.gr.jp/condition/'}),
   dict(id='dyna', live='https://www.youtube.com/@DYNALAND1/live', drive=90, planned='12月5日', article='/ski-area/takasu_dyna/', hotel='/hotel/takasu-dyna-hotel/',
@@ -28,7 +28,7 @@ RESORTS = [
   dict(id='whitepia', live=None, drive=92, planned='12月5日', article='/ski-area/washitopia/', hotel='/hotel/washigatake-hotel/',
        name='ホワイトピアたかす', lat=35.9558169, lng=136.9348753, kind='whitepia',
        pages={'top': 'https://whitepia.jp/', 'cond': 'https://whitepia.jp/operation/'}),
-  dict(id='meiho', live=None, drive=100, planned='12月25日', article='/ski-area/meiho/', hotel='/hotel/hotel-by-walk/',
+  dict(id='meiho', live=None, drive=100, planned='12月27日', article='/ski-area/meiho/', hotel='/hotel/hotel-by-walk/',
        name='めいほうスキー場', lat=35.941763, lng=137.042953, kind='meiho',
        pages={'top': 'https://www.meihoski.co.jp/', 'cond': 'https://www.meihoski.co.jp/gelande/'}),
   dict(id='wing', live='https://winghills.net/snow/coursemap/#lnk1', drive=100, planned='12月18日', article='/ski-area/winghills/', hotel='/hotel/hotel-by-walk/',
