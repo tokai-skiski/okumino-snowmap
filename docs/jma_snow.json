@@ -1,8 +1,8 @@
 {
  "source": "気象庁「今後の雪」(解析積雪深・解析降雪量・降雪短時間予報)を各スキー場のリフトの位置で読み取り",
  "source_url": "https://www.jma.go.jp/bosai/snow/",
- "analysis_time": "2026-12-24 06:00",
- "forecast_until": "2026-12-24 12:00",
+ "analysis_time": "2026-12-24 07:00",
+ "forecast_until": "2026-12-24 13:00",
  "resorts": {
   "takasu": {
    "name": "高鷲スノーパーク",
