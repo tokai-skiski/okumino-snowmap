@@ -54,6 +54,8 @@ jobs:
         run: python traffic.py || true
       - name: 気象庁「今後の雪」をスキー場ごとに読み取る(試作。失敗しても止めない)
         run: python jma_snow.py || true
+      - name: 雪の予報の答え合わせを記録する(失敗しても止めない)
+        run: python snow_check.py || true
       - name: 結果を保存する
         run: |
           git config user.name "github-actions[bot]"
