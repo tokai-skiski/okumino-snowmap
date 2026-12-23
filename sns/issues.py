@@ -35,9 +35,13 @@ def main():
         if q.get("images"):
             meta["images"] = q["images"]
             meta["raws"] = [RAW + f for f in files]
+        if q["kind"] == "reel":       # 動画(雪のリール。2026-12-23〜)
+            meta.update(reel=q["key"], video=q["video"], cover=q["image"])
+        elif q.get("key"):
+            meta["reel"] = q["key"]
         if q.get("threads_only"):
             meta["threads_only"] = True
-        lines = [f"![投稿する画像{i + 1}]({RAW + f})" for i, f in enumerate(files)] + [
+        lines = [f"![投稿する画像{i + 1}]({RAW + f})" for i, f in enumerate(files)] + ([f"動画:{q['video']}"] if q.get("video") else []) + [
             "",
             f"📱 **スマホなら確認ページでタップするだけで投稿できます:{REVIEW}**",
             "",

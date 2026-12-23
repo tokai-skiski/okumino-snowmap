@@ -1,0 +1,18 @@
+name: 雪の投稿案(確認用Issue)
+# オーナーのパソコン(snow_auto.py)が動画と sns/snow_queue.json を置くと動く。投稿は、IssueでのオーナーのOKのときだけ
+on:
+  push:
+    branches: [main]
+    paths: ['sns/snow_queue.json']
+permissions:
+  contents: read
+  issues: write
+jobs:
+  issue:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 確認用のIssueを作る
+        run: python sns/issues.py sns/snow_queue.json

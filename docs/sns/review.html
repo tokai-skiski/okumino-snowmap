@@ -103,6 +103,7 @@ async function load() {
     el.innerHTML = `
       <h2>${esc(it.title.replace("【確認】", ""))}${sched ? `<span class="badge">予約済み${schedOf(it) ? " " + fmtDay(schedOf(it)) : ""}</span>` : PLAN[it.number] ? `<span class="plan">おすすめ ${fmtDay(PLAN[it.number])}</span>` : ""}</h2>
       <div class="slides">${p.imgs.map((u) => `<img loading="lazy" src="${esc(u)}" alt="">`).join("")}</div>
+      ${p.meta.video ? `<video src="${esc(p.meta.video)}" controls playsinline preload="none" style="width:100%;max-height:70vh;background:#000"></video>` : ""}
       ${p.imgs.length > 1 ? `<div class="count">${p.imgs.length}枚(横にスワイプ)</div>` : ""}
       <div class="body">
         ${story ? '<p class="small">ストーリーズ(24時間で消えます。本文なし)</p>' : ""}

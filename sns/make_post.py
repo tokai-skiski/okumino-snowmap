@@ -441,6 +441,9 @@ def main():
                 announced.add(r["id"])
         state["announced_open"] = sorted(announced)
 
+        made = os.path.join(ROOT, "sns", "snow_day_made.json")   # オーナーのパソコンで雪のリールができた日は、画像の案を作らない(2026-12-23〜)
+        if os.path.exists(made) and json.load(open(made, encoding="utf-8")).get("day") == ds:
+            state["last_snow_post"] = ds
         if state.get("last_snow_post") != ds:
             am = [(a["name"].split("(")[0], a.get("snow24h")) for a in data["jma"].get("amedas_all", []) if a.get("snow24h")]
             am.sort(key=lambda x: -x[1])
