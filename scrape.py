@@ -28,7 +28,7 @@ RESORTS = [
   dict(id='whitepia', live=None, drive=92, planned='12月5日', article='/ski-area/washitopia/', hotel='/hotel/washigatake-hotel/',
        name='ホワイトピアたかす', lat=35.9558169, lng=136.9348753, kind='whitepia',
        pages={'top': 'https://whitepia.jp/', 'cond': 'https://whitepia.jp/operation/'}),
-  dict(id='meiho', live=None, drive=100, planned='12月19日', article='/ski-area/meiho/', hotel='/hotel/hotel-by-walk/',
+  dict(id='meiho', live=None, drive=100, planned='12月25日', article='/ski-area/meiho/', hotel='/hotel/hotel-by-walk/',
        name='めいほうスキー場', lat=35.941763, lng=137.042953, kind='meiho',
        pages={'top': 'https://www.meihoski.co.jp/', 'cond': 'https://www.meihoski.co.jp/gelande/'}),
   dict(id='wing', live='https://winghills.net/snow/coursemap/#lnk1', drive=100, planned='12月18日', article='/ski-area/winghills/', hotel='/hotel/hotel-by-walk/',
@@ -228,6 +228,8 @@ def parse_meiho(r, B):
         d['courses_open'] = sum(1 for x in st if is_open(T(x)) or '--open' in x.get('class', []))
     d['lifts_open'], d['lifts_total'] = table_counts(c, 'リフト名', ('稼動', '稼働', '状況'))
     d['notice'] = notice_from(T(s))
+    if 'オープン日延期のお知らせ' in T(s):   # 延期の告知がある間は予定日を出さない(12/23、延期前の12/19に戻って「前倒し」と誤検知したため)
+        d['notice'] = 'オープン日延期のお知らせ'
     return d
 
 
