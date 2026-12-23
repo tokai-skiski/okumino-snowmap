@@ -1,0 +1,15 @@
+[
+ {
+  "kind": "reel",
+  "key": "snow_test",
+  "title": "動作テスト(投稿しないでください。すぐ閉じます)",
+  "image": "https://tokai-skiski.github.io/okumino-snowmap/reel/car_altitude.jpg",
+  "file": "docs/reel/car_altitude.jpg",
+  "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/car_altitude.mp4",
+  "caption": "テスト",
+  "threads": "テスト",
+  "notes": [
+   "テストです"
+  ]
+ }
+]
