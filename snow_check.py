@@ -5,6 +5,8 @@
   data/snow_info_log.csv  「大雪に関する情報」など、雪の気象情報の本文
   data/snow_check.csv     A 前日夕方の予報 と 当日0〜24時の降雪量(スキー場ごと)
   data/snow_check6h.csv   B 6時間先までの降雪予報 と 6時間後の実際(スキー場ごと)
+  data/snow_fc_mesh.csv   C 天気分布予報(5km四方・3時間ごと)の、明日1日の降雪量。前日17時の発表
+  data/snow_check_mesh.csv C と 当日0〜24時の降雪量(スキー場ごと)
   data/snow_check_summary.md  まとめ(毎回作り直す)
 実際の量は気象庁の「解析降雪量」(観測と計算から推定した1km四方の値)。その場で測った値ではない。
 """
@@ -135,6 +137,63 @@ def six(now):
     add("snow_check6h.csv", C6, rows)
 
 
+W = "https://www.jma.go.jp/bosai/jmatile/data/wdist"
+S3 = [((0, 65, 255), (6, None)), ((33, 140, 255), (3, 5)), ((160, 210, 255), (1, 2))]     # 気象庁の凡例(3時間、cm)。2026-12-23確認
+FM = ["report", "target", "resort", "steps", "lo", "hi", "label"]
+CM = ["date", "resort", "report", "forecast", "actual24h", "result"]
+
+
+def rng(lo, hi): return "0" if not lo else f"{lo}cm以上" if hi is None else f"{lo}〜{hi}cm"
+
+
+def mesh(day, rids=None):
+    """day の前日17時の発表から、day の0〜24時の降雪量(3時間×8回)を足す。まだ/もう無いときは None。
+    画像は1画素約2kmの粗い段(1枚で9か所が入り、古い発表も残りやすい)。5km四方の平均なので、リフトの端を含むマスのうち合計が一番多い所を使う"""
+    import io
+    from PIL import Image
+    bt = (day - timedelta(hours=7)).astimezone(timezone.utc).strftime("%Y%m%d%H%M%S"); z = 6; n = 2 ** z; tiles, out = {}, {}
+    for rid in rids or J.RESORTS:
+        best = None
+        for la, lo in J.RESORTS[rid][1]:
+            x, y = (lo + 180) / 360 * n, (1 - J.math.asinh(J.math.tan(J.math.radians(la))) / J.math.pi) / 2 * n; st = []
+            for h in range(3, 25, 3):
+                k = ((day + timedelta(hours=h)).astimezone(timezone.utc).strftime("%Y%m%d%H%M%S"), int(x), int(y))
+                if k not in tiles:
+                    try: tiles[k] = Image.open(io.BytesIO(J.get(f"{W}/{bt}/none/{k[0]}/surf/s3/{z}/{k[1]}/{k[2]}.png", raw=True))).convert("RGBA")
+                    except J.urllib.error.HTTPError as e:
+                        if e.code == 404: return None
+                        raise
+                q = tiles[k].getpixel((int(x % 1 * 256), int(y % 1 * 256)))
+                if q[3] < 128: st.append((0, 0)); continue
+                c = min(S3, key=lambda c: sum((a - b) ** 2 for a, b in zip(q, c[0])))
+                if sum((a - b) ** 2 for a, b in zip(q, c[0])) > 600: raise ValueError(f"凡例にない色 {q}")
+                st.append(c[1])
+            t = (sum(a for a, _ in st), None if any(b is None for _, b in st) else sum(b for _, b in st), st)
+            if best is None or (t[0], t[1] is None, t[1] or 0) > (best[0], best[1] is None, best[1] or 0): best = t
+        out[rid] = best
+    return out
+
+
+def tomorrow(now):
+    done = {r["target"] for r in read("snow_fc_mesh.csv")}; rows = []
+    for d in range(-4, 2):
+        day = (now + timedelta(d)).replace(hour=0, minute=0, second=0, microsecond=0); ds = day.strftime("%Y-%m-%d")
+        if ds in done or now < day - timedelta(hours=6, minutes=50): continue
+        for rid, (lo, hi, st) in (mesh(day) or {}).items():
+            rows.append(dict(report=(day - timedelta(hours=7)).strftime("%Y-%m-%d %H:%M"), target=ds, resort=rid, steps=" ".join("0" if not a else f"{a}+" if b is None else f"{a}-{b}" for a, b in st),
+                             lo=lo, hi="" if hi is None else hi, label=rng(lo, hi)))
+    add("snow_fc_mesh.csv", FM, rows)
+    act = {(r["date"], r["resort"]): r["actual24h"] for r in read("snow_check.csv") if r["actual24h"]}; seen = {(r["date"], r["resort"]) for r in read("snow_check_mesh.csv")}; rows = []
+    for r in read("snow_fc_mesh.csv"):
+        k = (r["target"], r["resort"])
+        if k in seen or k not in act: continue
+        a = act[k]; al = low(a); m = re.search(r"〜(\d+)", a); ah = 0 if not al else 10 if "未満" in a else int(m.group(1)) if m else None
+        fl, fh = int(r["lo"]), int(r["hi"]) if r["hi"] else None
+        res = "雪なし" if not fl and not al else "見逃し" if not fl else "空振り" if not al else "予報が少なめ" if fh is not None and fh < al else "予報が多め" if ah is not None and fl >= ah else "幅が合う"
+        rows.append(dict(date=k[0], resort=k[1], report=r["report"], forecast=r["label"], actual24h=a, result=res))
+    add("snow_check_mesh.csv", CM, rows)
+
+
 def summary(now):
     A = [r for r in read("snow_check.csv") if r["result"]]; B = read("snow_check6h.csv")
     nm = {k: v[0] for k, v in J.RESORTS.items()}; cnt = lambda rs, k="result": collections.Counter(r[k] for r in rs)
@@ -155,12 +214,16 @@ def summary(now):
         o.append(f"| {d} | {t} | {'雪なし' if not low(m['actual24h']) else nm[m['resort']] + ' ' + m['actual24h']} |")
     c = cnt(B); n = sum(v for k, v in c.items() if k != "雪なし")
     o += ["", "## B 6時間先までの降雪予報", "", f"雪が予報された、または降った回 {n}回(ほかに雪なし {c['雪なし']}回)", ""] + [f"- {k}:{c[k]}回" for k in ("同じ段", "予報が多め", "予報が少なめ", "空振り", "見逃し")]
+    M = read("snow_check_mesh.csv"); c = cnt(M)
+    o += ["", "## C 前日17時の「明日の降雪量」(天気分布予報)", "", "予報は5km四方の平均、実際は1km四方で一番多い所なので、実際のほうが多く出やすい。「幅が合う」=予報の幅と実際の幅が重なる。", "",
+          f"日数 {len({r['date'] for r in M})}日、うち雪が予報された、または降った日 {len({r['date'] for r in M if r['result'] != '雪なし'})}日", ""] + [f"- {k}:{c[k]}回" for k in ("幅が合う", "予報が多め", "予報が少なめ", "空振り", "見逃し", "雪なし")]
+    if c.total() - c["雪なし"]: o += ["", "| 日 | スキー場 | 予報 | 実際 | 結果 |", "|---|---|---|---|---|"] + [f"| {r['date']} | {nm[r['resort']]} | {r['forecast']} | {r['actual24h']} | {r['result']} |" for r in reversed(M) if r["result"] != "雪なし"][:60]
     open(os.path.join(D, "snow_check_summary.md"), "w", encoding="utf-8").write("\n".join(o) + "\n")
 
 
 if __name__ == "__main__":
     now = datetime.now(JST); bad = 0
-    for f in (forecasts, infos, lambda: daily(now), lambda: six(now), lambda: summary(now)):
+    for f in (forecasts, infos, lambda: daily(now), lambda: six(now), lambda: tomorrow(now), lambda: summary(now)):
         try: f()
         except Exception as e: bad = 1; print("失敗", type(e).__name__, str(e)[:150])
     raise SystemExit(bad)
