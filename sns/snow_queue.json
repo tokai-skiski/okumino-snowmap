@@ -1,15 +1,17 @@
 [
  {
   "kind": "reel",
-  "key": "snow_test",
-  "title": "動作テスト(投稿しないでください。すぐ閉じます)",
-  "image": "https://tokai-skiski.github.io/okumino-snowmap/reel/car_altitude.jpg",
-  "file": "docs/reel/car_altitude.jpg",
-  "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/car_altitude.mp4",
-  "caption": "テスト",
-  "threads": "テスト",
+  "key": "snow_tom_20261224",
+  "title": "12/24 明日、雪の予報",
+  "image": "https://tokai-skiski.github.io/okumino-snowmap/reel/snow_tom_20261224.jpg",
+  "file": "docs/reel/snow_tom_20261224.jpg",
+  "caption": "明日12/25、奥美濃に雪の予報が出ています❄ 多い所で10〜17cmの予報です。\n📲 最新の積雪と営業状況は、プロフィールのリンクの地図から\n\n明日1日の降雪量の予報(気象庁)\n10〜17cm:高鷲スノーパーク\n3〜6cm:めいほう\n2〜4cm:鷲ヶ岳・ホワイトピア\n1〜2cm:ダイナランド・ひるがの高原・ウイングヒルズ・白鳥高原\n雪なし:奥伊吹\n\n⚠大雪のおそれがあります。無理な移動は控え、気象庁と道路の最新情報を確認してください\n\n※気象庁「天気分布予報」12/24 17時発表を加工。5km四方の平均。3時間ごとの予報を足した幅です。予報は変わることがあり、山の上ではもっと降ることもあります\n声:VOICEVOX:春日部つむぎ\n\n#奥美濃 #雪予報 #高鷲スノーパーク #ダイナランド #岐阜スキー場",
+  "threads": "明日12/25、奥美濃に雪の予報が出ています❄ 多い所で10〜17cmの予報です。\n\n明日1日の降雪量の予報(気象庁)\n10〜17cm:高鷲スノーパーク\n3〜6cm:めいほう\n2〜4cm:鷲ヶ岳・ホワイトピア\n1〜2cm:ダイナランド・ひるがの高原・ウイングヒルズ・白鳥高原\n雪なし:奥伊吹\n\n⚠大雪のおそれがあります。無理な移動は控え、気象庁と道路の最新情報を確認してください\n\n※気象庁の発表を加工。声:VOICEVOX:春日部つむぎ\n奥美濃の積雪・営業状況まとめ https://tokai-ski-snowboard.com/okumino-snow-map/",
   "notes": [
-   "テストです"
-  ]
+   "今夜のうちに投稿してください。時間がたつと内容が古くなります",
+   "大雪のおそれ:近畿地方気象解説情報（大雪）(2026-12-24 15:43)",
+   "事故や被害のニュースが出ていないか確かめてから投稿してください"
+  ],
+  "video": "https://tokai-skiski.github.io/okumino-snowmap/reel/ig/snow_tom_20261224.mp4"
  }
 ]
