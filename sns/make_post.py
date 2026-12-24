@@ -335,6 +335,20 @@ def make_snow(data, gains, top, today, path):
     return "\n".join(lines)
 
 
+def jma_new_snow(now):
+    """気象庁の推定で、24時間に10cm以上降ったスキー場。人工の雪で増えた分を「新雪」と間違えないため(12/24 白鳥高原 30→50cm の誤判定)"""
+    last = {}
+    try:
+        with open(os.path.join(ROOT, "data", "jma_snow_log.csv"), encoding="utf-8-sig") as f:
+            for row in csv.DictReader(f):
+                t = datetime.strptime(row["analysis_time"], "%Y-%m-%d %H:%M").replace(tzinfo=JST)
+                if timedelta(0) <= now - t < timedelta(hours=6):
+                    last[row["resort"]] = row["fall24h_max"]
+    except (OSError, ValueError, KeyError) as e:
+        print("気象庁の推定降雪を読めませんでした:", e)
+    return {k for k, v in last.items() if v not in ("", "0", "10cm未満")}
+
+
 def snow_gains(data, now):
     """各スキー場の積雪の24時間の増え方(snow_log.csv の約24時間前の値と比べる)"""
     past = {}
@@ -347,12 +361,12 @@ def snow_gains(data, now):
                 continue
             if abs((t - t0).total_seconds()) < 3 * 3600 and row["snow_cm"] and float(row["snow_cm"]) > 0:
                 past[row["id"]] = float(row["snow_cm"])   # 0は「サイトに積雪の表示がない」ことが多いので比べない(12/7 ホワイトピア 0→80cm の誤判定)
-    out = []
+    out, fell = [], jma_new_snow(now)
     for r in data["resorts"]:
         sn = val(r.get("snow_cm"))
         if r["open"] and sn:
             g = sn - past[r["id"]] if r["id"] in past else None
-            out.append((r["id"], g if g and 0 < g <= MAX_GAIN else None, sn))   # 1日で増えすぎた値は読み取りの誤りとみなす
+            out.append((r["id"], g if g and 0 < g <= MAX_GAIN and r["id"] in fell else None, sn))   # 1日で増えすぎた値は読み取りの誤りとみなす
     out.sort(key=lambda x: -(x[1] or 0))
     return out
 
