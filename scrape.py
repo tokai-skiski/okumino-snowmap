@@ -228,7 +228,8 @@ def parse_meiho(r, B):
         d['courses_open'] = sum(1 for x in st if is_open(T(x)) or '--open' in x.get('class', []))
     d['lifts_open'], d['lifts_total'] = table_counts(c, 'リフト名', ('稼動', '稼働', '状況'))
     d['notice'] = notice_from(T(s))
-    if 'オープン日延期のお知らせ' in T(s):   # 延期の告知がある間は予定日を出さない(12/23、延期前の12/19に戻って「前倒し」と誤検知したため)
+    # 「27日(日)3,000mでOPEN確定」と出たら、延期の告知が残っていても予定日(planned)を出す(2026-12-24)
+    if 'オープン日延期のお知らせ' in T(s) and not re.search(r'(?:OPEN|オープン)確定', T(s)):   # 延期の告知がある間は予定日を出さない(12/23、延期前の12/19に戻って「前倒し」と誤検知したため)
         d['notice'] = 'オープン日延期のお知らせ'
     return d
 
