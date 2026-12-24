@@ -36,6 +36,7 @@ FULL = {"takasu": "高鷲スノーパーク", "dyna": "ダイナランド", "was
 WD = "月火水木金土日"
 W, H = M.W, M.H
 TOP, BOTTOM = 400, H - 200
+ROW = 70   # 1件の行の高さ。1枚に入りきらない週は paginate が62まで詰める(2026-12-24)
 
 
 def md(d):
@@ -70,7 +71,10 @@ def collect(start):
             if not inweek:
                 continue
         if r["weekdays"]:
-            kind, note = "毎週", ("平日は毎日" if r["weekdays"] == "平日" else "")
+            kind, note = "毎週", ""
+            if r["weekdays"] == "平日":   # 祝日・年末年始などの対象外の日がある週は、使える日を書く(2026-12-24)
+                full = all(d in inweek for d in days if d.weekday() < 5)
+                note = "平日は毎日" if full else "・".join(str(d.day) for d in inweek) + "日だけ"
         else:
             # その日を含む連続期間が4日以上なら期間限定
             run_end = inweek[0]
@@ -111,7 +115,7 @@ def plan_rows(days, items):
             if not any(d in it["days"] for d in grp) or k in shown:
                 continue
             its.append(it)
-            if it["kind"] == "期間限定" or it["note"].startswith("平日は毎日"):
+            if it["kind"] == "期間限定" or it["wd"] == "平日":
                 shown.add(k)
         order = {"この日だけ": 0, "期間限定": 1, "毎週": 2}
         its.sort(key=lambda x: order[x["kind"]])
@@ -128,7 +132,7 @@ def day_color(d):
 
 
 def group_h(grp, its):
-    return max(110 * len(grp), len(its) * 70 + 22)
+    return max(110 * len(grp), len(its) * ROW + 22)
 
 
 ALL = []
@@ -168,14 +172,15 @@ def render(days, rows, wx, checked, page, pages):
                 ff = M.jp(ff.size - 2, "Medium")
             d.text((258, y + h / 2), t, font=ff, fill=M.SUB, anchor="lm")
         for k, it in enumerate(its):
-            yy = y + 11 + k * 70
+            yy = y + 11 + k * ROW
+            cy = yy + ROW // 2 - 1   # 行の中心
             dark, light = M.KIND[it["kind"]]
             x = 258
-            d.rounded_rectangle([x, yy + 10, x + 92, yy + 58], 24, fill=dark)
-            d.text((x + 46, yy + 34), M.TAG[it["kind"]], font=ft, fill=(255, 255, 255), anchor="mm")
+            d.rounded_rectangle([x, cy - 24, x + 92, cy + 24], 24, fill=dark)
+            d.text((x + 46, cy), M.TAG[it["kind"]], font=ft, fill=(255, 255, 255), anchor="mm")
             x += 106
             rn = SHORT[it["r"]]
-            d.text((x, yy + 34), rn, font=fb, fill=M.INK, anchor="lm")
+            d.text((x, cy), rn, font=fb, fill=M.INK, anchor="lm")
             x += M.tw(d, rn, fb) + 12
             s = it["short"]
             note = it["note"]
@@ -186,7 +191,7 @@ def render(days, rows, wx, checked, page, pages):
             if len(grp) == 2 and it["kind"] != "期間限定":
                 inn = [dd for dd in grp if dd in it["days"]]
                 if len(inn) == 1:
-                    note = (WD[inn[0].weekday()] + ("曜から " if "開始" in it["short"] else "曜だけ ") + note).strip()
+                    note = (WD[inn[0].weekday()] + ("曜から " if re.search("開始|オープン予定", it["short"]) else "曜だけ ") + note).strip()
             room = W - 66 - x
             ff, fnn = f, fn
             while M.tw(d, s, ff) + (M.tw(d, note, fnn) + 10 if note else 0) > room:
@@ -195,10 +200,10 @@ def render(days, rows, wx, checked, page, pages):
                 elif ff.size > 22: ff = M.jp(ff.size - 1)  # まだはみ出すときは本文をもう少し小さく
                 elif note and fnn.size > 15: fnn = M.jp(fnn.size - 1)
                 else: break
-            d.text((x, yy + 34), s, font=ff, fill=M.INK, anchor="lm")
+            d.text((x, cy), s, font=ff, fill=M.INK, anchor="lm")
             x += M.tw(d, s, ff) + 10
             if note:
-                d.text((x, yy + 36), note, font=fnn, fill=dark, anchor="lm")
+                d.text((x, cy + 2), note, font=fnn, fill=dark, anchor="lm")
             if k:
                 d.line([258, yy, W - 70, yy], fill=(232, 235, 242), width=2)
         y += h + 14
@@ -211,6 +216,17 @@ def render(days, rows, wx, checked, page, pages):
 
 
 def paginate(rows):
+    """行を詰めれば1枚に入る週は1枚に。入らなければ元の高さで分ける"""
+    global ROW
+    for ROW in range(70, 61, -1):
+        pages = _paginate(rows)
+        if len(pages) <= 1:
+            return pages
+    ROW = 70
+    return _paginate(rows)
+
+
+def _paginate(rows):
     pages, cur, y = [], [], TOP
     for grp, its in rows:
         h = group_h(grp, its) + 14
@@ -247,8 +263,10 @@ def caption(days, items):
     a, b = days[0], days[-1]
     def when(it):
         if it["kind"] == "毎週":
-            return "平日" if it["wd"] == "平日" else "・".join(WD[d.weekday()] for d in it["days"])
+            return "平日" if it["note"].startswith("平日は毎日") else "・".join(f"{md(d)}({WD[d.weekday()]})" for d in it["days"]) if it["wd"] == "平日" else "・".join(WD[d.weekday()] for d in it["days"])
         if it["kind"] == "期間限定":
+            if it["note"].split()[0] == f"〜{md(it['days'][0])}":   # 今週の初日が最終日
+                return f"{md(it['days'][0])}まで"
             return f"{md(it['days'][0])}{it['note'].split()[0]}"
         return "・".join(f"{md(d)}({WD[d.weekday()]})" for d in it["days"])
     lines = [f"今週のお得とイベント【奥美濃・奥伊吹 {md(a)}〜{md(b)}】", ""]
