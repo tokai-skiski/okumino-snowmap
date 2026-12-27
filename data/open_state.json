@@ -30,15 +30,10 @@
   "opened_once": true
  },
  "meiho": {
-  "open": false,
+  "open": true,
   "open_date": "2026-12-27",
   "postponed": false,
-  "opened_once": false,
-  "pending": {
-   "open": true,
-   "open_date": "2026-12-27",
-   "postponed": false
-  }
+  "opened_once": true
  },
  "wing": {
   "open": true,
