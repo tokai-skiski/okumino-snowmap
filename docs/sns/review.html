@@ -73,7 +73,8 @@ function parse(body) {
   const cap = body.match(/### 本文\s*```text\n([\s\S]*?)\n```/);
   const th = body.match(/### Threadsの本文[\s\S]*?```text\n([\s\S]*?)\n```/);
   const meta = body.match(/<!--SNS (\{[\s\S]*?\}) -->/);
-  return { body, imgs, cap: cap ? cap[1] : null, th: th ? th[1] : null, meta: meta ? JSON.parse(meta[1]) : {} };
+  const ti = body.match(/### 題\s*```text\n([\s\S]*?)\n```/), de = body.match(/### 説明\s*```text\n([\s\S]*?)\n```/);
+  return { ti: ti ? ti[1] : null, de: de ? de[1] : null, body, imgs, cap: cap ? cap[1] : null, th: th ? th[1] : null, meta: meta ? JSON.parse(meta[1]) : {} };
 }
 
 let PLAN = {};
@@ -86,6 +87,7 @@ async function load() {
   let items;
   try {
     items = await gh("/issues?labels=sns-review&state=open&per_page=60");
+    items = (await gh("/issues?labels=yt-review&state=open&per_page=30")).concat(items);   // YouTube Shorts(2026-12-27〜)
     try { PLAN = await (await fetch("plan.json", { cache: "no-store" })).json(); } catch (e) { PLAN = {}; }
   } catch (e) { list.innerHTML = `<div class="empty">読み込めませんでした。<br><span class="small">${esc(e.message)}</span></div>`; return; }
   if (!items.length) { list.innerHTML = '<div class="empty">確認待ちの投稿はありません。</div>'; return; }
@@ -96,7 +98,7 @@ async function load() {
   items.sort((a, b) => rank(a).localeCompare(rank(b)));
   for (const it of items) {
     const p = parse(it.body || "");
-    const story = p.meta.kind === "story";
+    const story = p.meta.kind === "story", yt = p.meta.kind === "youtube";
     const sched = (it.labels || []).some((l) => l.name === "sns-scheduled");
     const el = document.createElement("div");
     el.className = "card";
@@ -109,16 +111,17 @@ async function load() {
         ${story ? '<p class="small">ストーリーズ(24時間で消えます。本文なし)</p>' : ""}
         ${p.cap !== null ? `<label>Instagramの本文(直してから投稿もできます)</label><textarea class="cap" rows="8">${esc(p.cap)}</textarea>` : ""}
         ${p.th !== null ? `<label>Threadsの本文(500字まで)</label><textarea class="th" rows="5">${esc(p.th)}</textarea>` : ""}
-        ${story || sched ? "" : `<label>投稿する日(20時半ごろ。1日1本)</label><input type="date" class="day" min="${todayIso()}" value="${esc(PLAN[it.number] && PLAN[it.number] >= todayIso() ? PLAN[it.number] : "")}">`}
-        <div class="btns">${story ? '<button class="now">今すぐ投稿</button>'
+        ${yt ? `<p class="small">YouTube Shorts。「OK」で <b>${esc(p.meta.when || "")}</b> に公開(過ぎていればすぐ)</p><label>題(100字まで)</label><textarea class="ti" rows="3">${esc(p.ti || "")}</textarea><label>説明</label><textarea class="de" rows="8">${esc(p.de || "")}</textarea>` : ""}
+        ${story || sched || yt ? "" : `<label>投稿する日(20時半ごろ。1日1本)</label><input type="date" class="day" min="${todayIso()}" value="${esc(PLAN[it.number] && PLAN[it.number] >= todayIso() ? PLAN[it.number] : "")}">`}
+        <div class="btns">${yt ? '<button class="post ytok">OK</button><button class="now ytnow">今すぐ公開</button>' : story ? '<button class="now">今すぐ投稿</button>'
           : sched ? '<button class="cancel">予約を取り消す</button><button class="now">今すぐ投稿</button>'
           : '<button class="post">予約する</button><button class="now">今すぐ投稿</button>'}<button class="skip">見送る</button></div>
-        ${story ? "" : '<p class="note">「予約する」は選んだ日の20時半ごろに投稿されます。日を空欄にすると、予約のない一番早い日になります。同じ日に2本予約すると、あとの1本は翌日以降にずれます。</p>'}
+        ${story || yt ? "" : '<p class="note">「予約する」は選んだ日の20時半ごろに投稿されます。日を空欄にすると、予約のない一番早い日になります。同じ日に2本予約すると、あとの1本は翌日以降にずれます。</p>'}
         <div class="msg"></div>
         <a class="issue" href="${esc(it.html_url)}" target="_blank" rel="noopener">GitHubで開く(#${it.number})</a>
       </div>`;
     const on = (sel, w) => { const b = el.querySelector(sel); if (b) b.onclick = () => act(it, p, el, w); };
-    on(".post", "予約"); on(".now", "OK"); on(".cancel", "取消");
+    if (yt) { on(".ytok", "OK"); on(".ytnow", "今すぐ"); } else { on(".post", "予約"); on(".now", "OK"); } on(".cancel", "取消");
     on(".skip", "NG");
     list.appendChild(el);
   }
@@ -128,26 +131,30 @@ async function act(it, p, el, word) {
   if (!token()) { $("#setup").hidden = false; alert("先に鍵を設定してください"); return; }
   const dayEl = el.querySelector(".day"), day = dayEl && dayEl.value;
   const thOnly = /"threads_only": ?true/.test(p.body || "");
-  const ask = { OK: thOnly ? "この内容で今すぐThreadsに投稿しますか?(Instagramには出ません)" : "この内容で今すぐInstagramに投稿しますか?", "予約": day ? `${fmtDay(day)}の20時半ごろに投稿する予約をしますか?` : "予約のない一番早い日に投稿する予約をしますか?", "取消": "予約を取り消しますか?", NG: "この投稿を見送りますか?" };
+  const yt = p.meta.kind === "youtube";
+  const ask = { "今すぐ": "今すぐYouTubeに公開しますか?", OK: yt ? `YouTubeに ${p.meta.when} に公開しますか?(時刻を過ぎていれば、すぐ公開)` : thOnly ? "この内容で今すぐThreadsに投稿しますか?(Instagramには出ません)" : "この内容で今すぐInstagramに投稿しますか?", "予約": day ? `${fmtDay(day)}の20時半ごろに投稿する予約をしますか?` : "予約のない一番早い日に投稿する予約をしますか?", "取消": "予約を取り消しますか?", NG: "この投稿を見送りますか?" };
   if (!confirm(ask[word])) return;
   const msg = el.querySelector(".msg");
   el.querySelectorAll("button").forEach((b) => (b.disabled = true));
   try {
-    if (word === "OK" || word === "予約") {   // 本文を直していたら、先にIssueを書き換える
+    if (word === "OK" || word === "予約" || word === "今すぐ") {   // 本文を直していたら、先にIssueを書き換える
       let body = p.body;
       const cap = el.querySelector(".cap"), th = el.querySelector(".th");
       if (cap && cap.value !== p.cap) body = body.replace(/(### 本文\s*```text\n)[\s\S]*?(\n```)/, (m, a, b) => a + cap.value.trim() + b);
       if (th && th.value !== p.th) body = body.replace(/(### Threadsの本文[\s\S]*?```text\n)[\s\S]*?(\n```)/, (m, a, b) => a + th.value.trim().slice(0, 500) + b);
+      const ti = el.querySelector(".ti"), de = el.querySelector(".de");
+      if (ti && ti.value !== p.ti) body = body.replace(/(### 題\s*```text\n)[\s\S]*?(\n```)/, (m, a, b) => a + ti.value.replace(/\s*\n\s*/g, " ").trim() + b);
+      if (de && de.value !== p.de) body = body.replace(/(### 説明\s*```text\n)[\s\S]*?(\n```)/, (m, a, b) => a + de.value.trim() + b);
       if (body !== p.body) await gh(`/issues/${it.number}`, { method: "PATCH", body: JSON.stringify({ body }) });
     }
     const since = new Date().toISOString();
     await gh(`/issues/${it.number}/comments`, { method: "POST", body: JSON.stringify({ body: word === "予約" && day ? "予約 " + day : word }) });
     if (word === "NG") { msg.textContent = "見送りました。"; return; }
-    msg.textContent = word === "OK" ? "投稿を始めました。1〜3分ほどで結果がここに出ます…" : "受け付けました。1分ほどで結果がここに出ます…";
+    msg.textContent = word === "OK" || word === "今すぐ" ? "投稿を始めました。1〜3分ほどで結果がここに出ます…" : "受け付けました。1分ほどで結果がここに出ます…";
     for (let i = 0; i < 40; i++) {      // 結果のコメントを待つ(最大約6分)
       await new Promise((r) => setTimeout(r, 9000));
       const cs = await gh(`/issues/${it.number}/comments?since=${since}&per_page=20`);
-      const done = cs.find((c) => c.user.type === "Bot" && /投稿しました|できませんでした|予約しました|取り消しました/.test(c.body));
+      const done = cs.find((c) => c.user.type === "Bot" && /投稿しました|投稿済み|できませんでした|予約しました|取り消しました/.test(c.body));
       if (done) {
         msg.innerHTML = esc(done.body).replace(/(https:\/\/\S+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
         if (word !== "OK") setTimeout(load, 2500);

@@ -1,0 +1,82 @@
+name: YouTube Shorts投稿(OKのあとだけ)
+
+on:
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: '53 14 * * *'   # 23:53 自分のチャンネルの再生数を記録
+  workflow_dispatch:
+    inputs:
+      what:
+        description: 'check(鍵の点検) / record(再生数の記録)'
+        default: 'check'
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: yt-${{ github.event.issue.number || 'record' }}
+
+jobs:
+  publish:
+    if: >-
+      github.event_name == 'issue_comment' &&
+      github.event.comment.author_association == 'OWNER' &&
+      github.event.comment.user.type == 'User' &&
+      contains(github.event.issue.labels.*.name, 'yt-review') &&
+      github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      N: ${{ github.event.issue.number }}
+      BODY: ${{ github.event.comment.body }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: OK / 今すぐ / NG を判定して投稿
+        env:
+          YT_OAUTH: ${{ secrets.YT_OAUTH }}
+        run: |
+          WORD=$(python3 -c "import os,unicodedata;print(unicodedata.normalize('NFKC',os.environ['BODY']).strip().upper())")
+          case "$WORD" in
+            OK) MODE="" ;;
+            今すぐ) MODE="now" ;;
+            NG) gh issue close "$N" --reason "not planned" --comment "見送りました。YouTubeには投稿していません。"; exit 0 ;;
+            *) exit 0 ;;
+          esac
+          gh issue view "$N" --json body -q .body > body.md
+          if python3 sns/yt.py post body.md $MODE > out.txt 2> err.txt; then
+            VID=$(head -n1 out.txt)
+            printf '\n\n<!--YT-DONE %s -->\n' "$VID" >> body.md
+            gh issue edit "$N" --body-file body.md
+            tail -n1 out.txt > msg.txt
+            gh issue comment "$N" --body-file msg.txt
+            gh issue close "$N"
+          else
+            echo "YouTubeに投稿できませんでした:$(tail -n1 err.txt)" > msg.txt
+            gh issue comment "$N" --body-file msg.txt
+            exit 1
+          fi
+
+  record:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      YT_OAUTH: ${{ secrets.YT_OAUTH }}
+      WHAT: ${{ github.event.inputs.what || 'record' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 点検または記録
+        run: |
+          [ -z "$YT_OAUTH" ] && { echo "YouTubeの鍵はまだ登録されていません"; exit 0; }
+          case "$WHAT" in check) python3 sns/yt.py check; exit 0 ;; record) ;; *) exit 0 ;; esac
+          R=0; python3 sns/yt.py record || R=1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/yt_insights 2>/dev/null || exit $R
+          git diff --cached --quiet && exit $R
+          git commit -m "YouTubeの数字 $(TZ=Asia/Tokyo date '+%Y-%m-%d')"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          exit $R
