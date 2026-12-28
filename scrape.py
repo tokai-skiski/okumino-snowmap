@@ -464,6 +464,11 @@ def main():
             for k in ('lifts_total', 'courses_total'):
                 if r.get(k + '_fixed') and item.get(k) is not None:
                     item[k] = max(r[k + '_fixed'], item[k])
+            # オープン予定日(planned)より前は、公式が翌日のリフト予定を「◯」で載せていても営業中にしない(2026-12-28 高鷲)
+            if (to_iso(r['planned'], nowdt) or '') > nowdt.strftime('%Y-%m-%d'):
+                for k in ('lifts_open', 'courses_open'):
+                    if item.get(k):
+                        item[k] = 0
             item['open'] = (item['lifts_open'] or 0) > 0 or (item['courses_open'] or 0) > 0
             if d.get('news'):
                 item['news'] = d['news']
