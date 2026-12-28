@@ -1,14 +1,9 @@
 {
  "takasu": {
-  "open": false,
+  "open": true,
   "open_date": "2026-12-29",
   "postponed": false,
-  "opened_once": false,
-  "pending": {
-   "open": true,
-   "open_date": "2026-12-29",
-   "postponed": false
-  }
+  "opened_once": true
  },
  "dyna": {
   "open": true,
@@ -23,15 +18,10 @@
   "opened_once": true
  },
  "hirugano": {
-  "open": false,
+  "open": true,
   "open_date": "2026-12-29",
   "postponed": false,
-  "opened_once": false,
-  "pending": {
-   "open": true,
-   "open_date": "2026-12-29",
-   "postponed": false
-  }
+  "opened_once": true
  },
  "whitepia": {
   "open": true,
