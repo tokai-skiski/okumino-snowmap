@@ -140,7 +140,13 @@
 {
 "key": "car_steep10m",
 "name": "斜度46度のコース、どこのスキー場?",
-"date": "2026-12-27",
+"date": "",
+"note": ""
+},
+{
+"key": "car_intro_wing",
+"name": "【30秒紹介】ウイングヒルズ",
+"date": "2026-12-28",
 "note": ""
 },
 {
@@ -348,6 +354,18 @@
 "note": ""
 },
 {
+"key": "car_family3",
+"name": "お正月、子ども連れならどこへ行く?",
+"date": "",
+"note": ""
+},
+{
+"key": "car_famrank",
+"name": "家族4人で1日いくら?",
+"date": "",
+"note": ""
+},
+{
 "key": "car_gifu10",
 "name": "岐阜のスキー場 標高トップ10",
 "date": "",
@@ -374,6 +392,12 @@
 {
 "key": "car_traffic",
 "name": "東海北陸道 スキーの行き帰りに混む時間",
+"date": "",
+"note": ""
+},
+{
+"key": "car_versus",
+"name": "奥美濃と飛騨、どっちに行く?",
 "date": "",
 "note": ""
 },
