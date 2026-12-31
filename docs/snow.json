@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31 10:44",
+ "generated": "2026-12-31 15:15",
  "jma": {
   "forecast": {
    "report": "2026-12-31 11:00",
@@ -60,29 +60,29 @@
    {
     "code": "52221",
     "name": "長滝(430m)",
-    "time": "2026-12-31 10:40",
-    "temp": 0.7,
-    "humidity": 95,
-    "wind": 0.8,
-    "windDirection": 16,
+    "time": "2026-12-31 15:00",
+    "temp": 1.1,
+    "humidity": 99,
+    "wind": 0.7,
+    "windDirection": 14,
     "sun1h": 0.0,
-    "precipitation1h": 0.0,
-    "precipitation24h": 0.0,
-    "snow": null,
-    "snow1h": null,
-    "snow24h": null
+    "precipitation1h": 0.5,
+    "precipitation24h": 0.5,
+    "snow": 36,
+    "snow1h": 0,
+    "snow24h": 0
    },
    {
     "code": "52173",
     "name": "ひるがの(885m)",
-    "time": "2026-12-31 10:40",
+    "time": "2026-12-31 15:00",
     "temp": null,
     "humidity": null,
     "wind": null,
     "windDirection": null,
     "sun1h": null,
     "precipitation1h": 0.0,
-    "precipitation24h": 0.0,
+    "precipitation24h": 0.5,
     "snow": null,
     "snow1h": null,
     "snow24h": null
@@ -90,14 +90,14 @@
    {
     "code": "52181",
     "name": "六厩(1015m)",
-    "time": "2026-12-31 10:40",
-    "temp": -1.5,
-    "humidity": 87,
-    "wind": 1.4,
-    "windDirection": 15,
+    "time": "2026-12-31 15:00",
+    "temp": -0.4,
+    "humidity": 93,
+    "wind": 0.7,
+    "windDirection": 13,
     "sun1h": 0.0,
-    "precipitation1h": 0.0,
-    "precipitation24h": 0.0,
+    "precipitation1h": 0.5,
+    "precipitation24h": 0.5,
     "snow": null,
     "snow1h": null,
     "snow24h": null
@@ -105,9 +105,9 @@
   ],
   "amedas": {
    "name": "長滝(郡上市白鳥町・標高430m)",
-   "time": "2026-12-31 10:40",
-   "temp_c": 0.7,
-   "snow_cm": null
+   "time": "2026-12-31 15:00",
+   "temp_c": 1.1,
+   "snow_cm": 36
   }
  },
  "resorts": [
@@ -122,7 +122,7 @@
    "hotel": "/hotel/takasu-dyna-hotel/",
    "live": "https://www.youtube.com/@TV-ue2uo/live",
    "source": "https://www.takasu.gr.jp/condition/",
-   "fetched": "2026-12-31 10:44",
+   "fetched": "2026-12-31 15:15",
    "weather": "曇り",
    "status_text": "全面滑走可",
    "snow_cm": 80.0,
@@ -193,7 +193,7 @@
    "hotel": "/hotel/takasu-dyna-hotel/",
    "live": "https://www.youtube.com/@DYNALAND1/live",
    "source": "https://www.dynaland.co.jp/condition/",
-   "fetched": "2026-12-31 10:44",
+   "fetched": "2026-12-31 15:15",
    "weather": "曇り",
    "status_text": "滑走可",
    "snow_cm": 100.0,
@@ -248,7 +248,7 @@
    "hotel": "/hotel/washigatake-hotel/",
    "live": "https://www.youtube.com/@washigatake5105/live",
    "source": "https://ski.washigatake.jp/condition/",
-   "fetched": "2026-12-31 10:44",
+   "fetched": "2026-12-31 15:15",
    "weather": "晴れ",
    "status_text": "滑走可",
    "snow_cm": 100.0,
@@ -276,16 +276,16 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": "https://www.youtube.com/@hirugamo/live",
    "source": "https://www.hiruganokogen.com/condition/",
-   "fetched": "2026-12-31 10:44",
+   "fetched": "2026-12-31 15:15",
    "weather": "曇り",
    "status_text": "滑走可",
    "snow_cm": 50.0,
-   "temp_c": -5.0,
+   "temp_c": -1.0,
    "lifts_open": 2,
    "lifts_total": 3,
-   "courses_open": 4,
+   "courses_open": 7,
    "courses_total": 7,
-   "site_updated": "2026.12.29 22:00",
+   "site_updated": "2026.12.31 11:30",
    "notice": null,
    "open": true,
    "open_date": "2026-12-29",
@@ -303,7 +303,7 @@
    "hotel": "/hotel/washigatake-hotel/",
    "live": null,
    "source": "https://whitepia.jp/operation/",
-   "fetched": "2026-12-31 10:19",
+   "fetched": "2026-12-31 15:15",
    "weather": "曇り",
    "status_text": null,
    "snow_cm": 100.0,
@@ -322,9 +322,7 @@
    },
    "open_date": "2026-12-05",
    "open_date_src": "当ブログ調べ",
-   "ok": true,
-   "stale": true,
-   "error": "URLError: <urlopen error timed out>"
+   "ok": true
   },
   {
    "id": "meiho",
@@ -337,7 +335,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": null,
    "source": "https://www.meihoski.co.jp/gelande/",
-   "fetched": "2026-12-31 10:44",
+   "fetched": "2026-12-31 15:15",
    "weather": null,
    "status_text": null,
    "snow_cm": 80.0,
@@ -365,7 +363,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": "https://winghills.net/snow/coursemap/#lnk1",
    "source": "https://winghills.net/snow/coursemap/",
-   "fetched": "2026-12-31 10:19",
+   "fetched": "2026-12-31 15:15",
    "weather": "くもりのち雪",
    "status_text": null,
    "snow_cm": 80.0,
@@ -384,9 +382,7 @@
    },
    "open_date": "2026-12-18",
    "open_date_src": "当ブログ調べ",
-   "ok": true,
-   "stale": true,
-   "error": "URLError: <urlopen error timed out>"
+   "ok": true
   },
   {
    "id": "swp",
@@ -399,7 +395,7 @@
    "hotel": "/hotel/hotel-by-walk/",
    "live": null,
    "source": "https://siratori-k.jp/swp/gelande",
-   "fetched": "2026-12-31 10:19",
+   "fetched": "2026-12-31 15:15",
    "weather": "晴れ",
    "status_text": null,
    "snow_cm": 130.0,
@@ -431,9 +427,7 @@
    "open": true,
    "open_date": "2026-12-18",
    "open_date_src": "当ブログ調べ",
-   "ok": true,
-   "stale": true,
-   "error": "URLError: <urlopen error timed out>"
+   "ok": true
   }
  ],
  "extra": [
@@ -449,7 +443,7 @@
    "live": "https://www.okuibuki.co.jp/live_camera/",
    "region": "滋賀",
    "source": "https://www.okuibuki.co.jp/gelande/",
-   "fetched": "2026-12-31 10:19",
+   "fetched": "2026-12-31 15:15",
    "weather": "くもり",
    "status_text": "OPEN",
    "snow_cm": 90.0,
@@ -464,9 +458,7 @@
    "open": true,
    "open_date": "2026-11-13",
    "open_date_src": "当ブログ調べ",
-   "ok": true,
-   "stale": true,
-   "error": "URLError: <urlopen error timed out>"
+   "ok": true
   }
  ]
 }
